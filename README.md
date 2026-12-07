@@ -6,7 +6,7 @@ Self-hosted search and comparison for New Zealand rental listings. It runs on yo
 
 **Scraping Trade Me or realestate.co.nz may breach those sites’ terms of use.** Kete’s scrapers are for **personal use only**. You are responsible for how you run them, including complying with each site’s terms and with the law.
 
-Kete rate-limits live requests (at least one second between them, three seconds by default). Do not turn that delay down to hammer a site. Prefer the official Trade Me API when you have a key. The Trade Me developer programme says it does not provide API access for personal use or for buyer tools, so a key may be refused. Listings marked as restricted from third-party API access are omitted even when a key works.
+Kete rate-limits live requests (at least one second between them, three seconds by default). Do not turn that delay down to hammer a site. Prefer the official Trade Me API when you have a key.
 
 Recorded HTML fixtures ship with this repo so parsers and the app can be tested without calling the live sites.
 
