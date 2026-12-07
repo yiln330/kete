@@ -50,7 +50,14 @@ def generate_icon(output: Path) -> None:
     )
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    img.save(output, format="PNG")
+    if output.suffix.lower() == ".ico":
+        img.save(
+            output,
+            format="ICO",
+            sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
+        )
+    else:
+        img.save(output, format="PNG")
 
 
 if __name__ == "__main__":

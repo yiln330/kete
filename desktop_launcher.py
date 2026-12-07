@@ -145,6 +145,43 @@ def main() -> None:
         except Exception:
             logging.exception("Menu bar UI unavailable; falling back to headless wait.")
 
+    if sys.platform == "win32":
+        try:
+            import pystray
+            from PIL import Image, ImageDraw
+
+            img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(img)
+            draw.rounded_rectangle([4, 4, 60, 60], radius=14, fill=(13, 147, 115, 255))
+            draw.line([(14, 30), (32, 15), (50, 30)], fill=(255, 255, 255, 255), width=5)
+            draw.line([(19, 28), (19, 48), (45, 48), (45, 28)], fill=(255, 255, 255, 255), width=5)
+
+            def _on_open(icon, _item):
+                webbrowser.open(url)
+
+            def _on_data(icon, _item):
+                _open_folder(data_dir)
+
+            def _on_quit(icon, _item):
+                server.should_exit = True
+                icon.stop()
+
+            tray = pystray.Icon(
+                "Kete",
+                img,
+                "Kete — NZ Rentals",
+                menu=pystray.Menu(
+                    pystray.MenuItem("Open Kete", _on_open, default=True),
+                    pystray.MenuItem("Open Data Folder", _on_data),
+                    pystray.Menu.SEPARATOR,
+                    pystray.MenuItem("Quit Kete", _on_quit),
+                ),
+            )
+            tray.run()
+            return
+        except Exception:
+            logging.exception("System tray UI unavailable; falling back to headless wait.")
+
     try:
         server_thread.join()
     except KeyboardInterrupt:

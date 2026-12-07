@@ -1,4 +1,4 @@
-name: Build macOS Installer (.dmg)
+name: Build Desktop Installers (macOS & Windows)
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
       version:
         description: "Release version label"
         required: false
-        default: "1.0.0"
+        default: "1.0.3"
   push:
     tags:
       - "v*"
@@ -56,3 +56,50 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.dmg
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies and packagers
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller pystray pillow certifi
+
+      - name: Generate Kete.ico and build Kete.exe
+        env:
+          KETE_VERSION: ${{ github.event.inputs.version || github.ref_name || '1.0.0' }}
+        run: |
+          python packaging/make_icon.py packaging/Kete.ico
+          pyinstaller --clean --noconfirm packaging/kete.spec
+
+      - name: Build Windows Setup.exe with Inno Setup
+        env:
+          KETE_VERSION: ${{ github.event.inputs.version || github.ref_name || '1.0.0' }}
+        shell: pwsh
+        run: |
+          $ver = $env:KETE_VERSION -replace '^v', ''
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y }
+          & $iscc "/DMyAppVersion=$ver" packaging\kete.iss
+          Get-ChildItem dist\*.exe
+
+      - name: Upload Windows Setup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kete-Windows-Setup
+          path: dist/*-Windows-Setup.exe
+          retention-days: 30
+
+      - name: Attach Windows Setup to GitHub Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*-Windows-Setup.exe

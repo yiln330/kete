@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
 
 ROOT = Path(SPECPATH).resolve().parent
+IS_MAC = sys.platform == "darwin"
+IS_WIN = sys.platform == "win32"
 
 datas = [
     (str(ROOT / "app" / "static"), "app/static"),
@@ -27,8 +30,11 @@ hiddenimports = [
     "apscheduler.triggers.interval",
     "apscheduler.triggers.date",
     "apscheduler.triggers.cron",
-    "rumps",
 ]
+if IS_MAC:
+    hiddenimports.append("rumps")
+if IS_WIN:
+    hiddenimports += ["pystray", "pystray._win32", "PIL.Image", "PIL.ImageDraw"]
 
 for pkg in ("litellm", "scrapling", "curl_cffi", "tableauhyperapi", "certifi", "tiktoken_ext"):
     try:
@@ -48,7 +54,7 @@ for extra_data_pkg in ("tiktoken",):
 for sub_pkg in ("app",):
     hiddenimports += collect_submodules(sub_pkg)
 
-icon_path = ROOT / "packaging" / "Kete.icns"
+icon_path = ROOT / "packaging" / ("Kete.icns" if IS_MAC else "Kete.ico")
 
 a = Analysis(
     [str(ROOT / "desktop_launcher.py")],
@@ -87,17 +93,18 @@ coll = COLLECT(
     name="Kete",
 )
 
-app = BUNDLE(
-    coll,
-    name="Kete.app",
-    icon=str(icon_path) if icon_path.exists() else None,
-    bundle_identifier="nz.kete.app",
-    info_plist={
-        "CFBundleName": "Kete",
-        "CFBundleDisplayName": "Kete",
-        "CFBundleShortVersionString": os.environ.get("KETE_VERSION", "1.0.0"),
-        "CFBundleVersion": os.environ.get("KETE_VERSION", "1.0.0"),
-        "NSHighResolutionCapable": True,
-        "LSMinimumSystemVersion": "12.0",
-    },
-)
+if IS_MAC:
+    app = BUNDLE(
+        coll,
+        name="Kete.app",
+        icon=str(icon_path) if icon_path.exists() else None,
+        bundle_identifier="nz.kete.app",
+        info_plist={
+            "CFBundleName": "Kete",
+            "CFBundleDisplayName": "Kete",
+            "CFBundleShortVersionString": os.environ.get("KETE_VERSION", "1.0.0"),
+            "CFBundleVersion": os.environ.get("KETE_VERSION", "1.0.0"),
+            "NSHighResolutionCapable": True,
+            "LSMinimumSystemVersion": "12.0",
+        },
+    )

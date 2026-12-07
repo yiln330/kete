@@ -12,4 +12,5 @@ build/
 dist/
 packaging/icon.png
 packaging/Kete.icns
+packaging/Kete.ico
 packaging/Kete.iconset/
