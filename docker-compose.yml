@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .
+    ports:
+      - "4317:4317"
+    environment:
+      DATABASE_URL: sqlite:////data/kete.db
+      KETE_DATA_DIR: /data
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      ALERT_EMAIL: renter@example.com
+      KETE_DISABLE_SCHEDULER: "1"
+    volumes:
+      - kete-data:/data
+    depends_on:
+      - mailpit
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  kete-data:

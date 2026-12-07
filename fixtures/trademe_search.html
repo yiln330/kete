@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>Trade Me rental search fixture</title></head>
+<body>
+<p>Recorded fixture for parser tests. Not a live Trade Me page.</p>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "itemListElement": [
+    {
+      "@type": "Apartment",
+      "listingId": "4001001",
+      "name": "North-facing two-bedroom in Ponsonby",
+      "url": "https://www.trademe.co.nz/a/property/residential/rent/listing/4001001",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Flat 2, 45 John Street",
+        "addressLocality": "Ponsonby",
+        "addressRegion": "Auckland"
+      },
+      "numberOfBedrooms": 2,
+      "numberOfBathroomsTotal": 1,
+      "totalParking": 1,
+      "description": "North-facing apartment on a quiet cul-de-sac.",
+      "image": [
+        "https://images.example/listings/john-45-a.jpg",
+        "https://images.example/listings/john-45-b.jpg"
+      ],
+      "offers": {"@type": "Offer", "price": "720", "priceCurrency": "NZD", "unitText": "WEEK"}
+    },
+    {
+      "@type": "House",
+      "listingId": "4001002",
+      "name": "Weatherboard house in Grey Lynn",
+      "url": "https://www.trademe.co.nz/a/property/residential/rent/listing/4001002",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "8 Brown Street",
+        "addressLocality": "Grey Lynn",
+        "addressRegion": "Auckland"
+      },
+      "numberOfBedrooms": 2,
+      "numberOfBathroomsTotal": 1,
+      "totalParking": 1,
+      "description": "Sunny weatherboard house on a quiet street.",
+      "image": ["https://images.example/listings/brown-8.jpg"],
+      "offers": {"@type": "Offer", "price": "690", "priceCurrency": "NZD", "unitText": "WEEK"}
+    },
+    {
+      "@type": "Apartment",
+      "listingId": "4001005",
+      "name": "Another flat at 45 John Street",
+      "url": "https://www.trademe.co.nz/a/property/residential/rent/listing/4001005",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Flat 5, 45 John Street",
+        "addressLocality": "Ponsonby",
+        "addressRegion": "Auckland"
+      },
+      "numberOfBedrooms": 2,
+      "numberOfBathroomsTotal": 1,
+      "totalParking": 1,
+      "description": "Different flat in the same building. Shared photos should not merge it.",
+      "image": ["https://images.example/listings/john-45-flat5.jpg"],
+      "offers": {"@type": "Offer", "price": "740", "priceCurrency": "NZD", "unitText": "WEEK"}
+    },
+    {
+      "@type": "Apartment",
+      "listingId": "4001006",
+      "propertyType": "Unit",
+      "name": "Small unit on Crummer Road",
+      "url": "https://www.trademe.co.nz/a/property/residential/rent/listing/4001006",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "5 Crummer Road",
+        "addressLocality": "Grey Lynn",
+        "addressRegion": "Auckland"
+      },
+      "numberOfBedrooms": 1,
+      "numberOfBathroomsTotal": 1,
+      "totalParking": 0,
+      "description": "One-bedroom unit, under a two-bedroom minimum.",
+      "image": ["https://images.example/listings/crummer-5.jpg"],
+      "offers": {"@type": "Offer", "price": "540", "priceCurrency": "NZD", "unitText": "WEEK"}
+    },
+    {
+      "@type": "House",
+      "listingId": "4001007",
+      "propertyType": "Townhouse",
+      "name": "Townhouse on Williamson Avenue",
+      "url": "https://www.trademe.co.nz/a/property/residential/rent/listing/4001007",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "14 Williamson Avenue",
+        "addressLocality": "Grey Lynn",
+        "addressRegion": "Auckland"
+      },
+      "numberOfBedrooms": 2,
+      "numberOfBathroomsTotal": 1,
+      "totalParking": 1,
+      "latitude": -36.859,
+      "longitude": 174.746,
+      "description": "Bright townhouse with a small courtyard.",
+      "image": ["https://images.example/listings/williamson-14.jpg"],
+      "offers": {"@type": "Offer", "price": "710", "priceCurrency": "NZD", "unitText": "WEEK"}
+    }
+  ]
+}
+</script>
+</body>
+</html>

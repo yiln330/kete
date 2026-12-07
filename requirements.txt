@@ -1,0 +1,15 @@
+fastapi==0.115.6
+uvicorn==0.34.0
+sqlalchemy==2.0.40
+httpx==0.28.1
+beautifulsoup4==4.12.3
+lxml>=6.2.0
+apscheduler==3.10.4
+openpyxl==3.1.5
+python-multipart==0.0.20
+requests==2.32.3
+requests-oauthlib==2.0.0
+scrapling[fetchers]==0.5.2
+litellm==1.112.1
+tableauhyperapi==0.0.27579
+pytest==8.3.4

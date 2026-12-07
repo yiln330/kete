@@ -1,0 +1,25 @@
+{
+  "TotalCount": 1,
+  "Page": 1,
+  "PageSize": 1,
+  "List": [
+    {
+      "ListingId": 555001,
+      "Title": "Sunny flat near the station",
+      "Address": "9 Example Road, Newmarket, Auckland",
+      "Suburb": "Newmarket",
+      "District": "Auckland City",
+      "Region": "Auckland",
+      "RentPerWeek": 610,
+      "PriceDisplay": "$610 per week",
+      "Bedrooms": 2,
+      "Bathrooms": 1,
+      "TotalParking": 1,
+      "PropertyType": "Unit",
+      "PictureHref": "https://images.example/api-555.jpg",
+      "PhotoUrls": ["https://images.example/api-555.jpg"],
+      "ShortDescription": "Close to the train.",
+      "GeographicLocation": {"Latitude": -36.87, "Longitude": 174.78}
+    }
+  ]
+}

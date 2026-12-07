@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+data/
+*.db
+.scrapling*
+
+hyperd.log
+*.hyper
+build/
+dist/
+packaging/icon.png
+packaging/Kete.icns
+packaging/Kete.iconset/

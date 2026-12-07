@@ -1,0 +1,10 @@
+{
+  "period_start": "2025-11-01",
+  "period_end": "2026-10-01",
+  "scope": "auckland",
+  "rows": 420,
+  "victimisations": 101229,
+  "origin": "bundled",
+  "source_published": "2026-11-29T20:02:00Z",
+  "attribution": "Source: New Zealand Police, CC BY 4.0"
+}

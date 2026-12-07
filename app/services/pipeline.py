@@ -1,0 +1,698 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import re
+import threading
+from datetime import datetime
+
+from app.criteria import clean_criteria, compute_next_run
+from app.dedup import collect_discrepancies, should_merge
+from app.drafts import ListingDraft
+from app.enrichment.commute import CommuteResult, commute_cache_key, compute_commute, compute_commute_at_gtfs
+from app.enrichment.crime import (
+    PoliceCrimeEnricher,
+    disambiguate_area_units,
+    read_meta,
+    resolve_crime_csv,
+    resolve_scoped_crime_areas,
+)
+from app.enrichment.flood import AucklandFloodEnricher
+from app.filters import passes_hard_filters, stage2_visible
+from app.llm_router import AllProvidersFailed
+from app.models import CommuteCache, Listing, Property, SavedSearch, SearchMatch, SearchRun, Stage2Cache
+from app.normalize import parse_address
+from app.services.llm_service import complete_messages, stage2_allowed
+from app.services.mailer import new_matches_email, send_email
+from app.services.serialize import listing_dict, loads, property_dict
+from app.services.settings_store import get_settings
+from app.services.transit_update import geocode_cache_path, gtfs_db_path
+from app.sources.collect import collect_realestate, collect_trademe
+
+log = logging.getLogger("kete.pipeline")
+_run_lock = threading.Lock()
+_progress_lock = threading.Lock()
+_progress = {"running": False, "percent": 0, "stage": "", "detail": "", "search_id": None}
+
+
+def _set_progress(running: bool, percent: int, stage: str, detail: str = "", *, search_id: int | None = None) -> None:
+    with _progress_lock:
+        _progress["running"] = running
+        _progress["percent"] = max(0, min(100, int(percent)))
+        _progress["stage"] = stage
+        _progress["detail"] = detail
+        if not running:
+            _progress["search_id"] = None
+        elif search_id is not None:
+            _progress["search_id"] = search_id
+
+
+def run_progress() -> dict:
+    with _progress_lock:
+        return dict(_progress)
+
+
+class BusyError(RuntimeError):
+    pass
+
+
+def run_saved_search(db, search_id: int, *, fetch=None, sleeper=None, api_get=None, judge=None, commute_lookup=None) -> dict:
+    if not _run_lock.acquire(blocking=False):
+        raise BusyError("Another search is already running.")
+    _set_progress(True, 5, "starting", "Starting search…", search_id=search_id)
+    try:
+        return _run(
+            db,
+            search_id,
+            fetch=fetch,
+            sleeper=sleeper,
+            api_get=api_get,
+            judge=judge,
+            commute_lookup=commute_lookup,
+        )
+    finally:
+        _set_progress(False, 100, "idle", "")
+        _run_lock.release()
+
+
+def _run(db, search_id: int, *, fetch, sleeper, api_get, judge, commute_lookup) -> dict:
+    search = db.get(SavedSearch, search_id)
+    if search is None:
+        raise LookupError("saved search not found")
+    settings = get_settings(db)
+    criteria = clean_criteria(loads(search.criteria, {}))
+    started = datetime.utcnow()
+    run = SearchRun(saved_search_id=search.id, started_at=started, status="ok", summary="{}")
+    db.add(run)
+    db.flush()
+
+    _set_progress(True, 12, "trademe", "Fetching Trade Me listings…")
+    trademe, trademe_note = collect_trademe(criteria, settings, fetch=fetch, sleeper=sleeper, api_get=api_get)
+    _set_progress(True, 32, "realestate", f"Trade Me: {len(trademe)} · Fetching realestate.co.nz…")
+    realestate, realestate_note = collect_realestate(criteria, settings, fetch=fetch, sleeper=sleeper)
+    _set_progress(True, 45, "merging", f"Merging {len(trademe) + len(realestate)} listings…")
+    touched: set[int] = set()
+    for draft in trademe + realestate:
+        listing = _upsert_listing(db, draft, started)
+        prop = _attach(db, listing)
+        touched.add(prop.id)
+    total_touched = max(len(touched), 1)
+    for idx, prop_id in enumerate(touched, start=1):
+        _refresh_property(db, prop_id, started)
+        if settings.get("enrich_on_run", True):
+            if idx == 1 or idx % 5 == 0 or idx == total_touched:
+                pct = 48 + int((idx / total_touched) * 28)
+                _set_progress(True, pct, "enriching", f"Checking flood & crime ({idx}/{total_touched})…")
+            _enrich(db, prop_id, settings)
+
+    _set_progress(True, 80, "filtering", "Filtering criteria & commute time…")
+    new_rows, commute_note = _apply_matches(db, search, criteria, settings, judge, started, commute_lookup=commute_lookup)
+    _set_progress(True, 94, "finishing", "Finalizing results…")
+    email_sent = False
+    email_error = ""
+    if new_rows and search.email_alerts:
+        try:
+            subject, body = new_matches_email(search.name, new_rows, settings.get("ui_language") or "en")
+            send_email(settings, subject, body)
+            email_sent = True
+            for item in new_rows:
+                item["match"].notified = True
+        except Exception as exc:
+            email_error = str(exc)
+            log.warning("new-match email failed: %s", exc)
+    elif new_rows and not search.email_alerts:
+        for item in new_rows:
+            item["match"].notified = True
+
+    search.last_run_at = started
+    search.next_run_at = compute_next_run(search.interval_minutes, search.preferred_hour, started)
+    summary = {
+        "trademe": trademe_note,
+        "realestate": realestate_note,
+        "commute": commute_note,
+        "properties_touched": len(touched),
+        "new_matches": len(new_rows),
+        "email_sent": email_sent,
+        "email_error": email_error,
+    }
+    run.finished_at = datetime.utcnow()
+    run.summary = json.dumps(summary)
+    run.status = "ok"
+    db.flush()
+    return summary
+
+
+def _upsert_listing(db, draft: ListingDraft, now: datetime) -> Listing:
+    row = (
+        db.query(Listing)
+        .filter(Listing.source == draft.source, Listing.external_id == draft.external_id)
+        .one_or_none()
+    )
+    parts = parse_address(draft.address, draft.suburb, draft.city, draft.region)
+    photos = json.dumps(draft.photos)
+    raw = json.dumps(draft.raw, default=str)[:20000]
+    if row is None:
+        row = Listing(
+            source=draft.source,
+            external_id=draft.external_id,
+            first_seen_at=now,
+        )
+        db.add(row)
+    row.acquisition = draft.acquisition
+    row.fixture = bool(draft.fixture)
+    row.url = draft.url
+    row.title = draft.title
+    row.address_raw = draft.address
+    row.address_key = parts.key
+    row.suburb = parts.suburb or draft.suburb
+    row.city = parts.city or draft.city
+    row.region = draft.region or parts.city
+    row.bedrooms = draft.bedrooms
+    row.bathrooms = draft.bathrooms
+    row.parking = draft.parking
+    row.rent_weekly = draft.rent_weekly
+    row.property_type = draft.property_type
+    row.description = draft.description
+    row.photos = photos
+    row.lat = draft.lat
+    row.lng = draft.lng
+    row.content_hash = draft.content_hash()
+    row.raw_json = raw
+    row.last_seen_at = now
+    db.flush()
+    return row
+
+
+def _draft_from_row(row: Listing) -> ListingDraft:
+    return ListingDraft(
+        source=row.source,
+        external_id=row.external_id,
+        url=row.url,
+        title=row.title,
+        address=row.address_raw,
+        suburb=row.suburb,
+        city=row.city,
+        region=row.region,
+        bedrooms=row.bedrooms,
+        bathrooms=row.bathrooms,
+        parking=row.parking,
+        rent_weekly=row.rent_weekly,
+        property_type=row.property_type,
+        description=row.description,
+        photos=loads(row.photos, []),
+        lat=row.lat,
+        lng=row.lng,
+        acquisition=row.acquisition,
+        fixture=row.fixture,
+    )
+
+
+def _attach(db, listing: Listing) -> Property:
+    draft = _draft_from_row(listing)
+    if listing.property_id:
+        current = db.get(Property, listing.property_id)
+        if current is not None:
+            siblings = (
+                db.query(Listing)
+                .filter(Listing.property_id == current.id, Listing.id != listing.id)
+                .all()
+            )
+            if not siblings or any(should_merge(draft, _draft_from_row(sib)).merge for sib in siblings):
+                return current
+            listing.property_id = None
+    others = db.query(Listing).filter(Listing.id != listing.id, Listing.property_id.isnot(None)).all()
+    for other in others:
+        if should_merge(draft, _draft_from_row(other)).merge:
+            listing.property_id = other.property_id
+            db.flush()
+            return db.get(Property, other.property_id)
+    parts = parse_address(listing.address_raw, listing.suburb, listing.city, listing.region)
+    prop = Property(
+        address_display=listing.address_raw,
+        address_key=parts.key,
+        suburb=listing.suburb,
+        city=listing.city,
+        region=listing.region,
+        created_at=listing.last_seen_at,
+        updated_at=listing.last_seen_at,
+    )
+    db.add(prop)
+    db.flush()
+    listing.property_id = prop.id
+    db.flush()
+    return prop
+
+
+def _refresh_property(db, prop_id: int, now: datetime) -> None:
+    prop = db.get(Property, prop_id)
+    listings = db.query(Listing).filter(Listing.property_id == prop_id).all()
+    if prop is None or not listings:
+        return
+    drafts = [_draft_from_row(row) for row in listings]
+    longest = max(listings, key=lambda row: len(row.address_raw or ""))
+    prop.address_display = longest.address_raw
+    prop.address_key = longest.address_key
+    prop.suburb = next((row.suburb for row in listings if row.suburb), "")
+    prop.city = next((row.city for row in listings if row.city), "")
+    prop.region = next((row.region for row in listings if row.region), "")
+    prop.bedrooms = next((row.bedrooms for row in listings if row.bedrooms is not None), None)
+    prop.bathrooms = next((row.bathrooms for row in listings if row.bathrooms is not None), None)
+    prop.parking = next((row.parking for row in listings if row.parking is not None), None)
+    rents = [row.rent_weekly for row in listings if row.rent_weekly is not None]
+    prop.rent_weekly = min(rents) if rents else None
+    prop.property_type = next((row.property_type for row in listings if row.property_type), "")
+    prop.title = max((row.title or "" for row in listings), key=len, default="")
+    prop.description = max((row.description or "" for row in listings), key=len, default="")
+    photos: list[str] = []
+    for row in listings:
+        for photo in loads(row.photos, []):
+            if photo not in photos:
+                photos.append(photo)
+    prop.photos = json.dumps(photos)
+    prop.lat = next((row.lat for row in listings if row.lat is not None), None)
+    prop.lng = next((row.lng for row in listings if row.lng is not None), None)
+    prop.discrepancies = json.dumps(collect_discrepancies(drafts))
+    prop.updated_at = now
+    db.flush()
+
+
+def _enrich(db, prop_id: int, settings: dict) -> None:
+    prop = db.get(Property, prop_id)
+    if prop is None:
+        return
+    try:
+        flood = AucklandFloodEnricher().enrich(prop)
+        prop.flood_risk = flood.level
+        prop.flood_detail = flood.detail
+    except Exception as exc:
+        prop.flood_risk = "unknown"
+        prop.flood_detail = f"Flood module error: {exc}"
+    try:
+        crime_path = resolve_crime_csv(settings)
+        crime = PoliceCrimeEnricher(str(crime_path or ""), read_meta(crime_path)).enrich(prop)
+        prop.crime_level = crime.level
+        prop.crime_detail = crime.detail
+    except Exception as exc:
+        prop.crime_level = "unknown"
+        prop.crime_detail = f"Crime module error: {exc}"
+    db.flush()
+
+
+def _property_hash(listings: list[Listing]) -> str:
+    joined = "|".join(sorted(row.content_hash or "" for row in listings))
+    return hashlib.sha256(joined.encode()).hexdigest()
+
+
+def _brief(prop: Property, listings: list[Listing]) -> str:
+    lines = [
+        f"Address: {prop.address_display}",
+        f"Suburb: {prop.suburb or 'unknown'} | City: {prop.city or 'unknown'} | Region: {prop.region or 'unknown'}",
+        f"Rent from ${prop.rent_weekly}/week" if prop.rent_weekly is not None else "Rent unknown",
+        f"Bedrooms: {prop.bedrooms}",
+        f"Bathrooms: {prop.bathrooms}",
+        f"Parking (listed off-street): {prop.parking}",
+        f"Type: {prop.property_type}",
+    ]
+    for row in listings:
+        lines.append(f"[{row.source} / {row.acquisition}] {row.title}")
+        if row.description:
+            lines.append(row.description[:1200])
+    return "\n".join(lines)[:4000]
+
+
+def parse_verdict(text: str) -> tuple[bool, str]:
+    match = re.search(r"\{.*\}", text or "", re.S)
+    if not match:
+        return False, (text or "The model did not return JSON.")[:300]
+    try:
+        data = json.loads(match.group(0))
+    except json.JSONDecodeError:
+        return False, "Could not read the model's JSON."
+    return bool(data.get("pass")), str(data.get("reason") or "")[:400]
+
+
+def _default_judge(db, settings):
+    def judge(listing_text: str, subjective: str):
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    "You are Stage 2 AI reviewer for a New Zealand rental search. "
+                    "Hard filters (budget, broad area, rooms, commute time) already ran. "
+                    "Now check ALL extra/special rules in Preferences — including area exclusions (e.g. 'outside Auckland CBD / City Centre' means REJECT properties in City Centre / Auckland Central / CBD streets like Queen St, Nelson St, Vincent St, Hobson St, Union St, Albert St), "
+                    "flexible parking requirements, lifestyle/subjective wishes, pets, or furnishing. "
+                    "Be strict on explicit exclusions (like 'outside CBD'), and reasonable when a detail is simply unmentioned. "
+                    "Reply with JSON only: "
+                    '{"pass": true or false, "reason": "one short sentence in the same language as Preferences"}.'
+                ),
+            },
+            {"role": "user", "content": f"Preferences:\n{subjective}\n\nListing:\n{listing_text}"},
+        ]
+        result = complete_messages(db, settings, messages, purpose="stage2")
+        passed, reason = parse_verdict(result["content"])
+        return passed, reason, result.get("model") or result.get("provider") or ""
+
+    return judge
+
+
+def _parse_batch_verdicts(text: str) -> dict[int, tuple[bool, str]]:
+    match = re.search(r"\[.*\]", text or "", re.S)
+    if not match:
+        return {}
+    try:
+        items = json.loads(match.group(0))
+    except json.JSONDecodeError:
+        return {}
+    out: dict[int, tuple[bool, str]] = {}
+    if not isinstance(items, list):
+        return out
+    for item in items:
+        if not isinstance(item, dict) or "id" not in item:
+            continue
+        try:
+            pid = int(item["id"])
+        except (TypeError, ValueError):
+            continue
+        out[pid] = (bool(item.get("pass")), str(item.get("reason") or "")[:400])
+    return out
+
+
+def _batch_judge(db, settings, subjective: str, items: list[tuple[int, str]]) -> tuple[dict[int, tuple[bool, str]], str]:
+    """Judge up to 15 listings in a single LLM call to avoid free-tier RPM rate limits."""
+    listing_blocks = []
+    for pid, brief in items:
+        listing_blocks.append(f"--- LISTING id={pid} ---\n{brief[:900]}")
+    prompt = (
+        f"Preferences:\n{subjective}\n\n"
+        "Evaluate each listing below and return a JSON array ONLY, with one object per listing: "
+        '[{"id": <int>, "pass": true or false, "reason": "one short sentence in the same language as Preferences"}].\n\n'
+        + "\n\n".join(listing_blocks)
+    )
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are Stage 2 AI reviewer for a New Zealand rental search. "
+                "Hard filters (budget, broad area, rooms, commute time) already ran. "
+                "Check ALL extra/special rules in Preferences — including area exclusions (e.g. 'outside Auckland CBD / City Centre' means REJECT properties in City Centre / Auckland Central / CBD streets like Queen St, Nelson St, Vincent St, Hobson St, Union St, Albert St, Wakefield St, Vogel Lane, Waterloo Quadrant, Anzac Ave, Cook St, Liverpool St, Victoria St), "
+                "flexible parking requirements, lifestyle/subjective wishes, pets, or furnishing. "
+                "Be strict on explicit exclusions (like 'outside CBD'), and reasonable when a detail is simply unmentioned. "
+                "Reply with a valid JSON array only."
+            ),
+        },
+        {"role": "user", "content": prompt},
+    ]
+    result = complete_messages(db, settings, messages, purpose="stage2")
+    verdicts = _parse_batch_verdicts(result["content"])
+    model = result.get("model") or result.get("provider") or ""
+    return verdicts, model
+
+
+def _stage2_hash(subjective: str, content_hash: str) -> str:
+    return hashlib.sha256(f"{subjective.strip()}|{content_hash}".encode()).hexdigest()
+
+
+def _stage2(db, settings, subjective: str, content_hash: str, brief: str, judge) -> tuple[str, str, str]:
+    if not subjective.strip():
+        return "not_needed", "", ""
+    cache_key = _stage2_hash(subjective, content_hash)
+    cached = db.get(Stage2Cache, cache_key)
+    if cached is not None:
+        return ("pass" if cached.passed else "fail"), cached.reason, cached.model
+    if not stage2_allowed(db, settings):
+        return "skipped_budget", "Monthly AI budget reached. Subjective checks are paused.", ""
+    from app.services.llm_service import ready_providers
+
+    if judge is None and not ready_providers(settings.get("llm_chain") or []):
+        return "skipped_no_provider", "No LLM provider is configured. Hard filters still apply.", ""
+    judge_fn = judge or _default_judge(db, settings)
+    try:
+        passed, reason, model = judge_fn(brief, subjective)
+    except AllProvidersFailed:
+        return "error", "Every configured model failed or is cooling down.", ""
+    except Exception as exc:
+        return "error", str(exc)[:300], ""
+    db.add(Stage2Cache(cache_key=cache_key, passed=bool(passed), reason=reason, model=model or ""))
+    db.flush()
+    return ("pass" if passed else "fail"), reason, model or ""
+
+
+def _commute_check(
+    db,
+    prop: Property,
+    destination: str,
+    mode: str,
+    api_key: str,
+    commute_lookup=None,
+    use_at_gtfs: bool = False,
+) -> CommuteResult:
+    key = commute_cache_key(prop, destination, mode)
+    cached = db.get(CommuteCache, key)
+    if cached is not None and cached.status in {"ok", "no_route"}:
+        return CommuteResult(cached.minutes, cached.status, cached.detail)
+    if commute_lookup is not None:
+        res = commute_lookup(prop, destination, mode)
+    elif api_key:
+        res = compute_commute(prop, destination, mode, api_key)
+    elif use_at_gtfs:
+        res = compute_commute_at_gtfs(prop, destination, mode, gtfs_db_path(), geocode_cache_path())
+    else:
+        return CommuteResult(None, "no_key", "No commute provider configured.")
+    if res.status in {"ok", "no_route"}:
+        if cached is None:
+            db.add(CommuteCache(cache_key=key, minutes=res.minutes, status=res.status, detail=res.detail))
+        else:
+            cached.minutes = res.minutes
+            cached.status = res.status
+            cached.detail = res.detail
+        db.flush()
+    return res
+
+
+def _apply_matches(
+    db,
+    search: SavedSearch,
+    criteria: dict,
+    settings: dict,
+    judge,
+    now: datetime,
+    *,
+    commute_lookup=None,
+) -> tuple[list[dict], dict | None]:
+    properties = db.query(Property).all()
+    emailed = []
+    subjective = criteria.get("subjective_notes") or ""
+    dest = (criteria.get("commute_destination") or "").strip()
+    max_mins = criteria.get("commute_max_minutes")
+    commute_mode = criteria.get("commute_mode") or "transit"
+    need_commute = bool(dest and max_mins)
+    gmaps_key = (settings.get("google_maps_api_key") or "").strip()
+    has_at_gtfs = commute_mode in {"transit", "walk"} and gtfs_db_path().exists()
+    can_commute = bool(commute_lookup is not None or gmaps_key or has_at_gtfs)
+    commute_provider = "google" if gmaps_key else ("at_gtfs" if has_at_gtfs else ("custom" if commute_lookup else "none"))
+    commute_note: dict | None = None
+    if need_commute:
+        commute_note = {
+            "status": "ok" if can_commute else "missing_key",
+            "provider": commute_provider,
+            "destination": dest,
+            "mode": commute_mode,
+            "max_minutes": max_mins,
+            "checked": 0,
+            "filtered_out": 0,
+            "detail": (
+                ""
+                if can_commute
+                else "Download the free Auckland Transport (AT GTFS) timetable or add a Google Maps API key in Settings to filter by commute time."
+            ),
+        }
+
+    pending_stage2: list[tuple[Property, list[Listing], SearchMatch, str]] = []
+    matched_records: list[tuple[Property, list[Listing], SearchMatch]] = []
+    for prop in properties:
+        listings = db.query(Listing).filter(Listing.property_id == prop.id).all()
+        view = _view(prop)
+        ok = passes_hard_filters(view, criteria)
+        if ok and need_commute:
+            if not can_commute:
+                ok = False
+                commute_note["filtered_out"] += 1
+            else:
+                commute_note["checked"] += 1
+                res = _commute_check(
+                    db,
+                    prop,
+                    dest,
+                    commute_mode,
+                    gmaps_key,
+                    commute_lookup=commute_lookup,
+                    use_at_gtfs=has_at_gtfs,
+                )
+                if res.status == "error":
+                    commute_note["status"] = "error"
+                    commute_note["detail"] = res.detail
+                    ok = False
+                    commute_note["filtered_out"] += 1
+                elif res.minutes is None or res.minutes > max_mins:
+                    ok = False
+                    commute_note["filtered_out"] += 1
+        match = (
+            db.query(SearchMatch)
+            .filter(SearchMatch.saved_search_id == search.id, SearchMatch.property_id == prop.id)
+            .one_or_none()
+        )
+        if not ok:
+            if match is not None:
+                match.matched = False
+                match.last_matched_at = now
+            continue
+        content_hash = _property_hash(listings)
+        desired_hash = _stage2_hash(subjective, content_hash) if subjective.strip() else content_hash
+        created = match is None
+        if match is None:
+            match = SearchMatch(
+                saved_search_id=search.id,
+                property_id=prop.id,
+                first_matched_at=now,
+                last_matched_at=now,
+                seen=False,
+                notified=False,
+                matched=True,
+            )
+            db.add(match)
+        else:
+            match.matched = True
+            match.last_matched_at = now
+        if not subjective.strip():
+            match.stage2_status = "not_needed"
+            match.stage2_reason = ""
+            match.content_hash = content_hash
+        else:
+            cached = db.get(Stage2Cache, desired_hash)
+            if cached is not None:
+                match.stage2_status = "pass" if cached.passed else "fail"
+                match.stage2_reason = cached.reason
+                match.stage2_model = cached.model
+                match.content_hash = desired_hash
+            else:
+                need_stage2 = (
+                    created
+                    or match.content_hash != desired_hash
+                    or match.stage2_status in {"", "pending", "not_needed", "error", "skipped_no_provider"}
+                )
+                if need_stage2:
+                    pending_stage2.append((prop, listings, match, content_hash))
+        matched_records.append((prop, listings, match))
+
+    if pending_stage2:
+        if judge is not None:
+            for prop, listings, match, content_hash in pending_stage2:
+                status, reason, model = _stage2(db, settings, subjective, content_hash, _brief(prop, listings), judge)
+                match.stage2_status = status
+                match.stage2_reason = reason
+                match.stage2_model = model
+                match.content_hash = _stage2_hash(subjective, content_hash)
+        else:
+            from app.services.llm_service import ready_providers
+
+            if not stage2_allowed(db, settings):
+                for _p, _l, match, content_hash in pending_stage2:
+                    match.stage2_status = "skipped_budget"
+                    match.stage2_reason = "Monthly AI budget reached. Subjective checks are paused."
+                    match.content_hash = _stage2_hash(subjective, content_hash)
+            elif not ready_providers(settings.get("llm_chain") or []):
+                for _p, _l, match, content_hash in pending_stage2:
+                    match.stage2_status = "skipped_no_provider"
+                    match.stage2_reason = "No LLM provider is configured. Hard filters still apply."
+                    match.content_hash = _stage2_hash(subjective, content_hash)
+            else:
+                batch_size = 25
+                for start in range(0, len(pending_stage2), batch_size):
+                    chunk = pending_stage2[start : start + batch_size]
+                    _set_progress(True, 88, "stage2", f"AI reviewing listings ({min(start + batch_size, len(pending_stage2))}/{len(pending_stage2)})…")
+                    try:
+                        verdicts, model = _batch_judge(
+                            db,
+                            settings,
+                            subjective,
+                            [(prop.id, _brief(prop, listings)) for prop, listings, _m, _ch in chunk],
+                        )
+                    except AllProvidersFailed:
+                        for _p, _l, match, content_hash in chunk:
+                            match.stage2_status = "error"
+                            match.stage2_reason = "Every configured model failed or is cooling down."
+                            match.content_hash = _stage2_hash(subjective, content_hash)
+                        continue
+                    except Exception as exc:
+                        for _p, _l, match, content_hash in chunk:
+                            match.stage2_status = "error"
+                            match.stage2_reason = str(exc)[:300]
+                            match.content_hash = _stage2_hash(subjective, content_hash)
+                        continue
+                    for prop, listings, match, content_hash in chunk:
+                        cache_key = _stage2_hash(subjective, content_hash)
+                        if prop.id in verdicts:
+                            passed, reason = verdicts[prop.id]
+                            match.stage2_status = "pass" if passed else "fail"
+                            match.stage2_reason = reason
+                            match.stage2_model = model
+                            match.content_hash = cache_key
+                            if db.get(Stage2Cache, cache_key) is None:
+                                db.add(Stage2Cache(cache_key=cache_key, passed=bool(passed), reason=reason, model=model or ""))
+                        else:
+                            status, reason, m2 = _stage2(db, settings, subjective, content_hash, _brief(prop, listings), None)
+                            match.stage2_status = status
+                            match.stage2_reason = reason
+                            match.stage2_model = m2
+                            match.content_hash = cache_key
+                    db.flush()
+
+    visible_props = [prop for prop, _listings, match in matched_records if stage2_visible(match.stage2_status)]
+    if visible_props:
+        scoped_areas, _scope_label, _meta = resolve_scoped_crime_areas(settings, criteria)
+        disambiguate_area_units(db, visible_props, scoped_areas, settings)
+
+    for prop, listings, match in matched_records:
+        if stage2_visible(match.stage2_status) and not match.notified:
+            payload = property_dict(prop, listings)
+            emailed.append(
+                {
+                    "match": match,
+                    "address": payload["address"],
+                    "rent_weekly": payload["rent_weekly"],
+                    "bedrooms": payload["bedrooms"],
+                    "sources": [item["source_label"] for item in payload["listings"]],
+                    "discrepancy": _discrepancy_text(payload["discrepancies"]),
+                }
+            )
+    db.flush()
+    return emailed, commute_note
+
+
+def _view(prop: Property) -> dict:
+    return {
+        "address": prop.address_display,
+        "suburb": prop.suburb,
+        "city": prop.city,
+        "region": prop.region,
+        "bedrooms": prop.bedrooms,
+        "bathrooms": prop.bathrooms,
+        "parking": prop.parking,
+        "rent_weekly": prop.rent_weekly,
+        "property_type": prop.property_type,
+        "flood_risk": prop.flood_risk,
+        "title": prop.title,
+    }
+
+
+def _discrepancy_text(items: list[dict]) -> str:
+    bits = []
+    for item in items or []:
+        values = ", ".join(f"{entry.get('source')} {entry.get('value')}" for entry in item.get("values") or [])
+        bits.append(f"{item.get('field')}: {values}")
+    return "; ".join(bits)
+
+
+def listing_public(row: Listing) -> dict:
+    return listing_dict(row)
