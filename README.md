@@ -42,7 +42,7 @@ Point SMTP at Mailpit (`localhost` / port `1025`) in Settings if you run the app
 4. Star a result to freeze a snapshot, notes, and a status (want to view, viewed, applied, dropped). Compare two or more favourites, and export either the results or the favourites to Excel.
 5. Each saved search has its own interval (minimum 15 minutes) and can email you when new matches appear. A daily check can also name an hour in Pacific/Auckland time.
 
-The interface is English by default. Use the language button for Traditional Chinese. Listing text stays in the language of the source.
+The interface is English. Listing text stays in the language of the source.
 
 ## When a live site blocks you
 
@@ -75,7 +75,7 @@ Hard filters (budget, area, rooms, parking, type, flood preference) never call a
 These are pluggable modules in `app/enrichment/`.
 
 - **Flood.** Auckland Council’s public flood plain, flood prone, and flood sensitive layers are queried when a listing has coordinates inside the Auckland bounding box. No coordinates, a failed request, or a home outside Auckland stays unknown or not applicable. Other councils are not implemented; add another `Enricher` rather than special-casing this one.
-- **Crime.** Counts come from New Zealand Police, Victimisations Time and Place, licence [CC BY 4.0](https://www.police.govt.nz/creative-commons). Attribute “New Zealand Police”. The bundled file is Auckland Area Units for November 2025–October 2026. **Update crime data** / **更新治安資料** in Settings downloads the official workbook (about 318 MB, no browser), rebuilds `suburb,victimisations` for the latest 12 months, and deletes the workbook. If the remote ETag or Last-Modified header matches the last build, it does not download again. A CSV path or upload is the alternative. Names are Police Area Units (trailing full stops removed, unassigned `999999` dropped). A listing suburb is matched by normalised name, a small alias list (for example Auckland CBD), a prefix sum (Ponsonby East + Ponsonby West), then a single fuzzy match. Anything else stays unknown. The band is a count, not per person, and not a score for one house. Rebuild by hand with `python scripts/build_suburb_victimisations.py --workbook VictimisationsTimeandPlace.twb`.
+- **Crime.** Counts come from New Zealand Police, Victimisations Time and Place, licence [CC BY 4.0](https://www.police.govt.nz/creative-commons). Attribute “New Zealand Police”. The bundled file is Auckland Area Units for November 2025–October 2026. **Update crime data** in Settings downloads the official workbook (about 318 MB, no browser), rebuilds `suburb,victimisations` for the latest 12 months, and deletes the workbook. If the remote ETag or Last-Modified header matches the last build, it does not download again. A CSV path or upload is the alternative. Names are Police Area Units (trailing full stops removed, unassigned `999999` dropped). A listing suburb is matched by normalised name, a small alias list (for example Auckland CBD), a prefix sum (Ponsonby East + Ponsonby West), then a single fuzzy match. Anything else stays unknown. The band is a count, not per person, and not a score for one house. Rebuild by hand with `python scripts/build_suburb_victimisations.py --workbook VictimisationsTimeandPlace.twb`.
 
 ## Tests
 
