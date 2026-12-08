@@ -7,6 +7,7 @@ header differs from the last successful build, then delete the workbook.
 from __future__ import annotations
 
 import json
+import os
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -106,7 +107,8 @@ def remote_identity(client=None) -> dict:
     import httpx
 
     own = client is None
-    http = client or httpx.Client(follow_redirects=True, timeout=40)
+    trust_env = os.environ.get("NO_PROXY") != "*"
+    http = client or httpx.Client(follow_redirects=True, timeout=40, trust_env=trust_env)
     try:
         response = http.head(WORKBOOK_URL)
         if response.status_code >= 400:
@@ -134,17 +136,19 @@ def _same_source(remote: dict, meta: dict) -> bool:
 def download_workbook(dest: Path, on_progress=None) -> None:
     import httpx
 
+    trust_env = os.environ.get("NO_PROXY") != "*"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with httpx.stream("GET", WORKBOOK_URL, follow_redirects=True, timeout=httpx.Timeout(60, read=120)) as response:
-        response.raise_for_status()
-        total = int(response.headers.get("content-length") or 0)
-        written = 0
-        with dest.open("wb") as handle:
-            for chunk in response.iter_bytes(1024 * 256):
-                handle.write(chunk)
-                written += len(chunk)
-                if on_progress and total:
-                    on_progress(written, total)
+    with httpx.Client(follow_redirects=True, timeout=httpx.Timeout(60, read=120), trust_env=trust_env) as client:
+        with client.stream("GET", WORKBOOK_URL) as response:
+            response.raise_for_status()
+            total = int(response.headers.get("content-length") or 0)
+            written = 0
+            with dest.open("wb") as handle:
+                for chunk in response.iter_bytes(1024 * 256):
+                    handle.write(chunk)
+                    written += len(chunk)
+                    if on_progress and total:
+                        on_progress(written, total)
 
 
 def run_crime_update(*, identity=None, download=None, build=None) -> dict:

@@ -345,7 +345,13 @@ def _compact_favorite(row: dict) -> dict:
     }
 
 
+def _is_ja(text: str) -> bool:
+    return bool(re.search(r"[\u3040-\u30ff]", text or ""))
+
+
 def _is_zh(text: str) -> bool:
+    if _is_ja(text):
+        return False
     return bool(re.search(r"[\u4e00-\u9fff]", text or ""))
 
 
@@ -456,9 +462,12 @@ def interpret_offline(
         return {"reply": reply, "actions": [{"tool": "create_saved_search", "arguments": args}], "active_search_id": None}
     help_en = (
         "Tell me what kind of rental you're looking for — suburbs, weekly budget, bedrooms, or things like quiet streets and natural light. "
-        "For example: “2 bedrooms in Ponsonby and Grey Lynn under $750 a week, email me each morning.”"
+        "For example: “2 bedrooms in Ponsonby and Grey Lynn under $750 a week.”"
     )
-    help_zh = "直接跟我聊聊你想找什麼樣的房子（區域、每週預算、房數、採光安靜、提醒頻率等），我會直接幫你設定好。例如：「兩房，Ponsonby 或 Grey Lynn，每週 750 以內，要安靜採光，每天早上信提醒」。"
+    help_zh = "直接跟我聊聊你想找什麼樣的房子（區域、每週預算、房數、採光安靜等），我會直接幫你設定好。例如：「兩房，Ponsonby 或 Grey Lynn，每週 750 以內，要安靜採光」。"
+    help_ja = "ご希望の条件（エリア、週あたりの家賃上限、部屋数、通勤先など）を教えてください。例：「Mt Wellington で 2ベッドルーム、週 $600 以内」。※AI を利用するには Settings で API キーを設定してください。"
+    if _is_ja(raw):
+        return {"reply": help_ja, "actions": []}
     return {"reply": help_zh if zh else help_en, "actions": []}
 
 
@@ -742,7 +751,7 @@ def _llm_chat(db, settings, text, searches, active, *, new_thread: bool = False)
     ]
     system = (
         "You are Kete, a friendly personal rental advisor helping the user find and compare New Zealand rentals on their own computer. "
-        "Reply in the user's language (English or Traditional Chinese). "
+        "ALWAYS reply in the exact same language the user wrote in (e.g. English, Japanese, Traditional Chinese, Korean, etc.). "
         "Discuss their needs naturally, ask clarifying questions when helpful, and maintain ONE rental search rule-set for THIS chat thread. "
         "If THIS chat thread already has a search profile below, ALWAYS use update_saved_search to refine or change it in place. "
         "If THIS chat thread has no search profile yet (empty list below), call create_saved_search once the user states what they want. "
@@ -752,7 +761,7 @@ def _llm_chat(db, settings, text, searches, active, *, new_thread: bool = False)
         "Put ALL other rules that websites cannot filter — such as 'must be outside Auckland CBD / City Centre', flexible parking, pets, furnishing, quiet streets, or natural light — into `subjective_notes` so Stage 2 AI evaluates every scraped listing against them. "
         "Money is weekly NZD. Do not invent listings; call list_results or list_favorites to answer questions about them. "
         "IMPORTANT: Creating or updating criteria does NOT automatically start scraping. NEVER tell the user that you are currently searching or fetching listings for them. "
-        "Instead, after creating or updating criteria, ALWAYS remind them clearly that they can click 'Search now' (立即找房) on the right panel to fetch live listings, and click 'View results' (查看結果) on the right to see the matches. "
+        "Instead, after creating or updating criteria, ALWAYS remind them clearly that they can click 'Search now' on the right panel to fetch live listings, and click 'View results' on the right to see the matches. "
         f"This chat thread's search profile: {json.dumps(catalog, ensure_ascii=False)}"
     )
     if new_thread:
