@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -79,8 +78,7 @@ def run_gtfs_update(*, head_fn=None, download_fn=None) -> dict:
         if head_fn is not None:
             headers = head_fn(AT_GTFS_URL) or {}
         else:
-            trust_env = os.environ.get("NO_PROXY") != "*"
-            with httpx.Client(timeout=20.0, follow_redirects=True, trust_env=trust_env) as client:
+            with httpx.Client(timeout=20.0, follow_redirects=True) as client:
                 resp = client.head(AT_GTFS_URL)
                 if resp.status_code < 400:
                     headers = dict(resp.headers)
@@ -100,8 +98,7 @@ def run_gtfs_update(*, head_fn=None, download_fn=None) -> dict:
         if download_fn is not None:
             download_fn(AT_GTFS_URL, zip_path)
         else:
-            trust_env = os.environ.get("NO_PROXY") != "*"
-            with httpx.Client(timeout=180.0, follow_redirects=True, trust_env=trust_env) as client:
+            with httpx.Client(timeout=180.0, follow_redirects=True) as client:
                 with client.stream("GET", AT_GTFS_URL) as resp:
                     resp.raise_for_status()
                     with zip_path.open("wb") as handle:

@@ -28,13 +28,6 @@ def _configure_environment(data_dir: Path) -> None:
     os.environ.setdefault("KETE_DATA_DIR", str(data_dir))
     os.environ.setdefault("DATABASE_URL", f"sqlite:///{data_dir / 'kete.db'}")
     os.environ.setdefault("KETE_DISABLE_SCHEDULER", "1")
-    # Avoid inheriting unauthenticated macOS/Windows system proxies (which cause 407 errors)
-    # unless the user explicitly opts in with KETE_USE_SYSTEM_PROXY=1.
-    if os.environ.get("KETE_USE_SYSTEM_PROXY") != "1":
-        for var in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"):
-            os.environ.pop(var, None)
-        os.environ["NO_PROXY"] = "*"
-        os.environ["no_proxy"] = "*"
     # Ensure certifi CA bundle is used by requests / httpx / litellm in frozen apps.
     try:
         import certifi
