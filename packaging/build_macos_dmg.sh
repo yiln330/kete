@@ -21,6 +21,31 @@ echo "==> Building Kete.app with PyInstaller..."
 rm -rf build dist
 pyinstaller --clean --noconfirm packaging/kete.spec
 
+echo "==> Copying intact tableauhyperapi/bin into Kete.app..."
+HYPER_SRC="$(python3 -c 'import pathlib, tableauhyperapi; print(pathlib.Path(tableauhyperapi.__file__).parent / "bin")')"
+HYPER_DST="dist/Kete.app/Contents/Frameworks/tableauhyperapi/bin"
+rm -rf "$HYPER_DST"
+mkdir -p "$(dirname "$HYPER_DST")"
+cp -Rp "$HYPER_SRC" "$HYPER_DST"
+chmod +x "$HYPER_DST/hyper/hyperd"
+
+echo "==> Smoke-testing bundled hyperd inside Kete.app..."
+"$HYPER_DST/hyper/hyperd" --version
+python3 -c '
+import tempfile
+from pathlib import Path
+from tableauhyperapi import HyperProcess, Telemetry
+
+hyper_dir = Path("dist/Kete.app/Contents/Frameworks/tableauhyperapi/bin/hyper").resolve()
+with tempfile.TemporaryDirectory() as tmp:
+    with HyperProcess(
+        telemetry=Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU,
+        hyper_path=str(hyper_dir),
+        parameters={"log_dir": tmp},
+    ) as hyper:
+        print("HyperProcess smoke test OK:", hyper.endpoint)
+'
+
 echo "==> Packaging Kete-${VERSION}-macOS-${ARCH}.dmg..."
 STAGE="dist/dmg-stage"
 rm -rf "$STAGE"

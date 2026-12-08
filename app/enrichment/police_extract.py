@@ -65,10 +65,18 @@ def filter_area_rows(raw_rows) -> tuple[list[tuple[str, str, int]], int]:
 
 
 def query_rows(hyper_path: Path) -> dict:
+    import sys
     from tableauhyperapi import Connection, HyperProcess, Telemetry
+
+    hyper_bin = None
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        candidate = Path(sys._MEIPASS) / "tableauhyperapi" / "bin" / "hyper"
+        if candidate.is_dir():
+            hyper_bin = str(candidate)
 
     with HyperProcess(
         telemetry=Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU,
+        hyper_path=hyper_bin,
         parameters={"log_dir": str(hyper_path.parent)},
     ) as hyper:
         with Connection(endpoint=hyper.endpoint, database=str(hyper_path)) as connection:

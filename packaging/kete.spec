@@ -36,7 +36,13 @@ if IS_MAC:
 if IS_WIN:
     hiddenimports += ["pystray", "pystray._win32", "PIL.Image", "PIL.ImageDraw"]
 
-for pkg in ("litellm", "scrapling", "curl_cffi", "tableauhyperapi", "certifi", "tiktoken_ext"):
+collect_pkgs = ["litellm", "scrapling", "curl_cffi", "certifi", "tiktoken_ext"]
+if not IS_MAC:
+    collect_pkgs.append("tableauhyperapi")
+else:
+    hiddenimports += collect_submodules("tableauhyperapi")
+
+for pkg in collect_pkgs:
     try:
         pkg_datas, pkg_bins, pkg_hidden = collect_all(pkg)
         datas += pkg_datas

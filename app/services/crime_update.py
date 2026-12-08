@@ -143,7 +143,7 @@ def download_workbook(dest: Path, on_progress=None) -> None:
             for chunk in response.iter_bytes(1024 * 256):
                 handle.write(chunk)
                 written += len(chunk)
-                if on_progress and total:
+                if on_progress:
                     on_progress(written, total)
 
 
@@ -163,8 +163,12 @@ def run_crime_update(*, identity=None, download=None, build=None) -> dict:
     workbook = crime_dir() / "VictimisationsTimeandPlace.twb"
     try:
         def on_progress(written, total):
-            percent = int(written * 100 / total) if total else 0
-            _set_job(progress=f"Downloading the Police workbook… {percent}%")
+            mb = written / (1024 * 1024)
+            if total:
+                percent = int(written * 100 / total)
+                _set_job(progress=f"Downloading the Police workbook… {percent}% ({mb:.0f} MB)")
+            else:
+                _set_job(progress=f"Downloading the Police workbook… {mb:.0f} MB")
 
         _set_job(progress="Downloading the Police workbook…")
         fetch_file(workbook, on_progress)
