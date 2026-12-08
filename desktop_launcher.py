@@ -81,10 +81,43 @@ def _open_folder(path: Path) -> None:
         subprocess.Popen(["xdg-open", str(path)])
 
 
+def _run_self_test(data_dir: Path) -> None:
+    import tempfile
+    from app.enrichment.crime import BUNDLED_CSV
+    from app.paths import STATIC
+
+    assert (STATIC / "index.html").is_file(), f"Missing static index.html at {STATIC}"
+    assert BUNDLED_CSV.is_file(), f"Missing bundled crime CSV at {BUNDLED_CSV}"
+
+    from app.main import app as _fastapi_app  # noqa: F401
+    from tableauhyperapi import Connection, HyperProcess, Telemetry
+
+    hyper_bin = None
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        candidate = Path(sys._MEIPASS) / "tableauhyperapi" / "bin" / "hyper"
+        if candidate.is_dir():
+            hyper_bin = str(candidate)
+
+    with tempfile.TemporaryDirectory(dir=data_dir) as tmp:
+        with HyperProcess(
+            telemetry=Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU,
+            hyper_path=hyper_bin,
+            parameters={"log_dir": tmp},
+        ) as hyper:
+            with Connection(endpoint=hyper.endpoint) as conn:
+                val = conn.execute_scalar_query("SELECT 1")
+                assert val == 1, f"Unexpected Hyper query result: {val}"
+    print("Kete self-test PASSED (FastAPI + static + crime CSV + HyperProcess SQL).")
+
+
 def main() -> None:
     data_dir = _user_data_dir()
     os.chdir(data_dir)
     _configure_environment(data_dir)
+
+    if "--self-test" in sys.argv:
+        _run_self_test(data_dir)
+        return
 
     log_file = data_dir / "kete.log"
     logging.basicConfig(
@@ -115,7 +148,8 @@ def main() -> None:
 
     server_thread = threading.Thread(target=server.run, daemon=True)
     server_thread.start()
-    threading.Thread(target=_wait_and_open, args=(url,), daemon=True).start()
+    if os.environ.get("KETE_NO_BROWSER") != "1":
+        threading.Thread(target=_wait_and_open, args=(url,), daemon=True).start()
 
     if sys.platform == "darwin":
         try:

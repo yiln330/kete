@@ -79,6 +79,7 @@ jobs:
         run: |
           python packaging/make_icon.py packaging/Kete.ico
           pyinstaller --clean --noconfirm packaging/kete.spec
+          dist\Kete\Kete.exe --self-test
 
       - name: Build Windows Setup.exe with Inno Setup
         env:

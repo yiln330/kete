@@ -26,31 +26,25 @@ HYPER_SRC="$(python3 -c 'import pathlib, tableauhyperapi; print(pathlib.Path(tab
 HYPER_DST="dist/Kete.app/Contents/Frameworks/tableauhyperapi/bin"
 rm -rf "$HYPER_DST"
 mkdir -p "$(dirname "$HYPER_DST")"
-cp -Rp "$HYPER_SRC" "$HYPER_DST"
+ditto "$HYPER_SRC" "$HYPER_DST"
 chmod +x "$HYPER_DST/hyper/hyperd"
 
-echo "==> Smoke-testing bundled hyperd inside Kete.app..."
-"$HYPER_DST/hyper/hyperd" --version
-python3 -c '
-import tempfile
-from pathlib import Path
-from tableauhyperapi import HyperProcess, Telemetry
+echo "==> Ad-hoc re-signing Kete.app bundle..."
+codesign --force --deep --sign - dist/Kete.app
+codesign --verify --deep --strict --verbose=2 dist/Kete.app
 
-hyper_dir = Path("dist/Kete.app/Contents/Frameworks/tableauhyperapi/bin/hyper").resolve()
-with tempfile.TemporaryDirectory() as tmp:
-    with HyperProcess(
-        telemetry=Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU,
-        hyper_path=str(hyper_dir),
-        parameters={"log_dir": tmp},
-    ) as hyper:
-        print("HyperProcess smoke test OK:", hyper.endpoint)
-'
+echo "==> Running full end-to-end self-test inside signed Kete.app..."
+TEST_DATA="$(mktemp -d)"
+KETE_DATA_DIR="$TEST_DATA" DATABASE_URL="sqlite:///$TEST_DATA/kete.db" \
+  dist/Kete.app/Contents/MacOS/Kete --self-test
+rm -rf "$TEST_DATA"
 
 echo "==> Packaging Kete-${VERSION}-macOS-${ARCH}.dmg..."
 STAGE="dist/dmg-stage"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
-cp -R dist/Kete.app "$STAGE/Kete.app"
+ditto dist/Kete.app "$STAGE/Kete.app"
+codesign --verify --deep --strict "$STAGE/Kete.app"
 ln -s /Applications "$STAGE/Applications"
 
 DMG_OUT="dist/Kete-${VERSION}-macOS-${ARCH}.dmg"
