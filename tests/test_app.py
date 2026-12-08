@@ -24,16 +24,28 @@ def test_chat_form_run_merge_star_and_export(client, monkeypatch):
         sent["body"] = body
 
     monkeypatch.setattr("app.services.pipeline.send_email", fake_send)
-    created = client.post(
+    no_key = client.post(
         "/api/chat",
         json={"message": "2 bedrooms in Ponsonby and Grey Lynn under $750 a week"},
     )
+    assert no_key.status_code == 200
+    assert no_key.json()["mode"] == "error"
+
+    created = client.post(
+        "/api/searches",
+        json={
+            "name": "Ponsonby 2 bed",
+            "criteria": {
+                "areas": ["Ponsonby", "Grey Lynn"],
+                "bedrooms_min": 2,
+                "budget_max_weekly": 750,
+            },
+            "email_alerts": True,
+        },
+    )
     assert created.status_code == 200
-    body = created.json()
-    assert body["mode"] == "offline"
-    assert body["active_search_id"]
-    search_id = body["active_search_id"]
-    criteria = body["searches"][0]["criteria"]
+    search_id = created.json()["id"]
+    criteria = created.json()["criteria"]
     assert criteria["bedrooms_min"] == 2
     assert criteria["budget_max_weekly"] == 750
     assert "Ponsonby" in criteria["areas"]

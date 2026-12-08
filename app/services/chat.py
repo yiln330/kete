@@ -660,7 +660,7 @@ def handle_chat(db, text: str, active_search_id: int | None = None, *, new_threa
     searches = _search_briefs(db)
     favorites = [favorite_dict(row) for row in db.query(Favorite).all()]
     providers = ready_providers(settings.get("llm_chain") or [])
-    mode = "offline"
+    mode = "error"
     provider = None
     tool_trace = []
     active = None if new_thread else active_search_id
@@ -679,16 +679,17 @@ def handle_chat(db, text: str, active_search_id: int | None = None, *, new_threa
             reply, provider, tool_trace, active = _llm_chat(db, settings, text, scoped_searches, active, new_thread=new_thread)
             mode = "llm"
         except AllProvidersFailed:
-            offline = interpret_offline(text, scoped_searches, favorites, active_search_id=active)
-            reply, tool_trace, active = _run_offline(db, offline, active)
-            reply = f"{reply}\n\n(The configured models were unavailable, so this used the offline parser.)"
+            reply = (
+                "Could not reach the configured AI models (all enabled providers failed or hit rate limits). "
+                "Please check your API keys and network connection in Settings, then try again."
+            )
         except Exception as exc:
-            offline = interpret_offline(text, scoped_searches, favorites, active_search_id=active)
-            reply, tool_trace, active = _run_offline(db, offline, active)
-            reply = f"{reply}\n\n(Model error: {exc}. Used the offline parser.)"
+            reply = f"AI model error: {exc}\n\nPlease check your API keys and network connection in Settings."
     else:
-        offline = interpret_offline(text, scoped_searches, favorites, active_search_id=active)
-        reply, tool_trace, active = _run_offline(db, offline, active)
+        reply = (
+            "No AI model API key is configured yet. "
+            "Please open Settings and add a free API key (e.g. Gemini, OpenRouter, or Groq) to start chatting."
+        )
 
     # Tag the user message with the resolved thread search_id (important when a new thread just created a search)
     if active is not None:

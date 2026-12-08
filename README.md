@@ -76,7 +76,7 @@ pytest
 | `app/parsers/` | Trade Me API, Trade Me HTML, realestate.co.nz HTML |
 | `app/sources/` | Scrapling fetch and rate-limited collection |
 | `app/services/pipeline.py` | Save, merge, hard/commute filters, batched Stage-2 AI judge |
-| `app/services/chat.py` | Per-thread tool-calling chat and offline parser |
+| `app/services/chat.py` | Per-thread tool-calling AI chat |
 | `app/llm_router.py` | Ordered LiteLLM fallback and cooldowns |
 | `app/enrichment/` | AT GTFS offline transit, Google Routes API, Auckland flood, NZ Police crime |
 | `app/static/` | Web UI |

@@ -11,19 +11,31 @@ def test_parse_duration_minutes():
 
 
 def test_commute_chat_extraction_settings_and_strict_prefilter(client):
-    # 1. Chat extracts Chinese commute destination (even without space after Chinese) + transit mode + max minutes
+    # 1. Chat requires a configured AI model key (no offline parser fallback)
     res = client.post(
         "/api/chat",
         json={"message": "我預算是600以內，距離87 albert street auckland central 30分鐘內可以坐公車到達"},
     )
     assert res.status_code == 200
-    body = res.json()
-    search_id = body["active_search_id"]
-    crit = body["searches"][0]["criteria"]
-    assert crit["budget_max_weekly"] == 600
-    assert "87 albert street" in crit["commute_destination"].lower()
-    assert crit["commute_mode"] == "transit"
-    assert crit["commute_max_minutes"] == 30
+    assert res.json()["mode"] == "error"
+
+    created = client.post(
+        "/api/searches",
+        json={
+            "name": "Commute test",
+            "criteria": {
+                "areas": ["Ponsonby", "Grey Lynn"],
+                "bedrooms_min": 2,
+                "budget_max_weekly": 800,
+                "commute_destination": "87 Albert Street, Auckland",
+                "commute_mode": "transit",
+                "commute_max_minutes": 30,
+            },
+            "email_alerts": False,
+        },
+    )
+    assert created.status_code == 200
+    search_id = created.json()["id"]
 
     # 2. Missing Google Maps API key blocks unfiltered listings and reports missing_key
     client.put(

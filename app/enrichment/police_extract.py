@@ -67,7 +67,10 @@ def filter_area_rows(raw_rows) -> tuple[list[tuple[str, str, int]], int]:
 def query_rows(hyper_path: Path) -> dict:
     from tableauhyperapi import Connection, HyperProcess, Telemetry
 
-    with HyperProcess(telemetry=Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU) as hyper:
+    with HyperProcess(
+        telemetry=Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU,
+        parameters={"log_dir": str(hyper_path.parent)},
+    ) as hyper:
         with Connection(endpoint=hyper.endpoint, database=str(hyper_path)) as connection:
             months = [
                 dt.date(month.year, month.month, month.day)

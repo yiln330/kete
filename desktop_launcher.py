@@ -83,6 +83,7 @@ def _open_folder(path: Path) -> None:
 
 def main() -> None:
     data_dir = _user_data_dir()
+    os.chdir(data_dir)
     _configure_environment(data_dir)
 
     log_file = data_dir / "kete.log"
