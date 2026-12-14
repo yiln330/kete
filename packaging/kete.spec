@@ -36,7 +36,16 @@ if IS_MAC:
 if IS_WIN:
     hiddenimports += ["pystray", "pystray._win32", "PIL.Image", "PIL.ImageDraw"]
 
-collect_pkgs = ["litellm", "scrapling", "curl_cffi", "certifi", "tiktoken_ext"]
+collect_pkgs = [
+    "litellm",
+    "scrapling",
+    "browserforge",
+    "apify_fingerprint_datapoints",
+    "tldextract",
+    "curl_cffi",
+    "certifi",
+    "tiktoken_ext",
+]
 if not IS_MAC:
     collect_pkgs.append("tableauhyperapi")
 else:

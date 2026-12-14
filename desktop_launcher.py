@@ -90,7 +90,12 @@ def _run_self_test(data_dir: Path) -> None:
     assert BUNDLED_CSV.is_file(), f"Missing bundled crime CSV at {BUNDLED_CSV}"
 
     from app.main import app as _fastapi_app  # noqa: F401
+    from browserforge.headers import HeaderGenerator
+    from scrapling.fetchers import Fetcher  # noqa: F401
     from tableauhyperapi import Connection, HyperProcess, Telemetry
+
+    headers = HeaderGenerator().generate()
+    assert isinstance(headers, dict) and headers, "browserforge HeaderGenerator returned empty headers"
 
     hyper_bin = None
     if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
@@ -107,7 +112,7 @@ def _run_self_test(data_dir: Path) -> None:
             with Connection(endpoint=hyper.endpoint) as conn:
                 val = conn.execute_scalar_query("SELECT 1")
                 assert val == 1, f"Unexpected Hyper query result: {val}"
-    print("Kete self-test PASSED (FastAPI + static + crime CSV + HyperProcess SQL).")
+    print("Kete self-test PASSED (FastAPI + static + crime CSV + Scrapling/browserforge + HyperProcess SQL).")
 
 
 def main() -> None:
