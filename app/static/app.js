@@ -15,6 +15,7 @@ const state = {
   runProgress: { running: false, percent: 0, stage: "", detail: "" },
   chatBusy: false,
   chatDraft: "",
+  settingsDirty: false,
   openId: null,
   filters: { sort: "newest", onlyNew: false, includeRejected: false, maxRent: "", q: "" },
   compare: new Set(JSON.parse(localStorage.getItem("kete-compare") || "[]")),
@@ -275,26 +276,45 @@ function renderSidebarThreads() {
   ]);
 }
 
-async function selectThread(id) {
-  state.newThread = false;
-  state.searchId = id;
-  localStorage.setItem("kete-thread-id", String(id));
-  if (state.view !== "chat") {
-    state.view = "chat";
-    location.hash = "#/chat";
+function confirmLeaveSettings(onLeave) {
+  if (state.view !== "settings" || !state.settingsDirty) {
+    return onLeave();
   }
-  await refresh();
+  openConfirmDialog(
+    "Unsaved changes",
+    "You have unsaved changes in Settings. Leave without saving?",
+    "Leave",
+    async () => {
+      state.settingsDirty = false;
+      await onLeave();
+    }
+  );
+}
+
+async function selectThread(id) {
+  confirmLeaveSettings(async () => {
+    state.newThread = false;
+    state.searchId = id;
+    localStorage.setItem("kete-thread-id", String(id));
+    if (state.view !== "chat") {
+      state.view = "chat";
+      location.hash = "#/chat";
+    }
+    await refresh();
+  });
 }
 
 function startNewThread() {
-  state.newThread = true;
-  state.messages = [];
-  state.results = [];
-  if (state.view !== "chat") {
-    location.hash = "#/chat";
-    state.view = "chat";
-  }
-  render();
+  confirmLeaveSettings(() => {
+    state.newThread = true;
+    state.messages = [];
+    state.results = [];
+    if (state.view !== "chat") {
+      location.hash = "#/chat";
+      state.view = "chat";
+    }
+    render();
+  });
 }
 
 function openConfirmDialog(title, message, confirmLabel, onConfirm) {
@@ -984,6 +1004,17 @@ function modelSelector(item, index) {
   return h("label", { class: "field" }, [t("model"), select, customInput]);
 }
 
+function markSettingsDirty() {
+  if (state.settingsDirty) return;
+  state.settingsDirty = true;
+  const btn = $("#settings-save-btn");
+  if (btn) {
+    btn.disabled = false;
+    btn.classList.remove("save-clean");
+    btn.textContent = t("save");
+  }
+}
+
 function renderSettings() {
   const settings = state.settings;
   if (!settings) return;
@@ -1005,11 +1036,12 @@ function renderSettings() {
         ]),
         h("input", { name: `key-${index}`, type: "password", placeholder: item.api_key_set ? t("keySet") : "", autocomplete: "off" }),
       ]),
-      h("label", { class: "field" }, [t("apiBase"), h("input", { name: `base-${index}`, value: item.api_base || "" })]),
-      h("label", { class: "row" }, [h("input", { type: "checkbox", name: `free-${index}`, checked: item.treat_as_free ? "checked" : null }), t("free")]),
+      (item.id === "ollama" || item.provider === "ollama")
+        ? h("label", { class: "field" }, [t("apiBase"), h("input", { name: `base-${index}`, value: item.api_base || "" })])
+        : null,
     ])
   );
-  const form = h("form", { class: "settings-form", onsubmit: saveSettings }, [
+  const form = h("form", { class: "settings-form", onsubmit: saveSettings, oninput: markSettingsDirty, onchange: markSettingsDirty }, [
     h("h1", {}, t("navSettings")),
     h("p", { class: "muted" }, t("settingsLead")),
     h("h2", {}, t("googleMaps")),
@@ -1040,7 +1072,16 @@ function renderSettings() {
     ]),
     field(t("crimeCsv"), "crime_csv_path", settings.crime_csv_path || ""),
     h("p", { class: "muted" }, t("crimeHint")),
-    h("button", { type: "submit" }, t("save")),
+    h(
+      "button",
+      {
+        type: "submit",
+        id: "settings-save-btn",
+        class: state.settingsDirty ? "" : "save-clean",
+        disabled: !state.settingsDirty,
+      },
+      state.settingsDirty ? t("save") : t("saved")
+    ),
   ]);
   main.replaceChildren(form);
 }
@@ -1091,16 +1132,29 @@ async function beginTransitUpdate() {
 
 function crimeStatusNodes() {
   const status = state.crimeStatus || {};
-  const lines = [
-    status.attribution || "Source: New Zealand Police, CC BY 4.0",
-    `${t("crime")}: ${crimePeriod(status)}`,
-    t("crimeCaveat"),
-  ];
-  if (status.rows) lines.push(`${status.rows} Area Units · ${status.victimisations} victimisations · ${status.scope || ""}`);
-  if (status.updated_at) lines.push(status.updated_at);
-  if (status.progress) lines.push(status.progress);
-  if (status.error) lines.push(status.error);
-  return lines.filter(Boolean).map((line) => h("p", { class: status.error ? "pill warn" : "meta" }, line));
+  const nodes = [];
+  if (status.state === "running") {
+    const pct = Math.max(5, Math.min(100, Number(status.percent || 5)));
+    nodes.push(
+      h("div", { class: "progress-box" }, [
+        h("div", { class: "progress-head" }, [
+          h("span", { class: "progress-label" }, status.progress || t("crimeRunning")),
+          h("span", { class: "progress-pct" }, `${pct}%`),
+        ]),
+        h("div", { class: "progress-track" }, [
+          h("div", { class: "progress-fill", style: `width:${pct}%` }),
+        ]),
+      ])
+    );
+    return nodes;
+  }
+  const source = status.attribution || "Source: New Zealand Police, CC BY 4.0";
+  const line = status.updated_at ? `${source} · Last updated: ${when(status.updated_at)}` : source;
+  nodes.push(h("p", { class: "meta" }, line));
+  if (status.error) {
+    nodes.push(h("p", { class: "pill warn" }, status.error));
+  }
+  return nodes;
 }
 
 async function refreshCrimeStatus() {
@@ -1116,6 +1170,7 @@ async function beginCrimeUpdate() {
     toast(err.message);
     return;
   }
+  await refreshCrimeStatus();
   if (state.crimeTimer) clearInterval(state.crimeTimer);
   state.crimeTimer = setInterval(async () => {
     try {
@@ -1323,6 +1378,7 @@ function moveChain(index, delta) {
   if (next < 0 || next >= chain.length) return;
   const [item] = chain.splice(index, 1);
   chain.splice(next, 0, item);
+  state.settingsDirty = true;
   renderSettings();
 }
 
@@ -1335,9 +1391,9 @@ async function saveSettings(event) {
     return {
       ...item,
       enabled: data.get(`enabled-${index}`) === "on",
-      treat_as_free: data.get(`free-${index}`) === "on",
+      treat_as_free: Boolean(item.treat_as_free),
       model: String(model || "").trim(),
-      api_base: data.get(`base-${index}`),
+      api_base: data.has(`base-${index}`) ? data.get(`base-${index}`) : (item.api_base || ""),
       api_key: data.get(`key-${index}`) || "",
     };
   });
@@ -1354,7 +1410,7 @@ async function saveSettings(event) {
     llm_chain: chain,
   };
   state.settings = await api("/api/settings", { method: "PUT", body: JSON.stringify({ values }) });
-  toast(t("saved"));
+  state.settingsDirty = false;
   render();
 }
 
@@ -1415,8 +1471,22 @@ $("#new-chat-btn").addEventListener("click", () => {
   startNewThread();
 });
 window.addEventListener("hashchange", () => {
+  const targetHash = location.hash || "#/chat";
+  if (state.view === "settings" && state.settingsDirty && targetHash !== "#/settings") {
+    history.replaceState(null, "", "#/settings");
+    confirmLeaveSettings(() => {
+      location.hash = targetHash;
+    });
+    return;
+  }
   parseRoute();
   refresh();
+});
+window.addEventListener("beforeunload", (event) => {
+  if (state.view === "settings" && state.settingsDirty) {
+    event.preventDefault();
+    event.returnValue = "";
+  }
 });
 
 parseRoute();

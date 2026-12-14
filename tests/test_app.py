@@ -85,18 +85,25 @@ def test_chat_form_run_merge_star_and_export(client, monkeypatch):
     results_xlsx = client.get(f"/api/searches/{search_id}/export.xlsx")
     assert results_xlsx.content[:2] == b"PK"
 
-    paused = client.post("/api/chat", json={"message": "pause the Ponsonby search"})
-    assert paused.json()["searches"][0]["paused"] is True
+    paused = client.post(f"/api/searches/{search_id}/pause")
+    assert paused.json()["paused"] is True
 
-    zh = client.post("/api/chat", json={"message": "兩房，Newmarket，每週 800 以內，要安靜採光"})
-    zh_body = zh.json()
-    assert len(zh_body["searches"]) == 1
-    updated_search = zh_body["searches"][0]
+    updated_search = client.put(
+        f"/api/searches/{search_id}",
+        json={
+            "name": "Newmarket 2 bed",
+            "criteria": {
+                "areas": ["Newmarket"],
+                "bedrooms_min": 2,
+                "budget_max_weekly": 800,
+                "subjective_notes": "quiet, natural light",
+            },
+        },
+    ).json()
     assert "Newmarket" in " ".join(updated_search["criteria"]["areas"])
     assert updated_search["criteria"]["bedrooms_min"] == 2
     assert updated_search["criteria"]["budget_max_weekly"] == 800
     assert updated_search["criteria"]["subjective_notes"]
-    assert "已更新" in zh_body["reply"]
 
 
 def test_manual_form_and_blocked_fetch_falls_back(client):

@@ -20,6 +20,7 @@ _job = {
     "state": "idle",
     "progress": "",
     "error": "",
+    "percent": 0,
 }
 
 
@@ -65,6 +66,7 @@ def public_status(settings: dict | None = None) -> dict:
         "state": job["state"],
         "progress": job["progress"],
         "error": job["error"],
+        "percent": int(job.get("percent") or 0),
         "period_start": meta.get("period_start") or "",
         "period_end": meta.get("period_end") or "",
         "period_label": period_label(meta),
@@ -89,7 +91,7 @@ def start_crime_update() -> bool:
     with _lock:
         if _job["state"] == "running":
             return False
-        _job.update(state="running", progress="Checking whether the Police workbook has changed…", error="")
+        _job.update(state="running", progress="Checking for updates…", error="", percent=5)
     thread = threading.Thread(target=_run_safe, name="kete-crime-update", daemon=True)
     thread.start()
     return True
@@ -153,26 +155,26 @@ def run_crime_update(*, identity=None, download=None, build=None) -> dict:
     fetch_file = download or download_workbook
     builder = build or build_from_workbook
     meta = load_stored_meta()
-    _set_job(state="running", progress="Checking whether the Police workbook has changed…", error="")
+    _set_job(state="running", progress="Checking for updates…", error="", percent=5)
     remote = fetch_identity()
     csv_ready = meta.get("csv_path") and Path(meta["csv_path"]).is_file()
     if csv_ready and _same_source(remote, meta):
-        _set_job(state="current", progress="The cached Police extract is already current.", error="")
+        _set_job(state="current", progress="Already up to date.", error="", percent=100)
         return {"skipped": True, **public_status()}
 
     workbook = crime_dir() / "VictimisationsTimeandPlace.twb"
     try:
-        def on_progress(written, total):
-            mb = written / (1024 * 1024)
-            if total:
-                percent = int(written * 100 / total)
-                _set_job(progress=f"Downloading the Police workbook… {percent}% ({mb:.0f} MB)")
-            else:
-                _set_job(progress=f"Downloading the Police workbook… {mb:.0f} MB")
+        estimated_total = 318 * 1024 * 1024
 
-        _set_job(progress="Downloading the Police workbook…")
+        def on_progress(written, total):
+            denom = total if total else estimated_total
+            ratio = min(written / denom, 1.0)
+            pct = min(85, max(5, 5 + int(ratio * 80)))
+            _set_job(progress="Downloading…", percent=pct)
+
+        _set_job(progress="Downloading…", percent=5)
         fetch_file(workbook, on_progress)
-        _set_job(progress="Building Area Unit counts…")
+        _set_job(progress="Building index…", percent=92)
         outdir = crime_dir()
         built = builder(workbook, outdir)
         csv_path = outdir / "nz_suburb_victimisations.csv"
@@ -195,7 +197,7 @@ def run_crime_update(*, identity=None, download=None, build=None) -> dict:
         save_stored_meta(record)
         (outdir / "nz_suburb_victimisations.meta.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
         _apply_settings_and_properties(str(csv_path))
-        _set_job(state="ok", progress="Crime file updated.", error="")
+        _set_job(state="ok", progress="Crime data updated.", error="", percent=100)
         return {"skipped": False, **record}
     finally:
         if workbook.exists():

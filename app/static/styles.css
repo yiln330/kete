@@ -726,8 +726,17 @@ dialog::backdrop { background: rgba(17, 24, 39, 0.35); backdrop-filter: blur(2px
 .settings-form h2 { margin: 14px 0 0; }
 .settings-form p { margin: 0; }
 .settings-form h1 + p.muted,
-.settings-form h2 + p.muted { margin-top: -8px; font-size: 14px; }
+.settings-form h2 + p.muted { margin-top: -8px; font-size: 14px; white-space: pre-line; }
 .settings-form .field + p.muted { margin-top: -8px; font-size: 13px; }
+button.save-clean,
+button.save-clean:disabled,
+button.save-clean:hover {
+  background: var(--line);
+  color: var(--muted);
+  border-color: var(--line);
+  cursor: default;
+  opacity: 1;
+}
 .chain { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 14px; margin-bottom: 8px; }
 #toast {
   position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
