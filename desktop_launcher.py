@@ -82,37 +82,21 @@ def _open_folder(path: Path) -> None:
 
 
 def _run_self_test(data_dir: Path) -> None:
-    import tempfile
-    from app.enrichment.crime import BUNDLED_CSV
+    from app.enrichment.crime import BUNDLED_CSV, load_crime_areas
     from app.paths import STATIC
 
     assert (STATIC / "index.html").is_file(), f"Missing static index.html at {STATIC}"
     assert BUNDLED_CSV.is_file(), f"Missing bundled crime CSV at {BUNDLED_CSV}"
+    areas = load_crime_areas(BUNDLED_CSV)
+    assert len(areas) >= 400, f"Expected bundled crime areas, got {len(areas)}"
 
     from app.main import app as _fastapi_app  # noqa: F401
     from browserforge.headers import HeaderGenerator
     from scrapling.fetchers import Fetcher  # noqa: F401
-    from tableauhyperapi import Connection, HyperProcess, Telemetry
 
     headers = HeaderGenerator().generate()
     assert isinstance(headers, dict) and headers, "browserforge HeaderGenerator returned empty headers"
-
-    hyper_bin = None
-    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
-        candidate = Path(sys._MEIPASS) / "tableauhyperapi" / "bin" / "hyper"
-        if candidate.is_dir():
-            hyper_bin = str(candidate)
-
-    with tempfile.TemporaryDirectory(dir=data_dir) as tmp:
-        with HyperProcess(
-            telemetry=Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU,
-            hyper_path=hyper_bin,
-            parameters={"log_dir": tmp},
-        ) as hyper:
-            with Connection(endpoint=hyper.endpoint) as conn:
-                val = conn.execute_scalar_query("SELECT 1")
-                assert val == 1, f"Unexpected Hyper query result: {val}"
-    print("Kete self-test PASSED (FastAPI + static + crime CSV + Scrapling/browserforge + HyperProcess SQL).")
+    print(f"Kete self-test PASSED (FastAPI + static + {len(areas)} crime areas + Scrapling/browserforge).")
 
 
 def main() -> None:

@@ -41,6 +41,7 @@ jobs:
         env:
           KETE_VERSION: ${{ github.event.inputs.version || github.ref_name || '1.0.0' }}
         run: |
+          python3 -c 'import os, pathlib; v = os.environ["KETE_VERSION"].lstrip("v"); pathlib.Path("app/__init__.py").write_text(f"\"\"\"Kete: self-hosted New Zealand rental search.\"\"\"\n\n__version__ = \"{v}\"\n", encoding="utf-8")'
           chmod +x packaging/build_macos_dmg.sh
           ./packaging/build_macos_dmg.sh "${{ matrix.arch }}"
 
@@ -77,6 +78,7 @@ jobs:
         env:
           KETE_VERSION: ${{ github.event.inputs.version || github.ref_name || '1.0.0' }}
         run: |
+          python -c "import os, pathlib; v = os.environ['KETE_VERSION'].lstrip('v'); pathlib.Path('app/__init__.py').write_text(f'\"\"\"Kete: self-hosted New Zealand rental search.\"\"\"\n\n__version__ = \"{v}\"\n', encoding='utf-8')"
           python packaging/make_icon.py packaging/Kete.ico
           pyinstaller --clean --noconfirm packaging/kete.spec
           dist\Kete\Kete.exe --self-test

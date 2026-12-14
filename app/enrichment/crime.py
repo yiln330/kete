@@ -17,8 +17,10 @@ from app.enrichment.base import Enricher, EnrichmentResult
 from app.enrichment.crime_match import AreaCount, area_key, match_areas
 from app.paths import ROOT
 
-BUNDLED_CSV = ROOT / "fixtures" / "crime" / "auckland_suburb_victimisations.csv"
-BUNDLED_META = ROOT / "fixtures" / "crime" / "auckland_meta.json"
+_NZ_CSV = ROOT / "fixtures" / "crime" / "nz_suburb_victimisations.csv"
+_NZ_META = ROOT / "fixtures" / "crime" / "nz_suburb_victimisations.meta.json"
+BUNDLED_CSV = _NZ_CSV if _NZ_CSV.is_file() else (ROOT / "fixtures" / "crime" / "auckland_suburb_victimisations.csv")
+BUNDLED_META = _NZ_META if _NZ_META.is_file() else (ROOT / "fixtures" / "crime" / "auckland_meta.json")
 ATTRIBUTION = "Source: New Zealand Police, CC BY 4.0"
 CAVEAT = "Area Unit counts, not per person, and not this house."
 
@@ -284,6 +286,9 @@ def read_meta(path: Path | None) -> dict:
     sidecar = path.with_suffix(".meta.json")
     if path.name == BUNDLED_CSV.name and BUNDLED_META.is_file() and path.resolve() == BUNDLED_CSV.resolve():
         sidecar = BUNDLED_META
+    if not sidecar.is_file() and path.name == "auckland_suburb_victimisations.csv":
+        alt_ak = path.parent / "auckland_meta.json"
+        sidecar = alt_ak if alt_ak.is_file() else sidecar
     if not sidecar.is_file():
         alt = path.parent / "crime_meta.json"
         sidecar = alt if alt.is_file() else sidecar

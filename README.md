@@ -38,15 +38,16 @@ uvicorn app.main:app --host 127.0.0.1 --port 4317
 
 ## Features & Using It
 
-1. **Multi-thread AI chat search**: Describe what you are looking for in natural language (English or Traditional Chinese). Each chat thread maintains its own conversation history, search criteria, and results. You can also edit criteria directly from the right-hand panel.
+1. **Multi-thread AI chat search**: Describe what you are looking for in any language (English, Traditional Chinese, Japanese, Korean, etc. — AI replies in your language). Each chat thread maintains its own conversation history, search criteria, and results. Configure at least one AI API key in Settings to chat, or edit criteria directly from the right-hand panel.
 2. **On-demand search (`Search now`)**: Fetches live listings from Trade Me and realestate.co.nz (using the Trade Me Rental API if you provide keys, otherwise Scrapling HTML scraping), merges duplicate listings across sites, flags discrepancies, and displays property thumbnails.
 3. **Commute time pre-filtering**:
-   - **Free offline Auckland option**: Download the official Auckland Transport (**AT GTFS**) timetable in Settings (no API key or credit card required) to filter by Auckland bus/train/ferry or walking commute time.
+   - **Free offline Auckland option**: Download the official Auckland Transport (**AT GTFS**) timetable in Settings (no API key or credit card required) to filter by Auckland bus/train/ferry or walking commute time. Estimates use weekday 8:00 AM peak schedules (+~4 min average wait).
    - **Optional Google Maps API key**: Only needed for driving commute times or cities outside Auckland (Wellington, Christchurch, Hamilton, etc.).
 4. **Flood risk & regional 1–5 safety score**:
-   - **Flood**: Queries Auckland Council’s public flood plain, flood prone, and flood sensitive layers for listings inside Auckland.
-   - **Safety score**: Uses New Zealand Police Victimisations Time and Place data ([CC BY 4.0](https://www.police.govt.nz/creative-commons), attributable to New Zealand Police) to score properties 1–5 relative to other Area Units within the same search region, with AI Area Unit disambiguation for suburbs spanning multiple Police Area Units. Use **Update crime data** in Settings to refresh the latest 12-month nationwide dataset.
+   - **Flood**: Queries Auckland Council’s public flood plain, flood prone, and flood sensitive ArcGIS layers on the fly for listings inside Auckland (listings outside Auckland are marked `Not applicable` without error).
+   - **Safety score**: Uses New Zealand Police Victimisations Time and Place data ([CC BY 4.0](https://www.police.govt.nz/creative-commons), attributable to New Zealand Police) to score properties 1–5 relative to other Area Units within the same search region, with AI Area Unit disambiguation for suburbs spanning multiple Police Area Units. Nationwide data (1,890 Area Units) is bundled out of the box and refreshed monthly via GitHub Actions — clicking **Update crime data** in Settings downloads the lightweight ~30 KB CSV in about 1 second.
 5. **Favourites, comparison & Excel export**: Star properties to save snapshots with notes and viewing status, compare shortlisted homes side by side, and export results or favourites to `.xlsx`.
+6. **Clean Settings UX**: Dirty-state Save button (stays gray `Saved` until edited), unsaved-changes leave confirmation, streamlined model cards (`API base` only shown for local Ollama), live percentage progress bar for crime data updates, and automatic app version display in the bottom-left sidebar.
 
 ## Models
 

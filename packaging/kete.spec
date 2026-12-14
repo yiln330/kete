@@ -46,10 +46,6 @@ collect_pkgs = [
     "certifi",
     "tiktoken_ext",
 ]
-if not IS_MAC:
-    collect_pkgs.append("tableauhyperapi")
-else:
-    hiddenimports += collect_submodules("tableauhyperapi")
 
 for pkg in collect_pkgs:
     try:

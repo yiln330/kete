@@ -228,6 +228,11 @@ function stageLabel(status) {
 
 function render() {
   applyI18n();
+  const verEl = $("#app-version");
+  if (verEl && state.settings && state.settings.app_version) {
+    const v = String(state.settings.app_version).replace(/^v/i, "");
+    verEl.textContent = `Kete v${v}`;
+  }
   renderSidebarThreads();
   renderSidebarCriteria();
   main.classList.toggle("chat-mode", state.view === "chat");

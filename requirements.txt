@@ -11,5 +11,4 @@ requests==2.32.3
 requests-oauthlib==2.0.0
 scrapling[fetchers]==0.5.2
 litellm==1.112.1
-tableauhyperapi==0.0.27579
 pytest==8.3.4

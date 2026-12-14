@@ -728,6 +728,12 @@ dialog::backdrop { background: rgba(17, 24, 39, 0.35); backdrop-filter: blur(2px
 .settings-form h1 + p.muted,
 .settings-form h2 + p.muted { margin-top: -8px; font-size: 14px; white-space: pre-line; }
 .settings-form .field + p.muted { margin-top: -8px; font-size: 13px; }
+.sidebar-version {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--subtle);
+  font-weight: 500;
+}
 button.save-clean,
 button.save-clean:disabled,
 button.save-clean:hover {

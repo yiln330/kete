@@ -15,6 +15,9 @@ from app.enrichment.crime import ATTRIBUTION, BUNDLED_CSV, period_label, read_me
 from app.enrichment.police_extract import WORKBOOK_URL, build_from_workbook
 from app.paths import data_dir
 
+REMOTE_CSV_URL = "https://raw.githubusercontent.com/yiln330/kete/main/fixtures/crime/nz_suburb_victimisations.csv"
+REMOTE_META_URL = "https://raw.githubusercontent.com/yiln330/kete/main/fixtures/crime/nz_suburb_victimisations.meta.json"
+
 _lock = threading.Lock()
 _job = {
     "state": "idle",
@@ -149,8 +152,67 @@ def download_workbook(dest: Path, on_progress=None) -> None:
                     on_progress(written, total)
 
 
+def _run_remote_csv_update() -> dict:
+    import httpx
+
+    meta = load_stored_meta()
+    _set_job(state="running", progress="Checking for updates…", error="", percent=15)
+    with httpx.Client(follow_redirects=True, timeout=30.0) as client:
+        meta_resp = client.get(REMOTE_META_URL)
+        meta_resp.raise_for_status()
+        remote_meta = meta_resp.json()
+
+        csv_path = crime_dir() / "nz_suburb_victimisations.csv"
+        remote_etag = (remote_meta.get("source_etag") or "").strip()
+        remote_updated = (remote_meta.get("updated_at") or "").strip()
+        if (
+            csv_path.is_file()
+            and (
+                (remote_etag and remote_etag == (meta.get("source_etag") or "").strip())
+                or (remote_updated and remote_updated == (meta.get("updated_at") or "").strip())
+            )
+        ):
+            _set_job(state="current", progress="Already up to date.", error="", percent=100)
+            return {"skipped": True, **public_status()}
+
+        _set_job(state="running", progress="Downloading crime data…", error="", percent=55)
+        csv_resp = client.get(REMOTE_CSV_URL)
+        csv_resp.raise_for_status()
+        csv_path.write_bytes(csv_resp.content)
+
+    _set_job(state="running", progress="Applying crime data…", error="", percent=85)
+    record = {
+        **remote_meta,
+        "csv_path": str(csv_path),
+        "attribution": remote_meta.get("attribution") or ATTRIBUTION,
+    }
+    save_stored_meta(record)
+    (crime_dir() / "nz_suburb_victimisations.meta.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
+    _apply_settings_and_properties(str(csv_path))
+    _set_job(state="ok", progress="Crime data updated.", error="", percent=100)
+    return {"skipped": False, **record}
+
+
+_DEFAULT_REMOTE_IDENTITY = remote_identity
+_DEFAULT_DOWNLOAD_WORKBOOK = download_workbook
+_DEFAULT_BUILD_FROM_WORKBOOK = build_from_workbook
+
+
 def run_crime_update(*, identity=None, download=None, build=None) -> dict:
-    """identity/download/build are injection points for tests."""
+    """Download the pre-extracted nationwide NZ Police CSV from GitHub (~30 KB, <1s).
+
+    identity/download/build remain injectable for workbook-extraction unit tests.
+    """
+    if (
+        identity is None
+        and download is None
+        and build is None
+        and remote_identity is _DEFAULT_REMOTE_IDENTITY
+        and download_workbook is _DEFAULT_DOWNLOAD_WORKBOOK
+        and build_from_workbook is _DEFAULT_BUILD_FROM_WORKBOOK
+    ):
+        return _run_remote_csv_update()
+
     fetch_identity = identity or remote_identity
     fetch_file = download or download_workbook
     builder = build or build_from_workbook

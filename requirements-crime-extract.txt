@@ -1,0 +1,2 @@
+httpx==0.28.1
+tableauhyperapi==0.0.27579

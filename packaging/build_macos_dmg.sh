@@ -21,15 +21,7 @@ echo "==> Building Kete.app with PyInstaller..."
 rm -rf build dist
 pyinstaller --clean --noconfirm packaging/kete.spec
 
-echo "==> Copying intact tableauhyperapi/bin into Kete.app..."
-HYPER_SRC="$(python3 -c 'import pathlib, tableauhyperapi; print(pathlib.Path(tableauhyperapi.__file__).parent / "bin")')"
-HYPER_DST="dist/Kete.app/Contents/Frameworks/tableauhyperapi/bin"
-rm -rf "$HYPER_DST"
-mkdir -p "$(dirname "$HYPER_DST")"
-ditto "$HYPER_SRC" "$HYPER_DST"
-chmod +x "$HYPER_DST/hyper/hyperd"
-
-echo "==> Ad-hoc re-signing Kete.app bundle..."
+echo "==> Ad-hoc signing and verifying Kete.app bundle..."
 codesign --force --deep --sign - dist/Kete.app
 codesign --verify --deep --strict --verbose=2 dist/Kete.app
 

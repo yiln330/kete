@@ -1,0 +1,90 @@
+name: Update NZ Police Crime CSV (Monthly)
+
+on:
+  schedule:
+    # Run on the 2nd of every month at 03:00 UTC (~15:00/16:00 NZT)
+    - cron: "0 3 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-crime-csv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install extractor dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-crime-extract.txt
+
+      - name: Download NZ Police workbook and rebuild nationwide CSV
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime, timezone
+          from pathlib import Path
+          import httpx
+          from app.enrichment.police_extract import WORKBOOK_URL, build_from_workbook
+
+          outdir = Path("fixtures/crime")
+          outdir.mkdir(parents=True, exist_ok=True)
+          meta_file = outdir / "nz_suburb_victimisations.meta.json"
+          prev = json.loads(meta_file.read_text(encoding="utf-8")) if meta_file.exists() else {}
+
+          with httpx.Client(follow_redirects=True, timeout=httpx.Timeout(60, read=180)) as client:
+              head = client.head(WORKBOOK_URL)
+              etag = head.headers.get("etag", "")
+              last_mod = head.headers.get("last-modified", "")
+              if etag and etag == prev.get("source_etag") and (outdir / "nz_suburb_victimisations.csv").exists():
+                  print("NZ Police workbook unchanged (ETag match). Skipping rebuild.")
+                  raise SystemExit(0)
+
+              wb = Path("/tmp/VictimisationsTimeandPlace.twb")
+              with client.stream("GET", WORKBOOK_URL) as resp:
+                  resp.raise_for_status()
+                  with wb.open("wb") as handle:
+                      for chunk in resp.iter_bytes(1024 * 256):
+                          handle.write(chunk)
+
+          built = build_from_workbook(wb, outdir)
+          wb.unlink(missing_ok=True)
+
+          record = {
+              "period_start": built["period_start"],
+              "period_end": built["period_end"],
+              "rows": built["nz_rows"],
+              "victimisations": built["nz_victimisations"],
+              "auckland_rows": built["auckland_rows"],
+              "auckland_victimisations": built["auckland_victimisations"],
+              "scope": "new zealand",
+              "origin": "nz_police_workbook",
+              "updated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+              "source_etag": etag,
+              "source_last_modified": last_mod,
+              "attribution": "Source: New Zealand Police, CC BY 4.0",
+              "unassigned_victimisations_excluded": built["unassigned_victimisations_excluded"],
+          }
+          meta_file.write_text(json.dumps(record, indent=2), encoding="utf-8")
+          print("Rebuilt crime CSV:", record)
+          PY
+
+      - name: Commit updated crime CSV if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fixtures/crime/nz_suburb_victimisations.csv fixtures/crime/nz_suburb_victimisations.meta.json fixtures/crime/auckland_suburb_victimisations.csv
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(crime): update monthly NZ Police suburb victimisations CSV"
+            git push
+          fi

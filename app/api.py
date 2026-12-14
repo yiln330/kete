@@ -94,21 +94,28 @@ def health():
 
 @router.get("/settings")
 def read_settings(db: Session = Depends(get_db)):
+    from app import __version__
+
     settings = get_settings(db)
     budget = sync_budget(db, settings)
     db.commit()
     payload = public_settings(settings)
     payload["budget"] = budget
+    payload["app_version"] = __version__
     return payload
 
 
 @router.put("/settings")
 def write_settings(body: SettingsBody, db: Session = Depends(get_db)):
+    from app import __version__
+
     current = get_settings(db)
     merged = merge_settings(current, body.values or {})
     save_settings(db, merged)
     db.commit()
-    return public_settings(get_settings(db))
+    payload = public_settings(get_settings(db))
+    payload["app_version"] = __version__
+    return payload
 
 
 @router.get("/crime/status")
