@@ -63,21 +63,22 @@ def test_listing_suburbs_match_area_units_or_stay_unknown():
     ponsonby = match_areas("Ponsonby", areas)
     assert ponsonby is not None
     assert ponsonby.how == "prefix"
-    assert ponsonby.count == 168 + 117
+    assert len(ponsonby.areas) == 2
+    assert ponsonby.rate_per_1000 is not None and ponsonby.rate_per_1000 > 0
     assert "Ponsonby East" in ponsonby.label
     grey = match_areas("Grey Lynn", areas)
-    assert grey.count == 432 + 103
+    assert grey is not None and len(grey.areas) == 2
     eden = match_areas("Mt Eden", areas)
-    assert eden.how == "prefix"
-    assert eden.count == 96 + 384 + 176
+    assert eden is not None and eden.how == "prefix" and len(eden.areas) == 3
+    # Multi-area match uses median rather than summing all sub-areas
+    assert eden.count <= max(a.count for a in eden.areas)
+    assert eden.count >= min(a.count for a in eden.areas)
     heliers = match_areas("St Heliers", areas)
-    assert heliers.how == "exact"
-    assert heliers.count == 92
+    assert heliers is not None and heliers.how == "exact"
     spaced = match_areas("New Market", areas)
-    assert spaced is not None and spaced.count == 1516
+    assert spaced is not None and spaced.areas[0].name == "Newmarket"
     cbd = match_areas("Auckland CBD", areas)
-    assert cbd.how == "alias"
-    assert cbd.count == 1937 + 3768 + 1402
+    assert cbd is not None and cbd.how == "alias" and len(cbd.areas) == 3
     assert match_areas("Atlantis", areas) is None
     result = PoliceCrimeEnricher(str(FIXTURES / "auckland_suburb_victimisations.csv")).enrich({"suburb": "Ponsonby"})
     assert result.level in {"low", "medium", "high"}
@@ -180,12 +181,13 @@ def test_scoped_1_to_5_safety_score():
     assert score_for_count(300, sample) == 2
     assert score_for_count(1000, sample) == 1
 
-    # Auckland search uses Auckland-only Area Units (not Wellington/NZ)
+    # Auckland search uses Auckland-only Area Units (excluding oceanic/inlet)
     areas, scope, _ = resolve_scoped_crime_areas({}, {"areas": ["Auckland"]})
     assert scope == "Auckland"
-    assert len(areas) == 420
+    assert 400 <= len(areas) <= 420
+    assert all(not a.name.lower().startswith(("oceanic-", "inlet-")) for a in areas)
     cbd = score_suburb_in_scope("Auckland CBD", areas, scope)
     heliers = score_suburb_in_scope("St Heliers", areas, scope)
     assert cbd["crime_score"] == 1
-    assert heliers["crime_score"] >= 3
+    assert heliers["crime_score"] >= 4
     assert heliers["crime_score"] > cbd["crime_score"]

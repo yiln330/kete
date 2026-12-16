@@ -8,6 +8,7 @@ EMPTY_CRITERIA = {
     "budget_min_weekly": None,
     "budget_max_weekly": None,
     "areas": [],
+    "excluded_areas": [],
     "bedrooms_min": None,
     "bedrooms_max": None,
     "bathrooms_min": None,
@@ -56,6 +57,16 @@ def clean_criteria(raw: dict | None, base: dict | None = None) -> dict:
             if text and text not in cleaned_areas:
                 cleaned_areas.append(text)
         out["areas"] = cleaned_areas
+    if "excluded_areas" in raw:
+        excluded = raw.get("excluded_areas") or []
+        if isinstance(excluded, str):
+            excluded = [part.strip() for part in excluded.split(",")]
+        cleaned_excluded = []
+        for area in excluded:
+            text = re.sub(r"\s*[\(（][^\)）]*[\)）]", "", str(area)).strip()
+            if text and text not in cleaned_excluded:
+                cleaned_excluded.append(text)
+        out["excluded_areas"] = cleaned_excluded
     if "bedrooms_min" in raw:
         out["bedrooms_min"] = _integ(raw.get("bedrooms_min"))
     if "bedrooms_max" in raw:

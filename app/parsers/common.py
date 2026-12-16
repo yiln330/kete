@@ -171,6 +171,11 @@ def draft_from_mapping(data: dict, source: str, acquisition: str = "scraper") ->
     if source == "realestate" and url.startswith("/"):
         url = "https://www.realestate.co.nz" + url
 
+    raw_subset = {k: data[k] for k in list(data)[:40]}
+    for date_key in ("startDate", "StartDate", "listedDate", "ListedDate", "datePosted", "publishedDate", "createdDate", "datePublished", "liveDate"):
+        if date_key in data and date_key not in raw_subset:
+            raw_subset[date_key] = data[date_key]
+
     return ListingDraft(
         source=source,
         external_id=external_id,
@@ -190,7 +195,7 @@ def draft_from_mapping(data: dict, source: str, acquisition: str = "scraper") ->
         lat=lat,
         lng=lng,
         acquisition=acquisition,
-        raw={k: data[k] for k in list(data)[:40]},
+        raw=raw_subset,
     )
 
 

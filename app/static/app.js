@@ -17,8 +17,12 @@ const state = {
   chatDraft: "",
   settingsDirty: false,
   openId: null,
-  filters: { sort: "newest", onlyNew: false, includeRejected: false, maxRent: "", q: "" },
+  activeCardId: null,
+  filters: { sort: localStorage.getItem("kete-sort") || "fetched", onlyNew: false, includeRejected: false, maxRent: "", q: "" },
+  page: 1,
+  pageSize: 25,
   compare: new Set(JSON.parse(localStorage.getItem("kete-compare") || "[]")),
+  dismissed: new Set(JSON.parse(localStorage.getItem("kete-dismissed") || "[]")),
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -547,6 +551,9 @@ function renderChat() {
 function chipsFor(criteria, opts) {
   const chips = [];
   if (criteria.areas && criteria.areas.length) chips.push(h("span", { class: "chip" }, criteria.areas.join(", ")));
+  if (criteria.excluded_areas && criteria.excluded_areas.length) {
+    chips.push(h("span", { class: "chip" }, `Exclude: ${criteria.excluded_areas.join(", ")}`));
+  }
   if (criteria.budget_max_weekly) chips.push(h("span", { class: "chip" }, `≤ ${money(criteria.budget_max_weekly)}${t("week")}`));
   if (criteria.bedrooms_min != null) chips.push(h("span", { class: "chip" }, `${criteria.bedrooms_min}+ ${t("beds")}`));
   if (criteria.bathrooms_min != null) chips.push(h("span", { class: "chip" }, `${criteria.bathrooms_min}+ ${t("baths")}`));
@@ -573,6 +580,40 @@ function runLine(summary) {
     return `${label}: ${t("fetched")} ${note.count} (${how})`;
   });
   return bits.filter(Boolean).join(" · ");
+}
+
+function paginationBar(totalItems) {
+  const totalPages = Math.max(1, Math.ceil(totalItems / state.pageSize));
+  if (totalItems === 0) return null;
+  const start = (state.page - 1) * state.pageSize + 1;
+  const end = Math.min(totalItems, state.page * state.pageSize);
+  const go = (p) => {
+    state.page = Math.min(Math.max(1, p), totalPages);
+    renderResults();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const pageBtns = [];
+  if (totalPages > 1) {
+    pageBtns.push(h("button", { type: "button", class: "ghost sm", disabled: state.page <= 1, onclick: () => go(state.page - 1) }, "← Prev"));
+    for (let p = 1; p <= totalPages; p++) {
+      pageBtns.push(
+        h(
+          "button",
+          {
+            type: "button",
+            class: p === state.page ? "sm" : "ghost sm",
+            onclick: () => go(p),
+          },
+          String(p)
+        )
+      );
+    }
+    pageBtns.push(h("button", { type: "button", class: "ghost sm", disabled: state.page >= totalPages, onclick: () => go(state.page + 1) }, "Next →"));
+  }
+  return h("div", { class: "pagination", id: "results-pagination" }, [
+    h("span", { class: "meta" }, `Showing ${start}–${end} of ${totalItems}`),
+    pageBtns.length ? h("div", { class: "row" }, pageBtns) : null,
+  ]);
 }
 
 function renderResults() {
@@ -605,7 +646,9 @@ function renderResults() {
     : null;
   const filters = h("div", { class: "toolbar" }, [
     h("label", { class: "field" }, [t("sort"), h("select", { onchange: (event) => setFilter("sort", event.target.value) }, [
+      option("fetched", t("sortFetched"), state.filters.sort),
       option("newest", t("sortNewest"), state.filters.sort),
+      option("listed", t("sortListed"), state.filters.sort),
       option("rent_asc", t("sortRentAsc"), state.filters.sort),
       option("rent_desc", t("sortRentDesc"), state.filters.sort),
       option("beds", t("sortBeds"), state.filters.sort),
@@ -617,9 +660,15 @@ function renderResults() {
     h("label", { class: "field" }, [h("span", {}, t("onlyNew")), h("input", { type: "checkbox", checked: state.filters.onlyNew ? "checked" : null, onchange: (event) => setFilter("onlyNew", event.target.checked) })]),
     h("label", { class: "field" }, [h("span", {}, t("includeRejected")), h("input", { type: "checkbox", checked: state.filters.includeRejected ? "checked" : null, onchange: (event) => setFilter("includeRejected", event.target.checked) })]),
   ]);
-  const body = state.results.length
-    ? h("div", { class: "list" }, state.results.map(resultCard))
-    : h("div", { class: "empty" }, [h("h2", {}, t("emptyResultsTitle")), h("p", { class: "muted" }, t("emptyResults"))]);
+  const totalPages = Math.max(1, Math.ceil(state.results.length / state.pageSize));
+  if (state.page > totalPages) state.page = totalPages;
+  if (state.page < 1) state.page = 1;
+  const startIdx = (state.page - 1) * state.pageSize;
+  const pageRows = state.results.slice(startIdx, startIdx + state.pageSize);
+  const body = pageRows.length
+    ? h("div", { class: "list", id: "results-list" }, pageRows.map(resultCard))
+    : h("div", { class: "empty", id: "results-empty" }, [h("h2", {}, t("emptyResultsTitle")), h("p", { class: "muted" }, t("emptyResults"))]);
+  const pager = paginationBar(state.results.length);
   mount(main, [
     h("p", { style: "margin:0 0 8px" }, [h("a", { href: "#/chat" }, `← ${t("backToChat")}`)]),
     h("div", { class: "spread" }, [
@@ -632,7 +681,6 @@ function renderResults() {
         h("button", { onclick: () => runSearch(search.id), disabled: state.busy }, runButtonContent(search.id, t("runNow"))),
         h("button", { class: "ghost", onclick: () => openSearchDialog(search) }, t("edit")),
         h("a", { class: "button ghost", href: exportHref(search.id) }, t("export")),
-        h("button", { class: "ghost", onclick: () => markAll(search.id) }, t("markSeen")),
       ]),
     ]),
     progressBox(search.id),
@@ -641,6 +689,7 @@ function renderResults() {
     crimeFootnote(),
     filters,
     body,
+    pager,
   ]);
 }
 
@@ -657,6 +706,13 @@ function exportHref(searchId) {
   });
   if (state.filters.maxRent) params.set("max_rent", state.filters.maxRent);
   return `/api/searches/${searchId}/export.xlsx?${params}`;
+}
+
+function floodBadge(row) {
+  const risk = row.flood_risk;
+  if (!risk || risk === "unknown" || risk === "not_applicable") return null;
+  const cls = risk === "high" ? "pill score-low" : risk === "medium" ? "pill score-mid" : "pill score-high";
+  return h("span", { class: cls, title: row.flood_detail || "" }, `🌊 ${t("flood")}: ${t(risk) || risk}`);
 }
 
 function safetyBadge(row) {
@@ -687,6 +743,26 @@ function starButton(isStarred, onClick) {
   return btn;
 }
 
+function dismissButton(isDismissed, onClick) {
+  const label = isDismissed ? "Restore" : "Dismiss";
+  const btn = h("button", {
+    type: "button",
+    class: isDismissed ? "dismiss-btn on" : "dismiss-btn",
+    title: label,
+    "aria-label": label,
+    onclick: onClick,
+  });
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+  return btn;
+}
+
+function toggleDismiss(id) {
+  if (state.dismissed.has(id)) state.dismissed.delete(id);
+  else state.dismissed.add(id);
+  localStorage.setItem("kete-dismissed", JSON.stringify([...state.dismissed]));
+  render();
+}
+
 function primaryPhotoUrl(row) {
   const photos = (row.photos && row.photos.length ? row.photos : null)
     || ((row.listings || []).find((l) => l.photos && l.photos.length)?.photos)
@@ -696,7 +772,23 @@ function primaryPhotoUrl(row) {
   return raw.replace("trademe.tmcdn.co.nz/photoserver/thumb/", "trademe.tmcdn.co.nz/photoserver/tq/");
 }
 
-function resultThumb(row, primaryUrl, titleText) {
+function markOneSeen(row, badgeEl) {
+  if (!row || !row.is_new) return;
+  row.is_new = false;
+  if (badgeEl && badgeEl.parentNode) badgeEl.remove();
+  const current = activeSearch();
+  if (!current) return;
+  if (current.new_count > 0) {
+    current.new_count -= 1;
+    renderSidebarThreads();
+  }
+  api(`/api/searches/${current.id}/seen`, {
+    method: "POST",
+    body: JSON.stringify({ property_id: row.id }),
+  }).catch(() => {});
+}
+
+function resultThumb(row, primaryUrl, titleText, onOpenListing) {
   const src = primaryPhotoUrl(row);
   if (!src) return null;
   const img = h("img", {
@@ -710,30 +802,56 @@ function resultThumb(row, primaryUrl, titleText) {
     if (wrap) wrap.style.display = "none";
   });
   if (primaryUrl) {
-    return h("a", { class: "result-thumb", href: primaryUrl, target: "_blank", rel: "noreferrer" }, [img]);
+    return h("a", { class: "result-thumb", href: primaryUrl, target: "_blank", rel: "noreferrer", onclick: onOpenListing }, [img]);
   }
   return h("div", { class: "result-thumb" }, [img]);
 }
 
+function shortDate(iso) {
+  if (!iso) return "";
+  try {
+    const dt = new Date(iso);
+    if (Number.isNaN(dt.getTime())) return "";
+    return dt.toLocaleDateString("en-NZ", { day: "numeric", month: "short", year: "numeric" });
+  } catch {
+    return "";
+  }
+}
+
+function setActiveCard(id, cardEl) {
+  state.activeCardId = id;
+  document.querySelectorAll(".result.active-card").forEach((el) => {
+    if (el !== cardEl) el.classList.remove("active-card");
+  });
+  if (cardEl) cardEl.classList.add("active-card");
+}
+
 function resultCard(row) {
   const open = state.openId === row.id;
+  const dismissed = state.dismissed.has(row.id);
+  const isActive = state.activeCardId === row.id;
   const listings = row.listings || [];
   const primaryUrl = listings.find((item) => item.url)?.url;
   const titleText = row.address || row.title;
+  const listedLabel = shortDate(row.listed_at);
+  const newBadge = row.is_new ? h("span", { class: "pill clay", style: "margin-right:8px" }, t("unseen")) : null;
+  const onOpenListing = () => markOneSeen(row, newBadge);
   const sources = listings.map((item) => {
-    const label = `${item.source_label} · ${item.acquisition === "api" ? t("api") : t("scraper")}${item.fixture ? " · " + t("fixture") : ""}`;
+    const label = item.acquisition === "api" ? `${item.source_label} · ${t("api")}` : item.source_label;
     return item.url
-      ? h("a", { class: "pill ink source-link", href: item.url, target: "_blank", rel: "noreferrer" }, `${label} ↗`)
+      ? h("a", { class: "pill ink source-link", href: item.url, target: "_blank", rel: "noreferrer", onclick: onOpenListing }, `${label} ↗`)
       : h("span", { class: "pill ink" }, label);
   });
-  return h("article", { class: "result" }, [
+  const cardClasses = ["result", dismissed ? "dismissed" : "", isActive ? "active-card" : ""].filter(Boolean).join(" ");
+  const card = h("article", { class: cardClasses, onclick: () => setActiveCard(row.id, card) }, [
     h("div", { class: "result-main" }, [
       h("div", { class: "result-info" }, [
         h("h2", { class: "result-title" }, [
-          row.is_new ? h("span", { class: "pill clay", style: "margin-right:8px" }, t("unseen")) : null,
+          newBadge,
           primaryUrl
-            ? h("a", { href: primaryUrl, target: "_blank", rel: "noreferrer", class: "title-link" }, titleText)
+            ? h("a", { href: primaryUrl, target: "_blank", rel: "noreferrer", class: "title-link", onclick: onOpenListing }, titleText)
             : titleText,
+          listedLabel ? h("span", { class: "listed-date" }, `Listed ${listedLabel}`) : null,
         ]),
         h("p", { class: "meta result-meta-row" }, [
           money(row.rent_weekly), t("week"), " · ",
@@ -742,9 +860,13 @@ function resultCard(row) {
           row.parking ?? "?", " ", t("parks"),
           row.property_type ? ` · ${row.property_type}` : "",
           row.suburb ? ` · ${row.suburb}` : "",
-          safetyBadge(row) ? " " : null,
-          safetyBadge(row),
         ]),
+        (safetyBadge(row) || floodBadge(row))
+          ? h("div", { class: "row result-badges-row" }, [
+              safetyBadge(row),
+              floodBadge(row),
+            ])
+          : null,
         h("div", { class: "row", style: "margin-top:8px" }, [
           row.commute_minutes != null
             ? h(
@@ -764,12 +886,16 @@ function resultCard(row) {
         (row.discrepancies || []).length ? h("p", { class: "pill warn", style: "margin-top:8px;display:inline-block" }, t("discrepancy") + ": " + discrepancyText(row.discrepancies)) : null,
       ]),
       h("div", { class: "result-aside" }, [
-        resultThumb(row, primaryUrl, titleText),
-        starButton(Boolean(row.favorite_id), () => toggleStar(row)),
+        resultThumb(row, primaryUrl, titleText, onOpenListing),
+        h("div", { class: "result-aside-btns" }, [
+          starButton(Boolean(row.favorite_id), () => toggleStar(row)),
+          dismissButton(dismissed, () => toggleDismiss(row.id)),
+        ]),
       ]),
     ]),
     open ? detailBlock(row) : null,
   ]);
+  return card;
 }
 
 function discrepancyText(items) {
@@ -857,6 +983,7 @@ function renderFavorites() {
               primaryUrl
                 ? h("a", { href: primaryUrl, target: "_blank", rel: "noreferrer", class: "title-link" }, fav.address || "—")
                 : (fav.address || "—"),
+              fav.delisted ? h("span", { class: "pill warn", style: "margin-left:8px" }, "Possibly delisted") : null,
             ]),
           ]),
           h("p", { class: "meta result-meta-row" }, [
@@ -955,10 +1082,10 @@ const MODEL_PRESETS = {
     ["gemini/gemini-2.0-flash", "Gemini 2.0 Flash (Legacy)"],
   ],
   openrouter: [
+    ["openrouter/openrouter/free", "OpenRouter Auto Free (Recommended)"],
     ["openrouter/google/gemma-3-27b-it:free", "Gemma 3 27B (Free)"],
     ["openrouter/meta-llama/llama-3.3-70b-instruct:free", "Llama 3.3 70B (Free)"],
     ["openrouter/deepseek/deepseek-r1:free", "DeepSeek R1 (Free)"],
-    ["openrouter/google/gemma-2-9b-it:free", "Gemma 2 9B (Free)"],
   ],
   groq: [
     ["groq/llama-3.3-70b-versatile", "Llama 3.3 70B Versatile"],
@@ -1224,16 +1351,60 @@ function secretField(label, name, isSet, masked) {
 
 async function setFilter(key, value) {
   state.filters[key] = value;
+  if (key === "sort") localStorage.setItem("kete-sort", value);
+  state.page = 1;
   if (activeSearch()) {
     await loadResults();
     render();
   }
 }
 
+async function syncLiveResults(searchId) {
+  if (state.view !== "results" || state.searchId !== searchId) return;
+  const params = new URLSearchParams({
+    sort: state.filters.sort,
+    only_new: String(state.filters.onlyNew),
+    include_rejected: String(state.filters.includeRejected),
+    q: state.filters.q || "",
+  });
+  if (state.filters.maxRent) params.set("max_rent", state.filters.maxRent);
+  const incoming = await api(`/api/searches/${searchId}/results?${params}`);
+  if (!Array.isArray(incoming) || !incoming.length) return;
+
+  const existingIds = new Set(state.results.map((r) => r.id));
+  const brandNew = incoming.filter((r) => !existingIds.has(r.id));
+  if (!brandNew.length) return;
+
+  const prevCount = state.results.length;
+  state.results = [...state.results, ...brandNew];
+
+  const listEl = document.getElementById("results-list");
+  if (!listEl) {
+    renderResults();
+    return;
+  }
+
+  // Append only items that fall on the currently viewed page so existing cards never jump
+  const pageStart = (state.page - 1) * state.pageSize;
+  const pageEnd = state.page * state.pageSize;
+  for (let i = Math.max(prevCount, pageStart); i < Math.min(state.results.length, pageEnd); i++) {
+    listEl.append(resultCard(state.results[i]));
+  }
+  const pagerEl = document.getElementById("results-pagination");
+  const nextPager = paginationBar(state.results.length);
+  if (pagerEl && nextPager) {
+    pagerEl.replaceWith(nextPager);
+  } else if (nextPager) {
+    listEl.after(nextPager);
+  }
+}
+
 async function runSearch(id) {
   state.busy = true;
   state.runningSearchId = id;
-  state.runProgress = { running: true, percent: 8, stage: "starting", detail: t("running"), search_id: id };
+  state.runProgress = { running: true, percent: 8, stage: "starting", detail: t("running"), search_id: id, matches_found: 0 };
+  let autoOpened = false;
+  let lastLiveFetch = 0;
   render();
   const poll = setInterval(async () => {
     try {
@@ -1242,26 +1413,63 @@ async function runSearch(id) {
         state.runProgress = status;
         if (status.search_id != null) state.runningSearchId = status.search_id;
         syncProgressDom();
+        if ((status.matches_found || 0) > 0) {
+          if (!autoOpened && state.searchId === id && state.view === "chat") {
+            autoOpened = true;
+            state.page = 1;
+            state.view = "results";
+            history.replaceState(null, "", "#/results");
+            await loadResults();
+            render();
+            lastLiveFetch = Date.now();
+          } else if (state.searchId === id && state.view === "results" && Date.now() - lastLiveFetch >= 1800) {
+            lastLiveFetch = Date.now();
+            await syncLiveResults(id);
+          }
+        }
       }
     } catch (_err) {
       /* ignore transient poll error */
     }
-  }, 700);
+  }, 900);
   try {
     const result = await api(`/api/searches/${id}/run`, { method: "POST" });
-    toast(runLine(result.summary));
-    if (state.searchId === id) {
-      location.hash = "#/results";
+    const commuteInfo = result.summary && result.summary.commute;
+    if (commuteInfo && commuteInfo.status === "missing_key") {
+      toast(commuteInfo.detail || "Please download AT GTFS or add a Google Maps API key in Settings first.");
+    } else {
+      toast(runLine(result.summary));
     }
-    await refresh();
+    if (state.searchId === id && state.view === "chat") {
+      state.page = 1;
+      location.hash = "#/results";
+      await refresh();
+    } else if (state.searchId === id && state.view === "results") {
+      await syncLiveResults(id);
+      const searches = await api("/api/searches");
+      state.searches = searches;
+      renderSidebarThreads();
+    } else {
+      await refresh();
+    }
   } catch (err) {
     toast(err.message);
   } finally {
     clearInterval(poll);
     state.busy = false;
     state.runningSearchId = null;
-    state.runProgress = { running: false, percent: 0, stage: "", detail: "" };
-    render();
+    state.runProgress = { running: false, percent: 0, stage: "", detail: "", matches_found: 0 };
+    if (state.view === "results") {
+      const box = document.querySelector(".progress-box");
+      if (box) box.remove();
+      const runBtn = document.querySelector("main .spread button");
+      if (runBtn) {
+        runBtn.disabled = false;
+        runBtn.textContent = t("runNow");
+      }
+    } else {
+      render();
+    }
   }
 }
 
@@ -1271,10 +1479,29 @@ async function postSearch(id, action) {
 }
 
 async function toggleStar(row) {
-  if (row.favorite_id) await api(`/api/favorites/${row.favorite_id}`, { method: "DELETE" });
-  else await api("/api/favorites", { method: "POST", body: JSON.stringify({ property_id: row.id }) });
-  toast(row.favorite_id ? t("unstar") : t("star"));
-  await refresh();
+  const prevFavId = row.favorite_id;
+  // Optimistic instant UI toggle so clicking star never feels frozen during active searches
+  row.favorite_id = prevFavId ? null : -1;
+  render();
+  try {
+    if (prevFavId) {
+      await api(`/api/favorites/${prevFavId}`, { method: "DELETE" });
+      state.favorites = state.favorites.filter((f) => f.id !== prevFavId);
+      toast(t("unstar"));
+    } else {
+      const created = await api("/api/favorites", { method: "POST", body: JSON.stringify({ property_id: row.id }) });
+      row.favorite_id = created && created.id ? created.id : prevFavId;
+      if (created && created.id && !state.favorites.some((f) => f.id === created.id)) {
+        state.favorites = [created, ...state.favorites];
+      }
+      toast(t("star"));
+    }
+    updateBadges();
+  } catch (err) {
+    row.favorite_id = prevFavId;
+    render();
+    toast(err.message);
+  }
 }
 
 async function unstar(id) {
@@ -1307,6 +1534,7 @@ function openSearchDialog(search) {
   const form = h("form", { onsubmit: (event) => saveSearchForm(event, search && search.id) }, [
     h("h2", {}, search ? t("edit") : t("setManually")),
     h("label", { class: "field" }, [t("areas"), h("input", { name: "areas", value: (criteria.areas || []).join(", ") }), h("span", {}, t("areasHint"))]),
+    h("label", { class: "field" }, ["Exclude areas (optional)", h("input", { name: "excluded_areas", placeholder: "e.g. City Centre, Auckland CBD", value: (criteria.excluded_areas || []).join(", ") })]),
     h("div", { class: "grid" }, [
       field(t("budgetMin"), "budget_min_weekly", criteria.budget_min_weekly ?? "", "number"),
       field(t("budgetMax"), "budget_max_weekly", criteria.budget_max_weekly ?? "", "number"),
@@ -1355,6 +1583,7 @@ async function saveSearchForm(event, id) {
     paused: false,
     criteria: {
       areas: split("areas"),
+      excluded_areas: split("excluded_areas"),
       budget_min_weekly: num("budget_min_weekly"),
       budget_max_weekly: num("budget_max_weekly"),
       bedrooms_min: num("bedrooms_min"),
@@ -1494,5 +1723,57 @@ window.addEventListener("beforeunload", (event) => {
   }
 });
 
+async function attachRunningSearch() {
+  if (state.busy) return;
+  try {
+    const status = await api("/api/searches/run-status");
+    if (!status || !status.running) return;
+    const id = status.search_id;
+    state.busy = true;
+    state.runningSearchId = id;
+    state.runProgress = status;
+    let lastLiveFetch = 0;
+    render();
+    const poll = setInterval(async () => {
+      try {
+        const cur = await api("/api/searches/run-status");
+        if (cur && cur.running) {
+          state.runProgress = cur;
+          if (cur.search_id != null) state.runningSearchId = cur.search_id;
+          syncProgressDom();
+          if ((cur.matches_found || 0) > 0 && state.searchId === id && state.view === "results" && Date.now() - lastLiveFetch >= 1800) {
+            lastLiveFetch = Date.now();
+            await syncLiveResults(id);
+          }
+        } else {
+          clearInterval(poll);
+          state.busy = false;
+          state.runningSearchId = null;
+          state.runProgress = { running: false, percent: 0, stage: "", detail: "", matches_found: 0 };
+          if (state.searchId === id && state.view === "results") {
+            await syncLiveResults(id);
+            const searches = await api("/api/searches");
+            state.searches = searches;
+            renderSidebarThreads();
+            const box = document.querySelector(".progress-box");
+            if (box) box.remove();
+            const runBtn = document.querySelector("main .spread button");
+            if (runBtn) {
+              runBtn.disabled = false;
+              runBtn.textContent = t("runNow");
+            }
+          } else {
+            await refresh();
+          }
+        }
+      } catch (_err) {
+        /* ignore transient poll error */
+      }
+    }, 900);
+  } catch (_err) {
+    /* ignore startup check error */
+  }
+}
+
 parseRoute();
-refresh();
+refresh().then(() => attachRunningSearch());

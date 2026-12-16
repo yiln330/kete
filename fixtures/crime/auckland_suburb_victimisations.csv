@@ -1,421 +1,414 @@
-suburb,victimisations
--29,9
-Abbotts Park,249
-Akarana,215
-Albany,1118
-Algies Bay,18
-Ambury,135
-Aorere,148
-Arahanga,65
-Arch Hill,122
-Ardmore,148
-Armour Bay,7
-Army Bay,55
-Auckland Central East,1937
-Auckland Central West,3768
-Auckland City-Marinas,1
-Auckland Harbourside,1402
-Avondale South,168
-Avondale West,238
-Awaruku,27
-Awhitu,71
-Balmoral,527
-Baverstock Oaks,98
-Bays-Waiheke Island,3
-Bayswater,47
-Beachhaven North,100
-Beachhaven South,72
-Beachlands-Maraetai,129
-Beaumont,211
-Birdwood East,77
-Birdwood West,27
-Birkdale North,57
-Birkdale South,38
-Birkenhead East,122
-Bleakhouse,23
-Bledisloe Park,867
-Blockhouse Bay,214
-Bombay,235
-Bremner,92
-Browns Bay,287
-Buckland,7
-Bucklands and Eastern Beaches,71
-Bucklands Beach South,43
-Burbank,78
-Burswood,190
-Campbells Bay,23
-Cape Rodney,89
-Cape Rodney South,74
-Castor Bay,29
-Chelsea,125
-Clendon North,58
-Clendon South,586
-Clevedon,106
-Clover Park,93
-Cockle Bay,63
-Crown Hill,45
-Crum Park,106
-Dairy Flat-Redvale,251
-Dannemora,643
-Dingwall,600
-Donegal Park,340
-Drury,211
-Durham Green,117
-Eden Road-Hill Top,37
-Eden Terrace,118
-Edgewater,165
-Edmonton,159
-Ellerslie North,263
-Ellerslie South,161
-Elsmore Park,95
-Epsom Central,144
-Epsom North,330
-Epsom South,113
-Fairburn,290
-Fairdene,584
-Fairview,80
-Favona North,55
-Favona South,80
-Favona West,107
-Ferguson,149
-Ferndale,205
-Forrest Hill,72
-Freemans Bay,297
-Fruitvale,226
-Glamorgan,27
-Glen Eden East,587
-Glen Innes East,106
-Glen Innes North,106
-Glen Innes West,754
-Glenavon,355
-Glenbrook,65
-Glendene North,122
-Glendene South,200
-Glendhu,69
-Glendowie,83
-Glenfield Central,701
-Glenfield North,229
-Golfland,51
-Grafton East,299
-Grafton West,171
-Grange,154
-Great Barrier Island,12
-Green Bay,301
-Greenhithe,84
-Greenmount,396
-Grey Lynn East,432
-Grey Lynn West,103
-Gulf Harbour,66
-Half Moon Bay,32
-Half Moon Bay Marina,2
-Hamlin,379
-Harania East,152
-Harania North,86
-Harania West,527
-Hatfields Beach,17
-Hauraki,156
-Helensville,114
-Helensville South,14
-Henderson North,936
-Henderson South,2144
-Henderson West,39
-Herald,19
-Herne Bay,50
-Highbrook,244
-Highland Park,247
-Hillpark,293
-Hillsborough East,555
-Hillsborough West,508
-Hingaia,305
-Hobsonville East,431
-Hobsonville South,37
-Homai East,357
-Homai West,106
-Howick Central,236
-Howick South,59
-Howick West,46
-Huapai,280
-Hunua,62
-Hyperion,61
-Inlet-Hobson Bay,1
-Inlet-Kaipara Harbour South,1
-Inlet-Manukau Harbour,7
-Inlet-Waitemata Harbour,12
-Kaipatiki,96
-Karekare,93
-Kaukapakapa,13
-Kaukapakapa Rural,47
-Kauri Park,216
-Kaurilands,79
-Kawakawa-Orere,30
-Kawau,3
-Kelston Central,382
-Kilkenny,26
-Kingdale,857
-Kingseat,332
-Kingsland,274
-Kohimarama East,50
-Kohimarama West,56
-Kohuora,248
-Konini,77
-Kumeu East,68
-Kumeu West,40
-Laingholm,31
-Lake Pupuke,215
-Leabank,308
-Leigh,1
-Long Bay,99
-Lucken Point,71
-Lynfield North,130
-Lynfield South,332
-Lynnmall,1560
-Mahurangi,4
-Mairangi Bay,138
-Mangere Bridge,579
-Mangere Central,791
-Mangere East,393
-Mangere South,1057
-Mangere Station,86
-Manly,76
-Manukau Central,3541
-Manurewa Central,672
-Manurewa East,431
-Mascot,186
-Massey Park,124
-Massey West,88
-Matakana,17
-Matheson Bay,1
-Matipo,133
-Maungawhau,200
-McLaren Park,115
-Mcleod,216
-Meadowbank North,125
-Meadowbank South,125
-Meadowland,366
-Mellons Bay,56
-Middlemore,183
-Mill Road,24
-Millhouse,282
-Mission Bay,236
-Mission Heights,26
-Monarch Park,118
-Mt Albert Central,313
-Mt Eden East,96
-Mt Eden North,384
-Mt Eden South,176
-Mt Hobson,237
-Mt St John,110
-Mt Victoria,102
-Mt Wellington Domain,215
-Mt Wellington North,546
-Mt Wellington South,2149
-Mt Wellington West,342
-Muriwai Beach,33
-Muriwai Valley,7
-Murrays Bay,30
-Murvale,59
-Narrow Neck,36
-New Lynn North,499
-New Lynn South,148
-New Windsor,189
-Newmarket,1516
-Newton,433
-North Harbour East,205
-North Harbour West,59
-Northcote South,119
-Northcross,40
-Oaktree,49
-Ocean View,94
-Oceanic-Auckland Region East,6
-Oceanic-Auckland Region West,4
-Omaha,16
-One Tree Hill Central,196
-One Tree Hill East,167
-Onehunga North East,89
-Onehunga North West,180
-Onehunga South East,640
-Onehunga South West,242
-Opaheke,149
-Opanuku,57
-Orakei North,180
-Orakei South,55
-Oranga,133
-Oratia,99
-Oratia West,12
-Orewa,276
-Orewa West,47
-Ormiston,684
-Otahuhu East,61
-Otahuhu North,198
-Otahuhu West,867
-Otara East,84
-Otara North,245
-Otara South,117
-Otara West,88
-Otimai,36
-Owairaka East,157
-Owairaka West,158
-Paerata-Cape Hill,87
-Pahurehure,141
-Pakuranga Central,254
-Pakuranga East,84
-Pakuranga North,65
-Palm Heights,81
-Panmure Basin,153
-Papakura Central,1223
-Papakura East,267
-Papakura North,581
-Papakura North East,367
-Papakura South,113
-Paparata,5
-Papatoetoe Central,1172
-Papatoetoe East,357
-Papatoetoe North,517
-Papatoetoe West,303
-Parakai Rural,12
-Parakai Urban,90
-Paremoremo East,152
-Paremoremo West,13
-Parnell East,36
-Parnell West,329
-Parrs Park,82
-Parrs Park West,78
-Patumahoe,47
-Penrose,195
-Pigeon Mountain North,69
-Pigeon Mountain South,64
-Pinehill,104
-Point Chevalier East,874
-Point Chevalier South,75
-Point Chevalier West,108
-Point England,202
-Point View,46
-Point Wells,3
-Ponsonby East,168
-Ponsonby West,117
-Puhinui North,279
-Puhinui South,349
-Pukekohe North,828
-Pukekohe West,297
-Randwick Park,119
-Ranui Domain,194
-Ranui South,130
-Red Beach East,71
-Red Beach West,48
-Red Hill,110
-Redoubt East,13
-Redoubt North,121
-Redoubt South,146
-Remuera South,679
-Remuera West,77
-Rewarewa,199
-Rewiti,19
-Riverhead,35
-Riverhead Urban,43
-Roberton,365
-Rongomai,533
-Rosebank,196
-Rosehill,422
-Rothesay Bay,58
-Rowandale,117
-Royal Heights,266
-Royal Oak,407
-Royal Road West,90
-Runciman,26
-Sandringham East,103
-Sandringham North,870
-Sandringham West,358
-Seacliffe,94
-Shelly Park,20
-Sherbourne,166
-Silverdale Central,770
-Silverdale North,53
-Silverdale South,17
-Snells Beach,58
-South Head,32
-South Waiuku,26
-Springleigh,345
-St Heliers,92
-St Johns,326
-St Lukes,495
-St Lukes North,15
-St Marys,107
-Stanley Bay,42
-Stanmore Bay East,51
-Stanmore Bay West,75
-Starling Park,171
-Stillwater,4
-Stonefields,216
-Sturges North,272
-Sunnybrae,175
-Sunnyhills,110
-Sunnynook,179
-Sunnyvale,228
-Surrey Crescent,164
-Swanson,179
-Swanson South,35
-Tahekeroa,76
-Takanini North,440
-Takanini South,2456
-Takanini West,452
-Takapuna Central,314
-Tamaki,234
-Tamaki Strait,2
-Tangutu,90
-Target Road,208
-Tauhoa-Puhoi,85
-Taupaki,32
-Te Atatu Central,352
-Te Papapa,207
-Three Kings,697
-Tidal-Eastern Bays,6
-Tidal-Tamaki,1
-Tidal-Waitemata Harbour,3
-Titirangi South,73
-Torbay,52
-Totara Heights,141
-Tuff Crater,411
-Turanga,49
-Unsworth Heights,41
-Urlich,99
-Vipond,19
-Viscount,136
-Wade Heads,202
-Waiake,71
-Waiata,66
-Waiheke Island,214
-Waikowhai East,100
-Waikowhai West,47
-Waima,33
-Waimauku,24
-Waimumu North,187
-Waimumu South,95
-Waipareira West,12
-Waitakere,31
-Waitakere West,5
-Waitaramoa,60
-Waiuku East,254
-Waiuku West,183
-Waiwera,7
-Wakeling,142
-Walmsley,822
-Warkworth,441
-Waterview,191
-Wattle Farm,138
-Weiti River,133
-Wellsford,92
-Wesley,772
-West Harbour,138
-Westgate,1384
-Westlake,1017
-Westmere,279
-Weymouth East,158
-Weymouth West,85
-Whangapouri Creek,26
-Whenuapai West,899
-Windsor Park,275
-Windy Ridge,62
-Wiri,570
-Witheford,27
-Woodglen,211
-Wymondley,36
+suburb,victimisations,population,rate_per_1000
+Abbotts Park,186,4314,43.12
+Akarana,199,5571,35.72
+Albany,424,3057,138.70
+Algies Bay,13,687,18.92
+Ambury,129,3312,38.95
+Aorere,132,5415,24.38
+Arahanga,57,2046,27.86
+Arch Hill,66,1569,42.07
+Ardmore,131,1374,95.34
+Armour Bay,7,474,14.77
+Army Bay,47,3969,11.84
+Auckland Central East,1567,10104,155.09
+Auckland Central West,1954,11700,167.01
+Auckland City-Marinas,1,42,
+Auckland Harbourside,1078,4500,239.56
+Avondale South,162,5451,29.72
+Avondale West,203,4854,41.82
+Awaruku,23,3618,6.36
+Awhitu,56,2499,22.41
+Balmoral,223,5445,40.96
+Baverstock Oaks,93,6765,13.75
+Bays-Waiheke Island,3,21,
+Bayswater,45,2505,17.96
+Beachhaven North,91,5442,16.72
+Beachhaven South,67,4695,14.27
+Beachlands-Maraetai,116,6768,17.14
+Beaumont,193,2448,78.84
+Birdwood East,69,1458,47.33
+Birdwood West,24,510,47.06
+Birkdale North,52,3015,17.25
+Birkdale South,35,4164,8.41
+Birkenhead East,61,4158,14.67
+Bleakhouse,23,1866,12.33
+Bledisloe Park,224,2934,76.35
+Blockhouse Bay,179,6132,29.19
+Bombay,223,798,279.45
+Bremner,72,381,188.98
+Browns Bay,181,4239,42.70
+Buckland,5,552,9.06
+Bucklands and Eastern Beaches,64,5076,12.61
+Bucklands Beach South,34,2658,12.79
+Burbank,66,3360,19.64
+Burswood,88,1653,53.24
+Campbells Bay,22,2418,9.10
+Cape Rodney,73,2928,24.93
+Cape Rodney South,55,2820,19.50
+Castor Bay,28,3003,9.32
+Chelsea,58,3834,15.13
+Clendon North,57,2838,20.08
+Clendon South,195,4953,39.37
+Clevedon,88,2583,34.07
+Clover Park,87,4170,20.86
+Cockle Bay,55,4761,11.55
+Crown Hill,44,3519,12.50
+Crum Park,105,3882,27.05
+Dairy Flat-Redvale,236,2715,86.92
+Dannemora,121,3867,31.29
+Dingwall,459,3684,124.59
+Donegal Park,302,6762,44.66
+Drury,158,3531,44.75
+Durham Green,115,4542,25.32
+Eden Road-Hill Top,25,594,42.09
+Eden Terrace,78,2571,30.34
+Edgewater,141,4377,32.21
+Edmonton,111,3459,32.09
+Ellerslie North,151,6534,23.11
+Ellerslie South,130,2133,60.95
+Elsmore Park,84,2964,28.34
+Epsom Central,107,3786,28.26
+Epsom North,147,3615,40.66
+Epsom South,106,3642,29.10
+Fairburn,266,3549,74.95
+Fairdene,311,4710,66.03
+Fairview,63,2931,21.49
+Favona North,51,2553,19.98
+Favona South,79,3291,24.00
+Favona West,77,2670,28.84
+Ferguson,131,4050,32.35
+Ferndale,182,4566,39.86
+Forrest Hill,68,5739,11.85
+Freemans Bay,235,3762,62.47
+Fruitvale,203,4461,45.51
+Glamorgan,25,3309,7.56
+Glen Eden East,467,7011,66.61
+Glen Innes East,88,2727,32.27
+Glen Innes North,96,6072,15.81
+Glen Innes West,327,4440,73.65
+Glenavon,294,6378,46.10
+Glenbrook,49,2145,22.84
+Glendene North,114,4434,25.71
+Glendene South,170,2697,63.03
+Glendhu,64,5511,11.61
+Glendowie,72,4302,16.74
+Glenfield Central,133,4791,27.76
+Glenfield North,132,4308,30.64
+Golfland,42,2373,17.70
+Grafton East,277,1071,258.64
+Grafton West,140,3384,41.37
+Grange,125,666,187.69
+Great Barrier Island,11,885,12.43
+Green Bay,179,4155,43.08
+Greenhithe,77,8421,9.14
+Greenmount,247,4626,53.39
+Grey Lynn East,186,3252,57.20
+Grey Lynn West,87,3456,25.17
+Gulf Harbour,56,2553,21.93
+Half Moon Bay,28,3699,7.57
+Half Moon Bay Marina,1,6,
+Hamlin,245,5250,46.67
+Harania East,135,5043,26.77
+Harania North,78,3609,21.61
+Harania West,172,4893,35.15
+Hatfields Beach,15,1380,10.87
+Hauraki,142,5847,24.29
+Helensville,88,2640,33.33
+Helensville South,13,567,22.93
+Henderson North,516,5850,88.21
+Henderson South,655,4632,141.41
+Henderson West,37,2199,16.83
+Herald,19,1713,11.09
+Herne Bay,44,2760,15.94
+Highbrook,191,33,
+Highland Park,103,4203,24.51
+Hillpark,253,5205,48.61
+Hillsborough East,130,4278,30.39
+Hillsborough West,213,7347,28.99
+Hingaia,253,1665,151.95
+Hobsonville East,309,1059,291.78
+Hobsonville South,35,2202,15.89
+Homai East,334,6141,54.39
+Homai West,94,2055,45.74
+Howick Central,131,6411,20.43
+Howick South,56,4962,11.29
+Howick West,46,2709,16.98
+Huapai,235,1524,154.20
+Hunua,51,4242,12.02
+Hyperion,60,2238,26.81
+Kaipatiki,87,4563,19.07
+Karekare,88,2562,34.35
+Kaukapakapa,12,444,27.03
+Kaukapakapa Rural,38,2478,15.33
+Kauri Park,86,3879,22.17
+Kaurilands,73,3159,23.11
+Kawakawa-Orere,26,1038,25.05
+Kawau,3,78,
+Kelston Central,162,4452,36.39
+Kilkenny,26,2754,9.44
+Kingdale,305,3801,80.24
+Kingseat,282,6216,45.37
+Kingsland,225,4632,48.58
+Kohimarama East,46,3759,12.24
+Kohimarama West,53,3333,15.90
+Kohuora,235,6078,38.66
+Konini,75,3492,21.48
+Kumeu East,53,1449,36.58
+Kumeu West,36,1725,20.87
+Laingholm,28,2442,11.47
+Lake Pupuke,81,5196,15.59
+Leabank,291,5280,55.11
+Leigh,1,441,2.27
+Long Bay,64,882,72.56
+Lucken Point,70,5238,13.36
+Lynfield North,122,5703,21.39
+Lynfield South,115,4215,27.28
+Lynnmall,724,2280,317.54
+Mahurangi,4,354,11.30
+Mairangi Bay,64,5349,11.96
+Mangere Bridge,529,5949,88.92
+Mangere Central,278,2898,95.93
+Mangere East,332,5991,55.42
+Mangere South,657,7119,92.29
+Mangere Station,61,156,391.03
+Manly,70,6552,10.68
+Manukau Central,1167,642,1817.76
+Manurewa Central,468,4452,105.12
+Manurewa East,251,2505,100.20
+Mascot,163,3825,42.61
+Massey Park,109,1902,57.31
+Massey West,60,351,170.94
+Matakana,15,288,52.08
+Matheson Bay,1,129,7.75
+Matipo,125,3021,41.38
+Maungawhau,181,3915,46.23
+McLaren Park,105,2955,35.53
+Mcleod,197,6306,31.24
+Meadowbank North,102,6585,15.49
+Meadowbank South,85,5118,16.61
+Meadowland,91,4335,20.99
+Mellons Bay,47,3210,14.64
+Middlemore,177,108,1638.89
+Mill Road,21,870,24.14
+Millhouse,103,4956,20.78
+Mission Bay,155,5469,28.34
+Mission Heights,26,2532,10.27
+Monarch Park,103,4857,21.21
+Mt Albert Central,207,5673,36.49
+Mt Eden East,79,2670,29.59
+Mt Eden North,365,3225,113.18
+Mt Eden South,162,4827,33.56
+Mt Hobson,91,1380,65.94
+Mt St John,94,4767,19.72
+Mt Victoria,90,5340,16.85
+Mt Wellington Domain,164,1674,97.97
+Mt Wellington North,163,3201,50.92
+Mt Wellington South,616,5592,110.16
+Mt Wellington West,146,2958,49.36
+Muriwai Beach,31,1131,27.41
+Muriwai Valley,7,723,9.68
+Murrays Bay,27,4704,5.74
+Murvale,53,4017,13.19
+Narrow Neck,35,3720,9.41
+New Lynn North,98,2580,37.98
+New Lynn South,133,2751,48.35
+New Windsor,179,6468,27.67
+Newmarket,343,2961,115.84
+Newton,329,1644,200.12
+North Harbour East,164,3777,43.42
+North Harbour West,55,5202,10.57
+Northcote South,104,4257,24.43
+Northcross,36,4506,7.99
+Oaktree,45,4578,9.83
+Ocean View,82,4500,18.22
+Omaha,15,624,24.04
+One Tree Hill Central,179,2667,67.12
+One Tree Hill East,157,5745,27.33
+Onehunga North East,88,3576,24.61
+Onehunga North West,151,3765,40.11
+Onehunga South East,322,3540,90.96
+Onehunga South West,208,3849,54.04
+Opaheke,104,2592,40.12
+Opanuku,51,2091,24.39
+Orakei North,165,5493,30.04
+Orakei South,47,3444,13.65
+Oranga,118,4056,29.09
+Oratia,94,3432,27.39
+Oratia West,12,225,53.33
+Orewa,217,8520,25.47
+Orewa West,29,90,
+Ormiston,351,5118,68.58
+Otahuhu East,59,2088,28.26
+Otahuhu North,166,2958,56.12
+Otahuhu West,655,4929,132.89
+Otara East,69,4422,15.60
+Otara North,190,1668,113.91
+Otara South,106,3300,32.12
+Otara West,82,3015,27.20
+Otimai,29,2979,9.73
+Owairaka East,137,4281,32.00
+Owairaka West,150,2547,58.89
+Paerata-Cape Hill,67,1086,61.69
+Pahurehure,101,3051,33.10
+Pakuranga Central,132,3546,37.23
+Pakuranga East,82,5160,15.89
+Pakuranga North,60,4425,13.56
+Palm Heights,79,2496,31.65
+Panmure Basin,122,2775,43.96
+Papakura Central,434,2097,206.96
+Papakura East,252,6030,41.79
+Papakura North,231,2514,91.89
+Papakura North East,244,4203,58.05
+Papakura South,98,1668,58.75
+Paparata,1,246,4.07
+Papatoetoe Central,567,4782,118.57
+Papatoetoe East,332,5574,59.56
+Papatoetoe North,462,5703,81.01
+Papatoetoe West,249,5886,42.30
+Parakai Rural,11,573,19.20
+Parakai Urban,47,1047,44.89
+Paremoremo East,151,2601,58.05
+Paremoremo West,13,795,16.35
+Parnell East,34,2331,14.59
+Parnell West,277,4764,58.14
+Parrs Park,74,1362,54.33
+Parrs Park West,68,2139,31.79
+Patumahoe,37,2457,15.06
+Penrose,128,693,184.70
+Pigeon Mountain North,61,3297,18.50
+Pigeon Mountain South,57,1359,41.94
+Pinehill,47,3954,11.89
+Point Chevalier East,318,4536,70.11
+Point Chevalier South,64,1647,38.86
+Point Chevalier West,98,3627,27.02
+Point England,159,4305,36.93
+Point View,42,5253,8.00
+Point Wells,2,384,5.21
+Ponsonby East,148,3318,44.61
+Ponsonby West,40,2445,16.36
+Puhinui North,240,4470,53.69
+Puhinui South,260,2895,89.81
+Pukekohe North,563,8958,62.85
+Pukekohe West,191,6942,27.51
+Randwick Park,109,3534,30.84
+Ranui Domain,183,3096,59.11
+Ranui South,125,3030,41.25
+Red Beach East,60,3825,15.69
+Red Beach West,45,2610,17.24
+Red Hill,104,2478,41.97
+Redoubt East,10,858,11.66
+Redoubt North,111,4857,22.85
+Redoubt South,137,6471,21.17
+Remuera South,129,3900,33.08
+Remuera West,74,3351,22.08
+Rewarewa,185,4386,42.18
+Rewiti,16,1995,8.02
+Riverhead,27,3195,8.45
+Riverhead Urban,33,1290,25.58
+Roberton,270,5277,51.17
+Rongomai,404,4443,90.93
+Rosebank,150,4557,32.92
+Rosehill,383,3171,120.78
+Rothesay Bay,55,5436,10.12
+Rowandale,107,3129,34.20
+Royal Heights,219,6144,35.64
+Royal Oak,339,5592,60.62
+Royal Road West,87,2856,30.46
+Runciman,18,489,36.81
+Sandringham East,95,3273,29.03
+Sandringham North,236,3204,73.66
+Sandringham West,193,4845,39.83
+Seacliffe,88,3468,25.37
+Shelly Park,17,2130,7.98
+Sherbourne,151,2772,54.47
+Silverdale Central,266,1827,145.59
+Silverdale North,35,792,44.19
+Silverdale South,16,1104,14.49
+Snells Beach,53,3552,14.92
+South Head,29,1467,19.77
+South Waiuku,26,1599,16.26
+Springleigh,181,2832,63.91
+St Heliers,81,4824,16.79
+St Johns,92,2781,33.08
+St Lukes,183,4683,39.08
+St Lukes North,15,801,18.73
+St Marys,93,2928,31.76
+Stanley Bay,40,2187,18.29
+Stanmore Bay East,47,2562,18.35
+Stanmore Bay West,33,2550,12.94
+Starling Park,145,2817,51.47
+Stillwater,4,873,4.58
+Stonefields,41,2241,18.30
+Sturges North,249,6972,35.71
+Sunnybrae,143,3198,44.72
+Sunnyhills,67,3348,20.01
+Sunnynook,107,6711,15.94
+Sunnyvale,216,3960,54.55
+Surrey Crescent,150,2754,54.47
+Swanson,160,1263,126.68
+Swanson South,30,1143,26.25
+Tahekeroa,58,3801,15.26
+Takanini North,370,3678,100.60
+Takanini South,923,4563,202.28
+Takanini West,199,4632,42.96
+Takapuna Central,166,3144,52.80
+Tamaki,187,4494,41.61
+Tamaki Strait,2,18,
+Tangutu,86,3138,27.41
+Target Road,136,6648,20.46
+Tauhoa-Puhoi,71,4560,15.57
+Taupaki,30,879,34.13
+Te Atatu Central,205,4923,41.64
+Te Papapa,164,3384,48.46
+Three Kings,368,5430,67.77
+Tidal-Eastern Bays,5,0,
+Tidal-Tamaki,1,3,
+Tidal-Waitemata Harbour,3,0,
+Titirangi South,60,3468,17.30
+Torbay,48,4902,9.79
+Totara Heights,134,6021,22.26
+Tuff Crater,185,4395,42.09
+Turanga,39,2124,18.36
+Unsworth Heights,38,5403,7.03
+Urlich,88,2310,38.10
+Vipond,18,2778,6.48
+Viscount,124,3978,31.17
+Wade Heads,105,3228,32.53
+Waiake,61,4350,14.02
+Waiata,60,4245,14.13
+Waiheke Island,173,8238,21.00
+Waikowhai East,92,4560,20.18
+Waikowhai West,47,3570,13.17
+Waima,29,2433,11.92
+Waimauku,19,1035,18.36
+Waimumu North,176,5739,30.67
+Waimumu South,93,3996,23.27
+Waipareira West,11,954,11.53
+Waitakere,27,1968,13.72
+Waitakere West,5,606,8.25
+Waitaramoa,55,3927,14.01
+Waiuku East,217,3498,62.04
+Waiuku West,116,3102,37.40
+Waiwera,7,285,24.56
+Wakeling,124,3873,32.02
+Walmsley,181,3915,46.23
+Warkworth,146,3909,37.35
+Waterview,180,3333,54.01
+Wattle Farm,135,7398,18.25
+Weiti River,114,453,251.66
+Wellsford,77,1698,45.35
+Wesley,152,2871,52.94
+West Harbour,126,4932,25.55
+Westgate,412,1353,304.51
+Westlake,417,5238,79.61
+Westmere,115,5088,22.60
+Weymouth East,150,4992,30.05
+Weymouth West,77,4197,18.35
+Whangapouri Creek,17,546,31.14
+Whenuapai West,269,2037,132.06
+Windsor Park,215,1908,112.68
+Windy Ridge,57,3624,15.73
+Wiri,460,3954,116.34
+Witheford,27,3132,8.62
+Woodglen,199,4566,43.58
+Wymondley,36,1185,30.38

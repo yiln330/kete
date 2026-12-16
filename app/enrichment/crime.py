@@ -30,6 +30,26 @@ MISSING = (
 )
 
 
+def _parse_int(val: str) -> int | None:
+    text = (val or "").strip()
+    if not text:
+        return None
+    try:
+        return int(float(text))
+    except ValueError:
+        return None
+
+
+def _parse_float(val: str) -> float | None:
+    text = (val or "").strip()
+    if not text:
+        return None
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
 def load_crime_areas(path: str | Path, authority_filter: str = "") -> list[AreaCount]:
     file_path = Path(path)
     areas: list[AreaCount] = []
@@ -39,24 +59,32 @@ def load_crime_areas(path: str | Path, authority_filter: str = "") -> list[AreaC
         handle.seek(0)
         has_header = "suburb" in sample.lower()
         reader = csv.reader(handle)
+        header_idx: dict[str, int] = {}
         if has_header:
-            next(reader, None)
+            header = next(reader, None) or []
+            header_idx = {col.strip().lower(): i for i, col in enumerate(header)}
+        idx_suburb = header_idx.get("suburb", 0)
+        idx_count = header_idx.get("victimisations", 1)
+        idx_auth = header_idx.get("authority", 2 if not header_idx else -1)
+        idx_pop = header_idx.get("population", -1)
+        idx_rate = header_idx.get("rate_per_1000", -1)
         for row in reader:
-            if len(row) < 2 or row[0].strip().lower() == "suburb":
+            if len(row) <= max(idx_suburb, idx_count) or row[idx_suburb].strip().lower() == "suburb":
                 continue
-            if wanted_auth and len(row) >= 3:
-                row_auth = row[2].strip().lower()
+            if wanted_auth and idx_auth >= 0 and len(row) > idx_auth:
+                row_auth = row[idx_auth].strip().lower()
                 if row_auth and wanted_auth not in row_auth:
                     continue
-            name = row[0].strip().rstrip(".").strip()
+            name = row[idx_suburb].strip().rstrip(".").strip()
             key = area_key(name)
             if not key:
                 continue
-            try:
-                count = int(float(row[1]))
-            except ValueError:
+            count = _parse_int(row[idx_count])
+            if count is None:
                 continue
-            areas.append(AreaCount(name, key, count))
+            pop = _parse_int(row[idx_pop]) if (idx_pop >= 0 and len(row) > idx_pop) else None
+            rate = _parse_float(row[idx_rate]) if (idx_rate >= 0 and len(row) > idx_rate) else None
+            areas.append(AreaCount(name, key, count, population=pop, rate_per_1000=rate))
     return areas
 
 
@@ -67,7 +95,7 @@ def load_crime_csv(path: str | Path) -> dict[str, int]:
     return counts
 
 
-def level_for_count(count: int, all_counts: list[int]) -> str:
+def level_for_count(count: int | float, all_counts: list[int] | list[float]) -> str:
     ordered = list(all_counts)
     if not ordered:
         return "unknown"
@@ -83,8 +111,8 @@ def level_for_count(count: int, all_counts: list[int]) -> str:
     return "high"
 
 
-def score_for_count(count: int, all_counts: list[int]) -> int | None:
-    """Return a 1-5 safety score within the given region's counts (5 = safest, 1 = highest crime)."""
+def score_for_count(count: int | float, all_counts: list[int] | list[float]) -> int | None:
+    """Return a 1-5 safety score within the given region's metric values (5 = safest, 1 = highest crime)."""
     ordered = list(all_counts)
     if not ordered:
         return None
@@ -150,14 +178,19 @@ def resolve_scoped_crime_areas(settings: dict | None, criteria: dict | None) -> 
     base_csv = resolve_crime_csv(settings)
 
     if is_auckland:
-        # Prefer the updated Auckland-only CSV in /data/crime/ if present, else bundled Auckland CSV
-        candidates = []
-        if base_csv is not None:
-            candidates.append(base_csv.parent / "auckland_suburb_victimisations.csv")
-        candidates.append(BUNDLED_CSV)
-        for cand in candidates:
-            if cand.is_file():
-                return load_crime_areas(cand), "Auckland", read_meta(cand)
+        # Prefer Auckland rows from the active CSV (filtered by authority if nationwide), else bundled Auckland CSV
+        if base_csv is not None and base_csv.is_file():
+            ak_sibling = base_csv.parent / "auckland_suburb_victimisations.csv"
+            if ak_sibling.is_file():
+                return load_crime_areas(ak_sibling), "Auckland", read_meta(ak_sibling)
+            scoped = load_crime_areas(base_csv, authority_filter="Auckland")
+            if scoped:
+                return scoped, "Auckland", read_meta(base_csv)
+        ak_bundled = ROOT / "fixtures" / "crime" / "auckland_suburb_victimisations.csv"
+        if ak_bundled.is_file():
+            return load_crime_areas(ak_bundled), "Auckland", read_meta(ak_bundled)
+        if BUNDLED_CSV.is_file():
+            return load_crime_areas(BUNDLED_CSV, authority_filter="Auckland"), "Auckland", read_meta(BUNDLED_CSV)
 
     # Other named NZ city/region: filter by authority column if available in CSV
     if base_csv is not None and base_csv.is_file():
@@ -248,6 +281,13 @@ def disambiguate_area_units(db, props: list, areas: list[AreaCount], settings: d
     db.flush()
 
 
+def _reference_metrics(areas: list[AreaCount]) -> tuple[list[float], bool]:
+    rates = [area.rate_per_1000 for area in areas if area.rate_per_1000 is not None]
+    if rates:
+        return rates, True
+    return [float(area.count) for area in areas], False
+
+
 def score_suburb_in_scope(suburb: str, areas: list[AreaCount], scope_label: str, *, db=None, prop=None) -> dict:
     if not suburb.strip() or not areas:
         return {"crime_score": None, "crime_scope": scope_label, "crime_count": None, "crime_area": ""}
@@ -264,18 +304,28 @@ def score_suburb_in_scope(suburb: str, areas: list[AreaCount], scope_label: str,
         cached = db.get(AreaUnitCache, ckey)
         if cached is not None and cached.area_name:
             chosen_area = next((a for a in matched.areas if a.name.lower() == cached.area_name.lower()), None)
-    counts = [area.count for area in areas]
+    ref_values, use_rates = _reference_metrics(areas)
     if chosen_area is not None:
+        val = chosen_area.rate_per_1000 if (use_rates and chosen_area.rate_per_1000 is not None) else None
+        score = score_for_count(val, ref_values) if val is not None else (
+            score_for_count(chosen_area.count, [float(a.count) for a in areas]) if not use_rates else None
+        )
         return {
-            "crime_score": score_for_count(chosen_area.count, counts),
+            "crime_score": score,
             "crime_scope": scope_label,
             "crime_count": chosen_area.count,
+            "crime_rate": chosen_area.rate_per_1000,
             "crime_area": chosen_area.name,
         }
+    val = matched.rate_per_1000 if (use_rates and matched.rate_per_1000 is not None) else None
+    score = score_for_count(val, ref_values) if val is not None else (
+        score_for_count(matched.count, [float(a.count) for a in areas]) if not use_rates else None
+    )
     return {
-        "crime_score": score_for_count(matched.count, counts),
+        "crime_score": score,
         "crime_scope": scope_label,
         "crime_count": matched.count,
+        "crime_rate": matched.rate_per_1000,
         "crime_area": matched.label,
     }
 
@@ -369,8 +419,10 @@ class PoliceCrimeEnricher(Enricher):
                 f"No Area Unit match for {suburb}. {CAVEAT} {ATTRIBUTION}.",
                 "unmatched",
             )
-        counts = [area.count for area in areas]
-        level = level_for_count(matched.count, counts)
+        ref_values, use_rates = _reference_metrics(areas)
+        metric = matched.rate_per_1000 if (use_rates and matched.rate_per_1000 is not None) else float(matched.count)
+        pool = ref_values if (use_rates and matched.rate_per_1000 is not None) else [float(area.count) for area in areas]
+        level = level_for_count(metric, pool)
         return EnrichmentResult(
             self.name,
             level,

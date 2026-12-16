@@ -211,3 +211,81 @@ def test_stage2_cache_and_budget_skip(client):
     rejected = client.get(f"/api/searches/{other}/results").json()
     assert rejected
     assert all(row["stage2_status"] == "skipped_budget" for row in rejected)
+
+
+def test_delisted_hidden_in_results_and_flagged_in_favorites(client, monkeypatch):
+    from app.drafts import ListingDraft
+    from app.services import pipeline
+
+    search = client.post(
+        "/api/searches",
+        json={
+            "name": "Delist test",
+            "criteria": {"areas": ["Auckland"], "budget_max_weekly": 800, "bedrooms_min": 1},
+            "interval_minutes": 1440,
+        },
+    ).json()
+    sid = search["id"]
+
+    draft_a = ListingDraft(
+        source="trademe",
+        external_id="tm-1",
+        url="https://www.trademe.co.nz/a/property/residential/rent/auckland/listing/1",
+        title="Flat A",
+        address="10 Queen Street, Auckland",
+        suburb="Auckland CBD",
+        city="Auckland",
+        bedrooms=2,
+        bathrooms=1,
+        parking=1,
+        rent_weekly=550,
+        property_type="apartment",
+    )
+    draft_b = ListingDraft(
+        source="trademe",
+        external_id="tm-2",
+        url="https://www.trademe.co.nz/a/property/residential/rent/auckland/listing/2",
+        title="Flat B",
+        address="20 Queen Street, Auckland",
+        suburb="Auckland CBD",
+        city="Auckland",
+        bedrooms=2,
+        bathrooms=1,
+        parking=1,
+        rent_weekly=560,
+        property_type="apartment",
+    )
+
+    pages_tm = {1: [draft_a, draft_b]}
+
+    def fake_tm(criteria, settings, page, sleeper=None):
+        return pages_tm.get(page, []), {"transport": "scraper", "count": len(pages_tm.get(page, [])), "detail": "ok"}
+
+    def fake_re(criteria, settings, page, sleeper=None):
+        return [], {"transport": "scraper", "count": 0, "detail": "ok"}
+
+    monkeypatch.setattr(pipeline, "fetch_trademe_page", fake_tm)
+    monkeypatch.setattr(pipeline, "fetch_realestate_page", fake_re)
+
+    # Run 1: both A and B appear
+    r1 = client.post(f"/api/searches/{sid}/run")
+    assert r1.status_code == 200
+    res1 = client.get(f"/api/searches/{sid}/results").json()
+    assert len(res1) == 2
+    prop_a = next(item for item in res1 if "10 Queen" in item["address"])
+    # Star Flat A
+    fav = client.post("/api/favorites", json={"property_id": prop_a["id"]}).json()
+    assert fav["id"]
+
+    # Run 2: Flat A disappears while Trade Me reaches last page naturally
+    pages_tm[1] = [draft_b]
+    r2 = client.post(f"/api/searches/{sid}/run")
+    assert r2.status_code == 200
+    res2 = client.get(f"/api/searches/{sid}/results").json()
+    assert len(res2) == 1
+    assert "20 Queen" in res2[0]["address"]
+
+    # Favourite still shows Flat A with delisted=True
+    favs = client.get("/api/favorites").json()
+    assert len(favs) == 1
+    assert favs[0]["delisted"] is True

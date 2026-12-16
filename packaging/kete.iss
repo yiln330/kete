@@ -33,3 +33,6 @@ Name: "{autodesktop}\Kete"; Filename: "{app}\Kete.exe"; IconFilename: "{app}\Ket
 
 [Run]
 Filename: "{app}\Kete.exe"; Description: "Launch Kete"; Flags: nowait postinstall skipifsilent
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{localappdata}\Kete"

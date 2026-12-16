@@ -1,8 +1,56 @@
 from __future__ import annotations
 
 import json
+import re
+from datetime import datetime, timezone
 
 from app.models import Favorite, Listing, Property, SavedSearch, SearchMatch, SearchRun
+
+_DOTNET_DATE_RE = re.compile(r"/Date\((-?\d+)")
+_LISTED_KEYS = ("startdate", "listeddate", "dateposted", "publisheddate", "createddate", "datepublished", "livedate")
+
+
+def _parse_listed_date(value) -> str | None:
+    if value in (None, ""):
+        return None
+    if isinstance(value, (int, float)):
+        ts = float(value)
+        if ts > 1e11:
+            ts /= 1000.0
+        try:
+            return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        except (OSError, OverflowError, ValueError):
+            return None
+    text = str(value).strip()
+    if not text:
+        return None
+    m = _DOTNET_DATE_RE.search(text)
+    if m:
+        try:
+            ms = int(m.group(1))
+            return datetime.fromtimestamp(ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        except (OSError, OverflowError, ValueError):
+            return None
+    try:
+        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return None
+
+
+def _extract_listed_at(raw_json: str) -> str | None:
+    raw = loads(raw_json, {})
+    if not isinstance(raw, dict):
+        return None
+    lookup = {str(k).lower(): v for k, v in raw.items()}
+    for key in _LISTED_KEYS:
+        if key in lookup:
+            parsed = _parse_listed_date(lookup[key])
+            if parsed:
+                return parsed
+    return None
 
 
 def loads(text, fallback):
@@ -32,12 +80,16 @@ def listing_dict(row: Listing) -> dict:
         "property_type": row.property_type,
         "description": row.description,
         "photos": loads(row.photos, []),
+        "listed_at": _extract_listed_at(row.raw_json),
         "last_seen_at": _iso(row.last_seen_at),
     }
 
 
 def property_dict(row: Property, listings: list[Listing] | None = None) -> dict:
     listings = listings or []
+    listing_dicts = [listing_dict(item) for item in listings]
+    listed_dates = [item["listed_at"] for item in listing_dicts if item.get("listed_at")]
+    listed_at = max(listed_dates) if listed_dates else None
     return {
         "id": row.id,
         "address": row.address_display,
@@ -52,6 +104,7 @@ def property_dict(row: Property, listings: list[Listing] | None = None) -> dict:
         "title": row.title,
         "description": row.description,
         "photos": loads(row.photos, []),
+        "listed_at": listed_at,
         "lat": row.lat,
         "lng": row.lng,
         "discrepancies": loads(row.discrepancies, []),
@@ -59,10 +112,11 @@ def property_dict(row: Property, listings: list[Listing] | None = None) -> dict:
         "flood_detail": row.flood_detail,
         "crime_level": row.crime_level,
         "crime_detail": row.crime_detail,
+        "delisted": bool(getattr(row, "delisted", False)),
         "sources": [item.source for item in listings],
         "acquisition": sorted({item.acquisition for item in listings}),
         "fixture": any(item.fixture for item in listings),
-        "listings": [listing_dict(item) for item in listings],
+        "listings": listing_dicts,
         "updated_at": _iso(row.updated_at),
     }
 

@@ -1,1891 +1,1859 @@
-suburb,victimisations
--29,9
-Abbey Caves,12
-Abbotsford,10
-Abbotts Park,249
-Acacia Bay,13
-Addington,706
-Adelaide,262
-Adventure,23
-Ahaura,8
-Ahipara,49
-Ahuriri,126
-Aidanfield,43
-Akarana,215
-Akaroa,19
-Akaroa Harbour,24
-Akatarawa,11
-Akina,188
-Albany,1118
-Alexandra,88
-Algies Bay,18
-Alicetown,189
-Allandale-Mokorua,422
-Allen Road,9
-Allenton East,126
-Allenton West,37
-Amberley,99
-Ambury,135
-Amisfield,14
-Amuri,35
-Anderson Park,54
-Andersons Bay,52
-Aniseed Hill,12
-Aokautere,93
-Aongatete,53
-Aorangi,228
-Aorere,148
-Aotea,64
-Appleby-Kew,134
-Arahanga,65
-Arahiwi,3
-Arakura,78
-Aramoana,4
-Aranui,212
-Arapuni,77
-Arataki,839
-Arch Hill,122
-Ardgowan,11
-Ardmore,148
-Armour Bay,7
-Army Bay,55
-Arnold Valley,2
-Aro Street-Nairn Street,195
-Arrowtown,35
-Arthurs Point,12
-Ascot Park,77
-Ashburton Central East,160
-Ashburton Central West,229
-Ashburton East,23
-Ashburton North,11
-Ashhurst,112
-Ashley,24
-Ashley Gorge,198
-Atarau,1
-Atawhai,22
-Athenree,14
-Atmore,13
-Auckland Central East,1937
-Auckland Central West,3768
-Auckland City-Marinas,1
-Auckland Harbourside,1402
-Avalon East,159
-Avalon West,106
-Aviemore,18
-Avon Loop,754
-Avon-Heathcote Estuary,5
-Avondale,55
-Avondale South,168
-Avondale West,238
-Avonhead,102
-Avonhead West,175
-Avonside,140
-Awanui,31
-Awapuni North,291
-Awapuni South,101
-Awapuni West,56
-Awarua,21
-Awaruku,27
-Awatoto,38
-Awhitu,71
-Bader,258
-Balclutha,154
-Balfour Community,2
-Balgownie,44
-Balmacewen,13
-Balmoral,527
-Banks Peninsula Eastern Bays,4
-Barrett,20
-Barrington North,602
-Barrington South,91
-Barrytown,5
-Bastia Hill,8
-Baverstock Oaks,98
-Bay of Islands,7
-Bay Road West,2
-Bay View,165
-Bays-Waiheke Island,3
-Bayswater,47
-Beachhaven North,100
-Beachhaven South,72
-Beachlands-Maraetai,129
-Beaumont,211
-Beckenham,70
-Beerescourt,237
-Belfast,401
-Belfast South,191
-Bell Block,121
-Belleknowes,53
-Bellevue,64
-Belmont,38
-Ben Mcleod,1
-Benhar,1
-Berhampore East,23
-Berhampore West,115
-Best Island,4
-Bethlehem,1211
-Bethlehem East,40
-Bexley,101
-Birdwood East,77
-Birdwood West,27
-Birkdale North,57
-Birkdale South,38
-Birkenhead East,122
-Bishopdale,221
-Bishopdale North,166
-Blackball,2
-Blaketown,19
-Bleakhouse,23
-Bledisloe Park,867
-Blenheim Central,567
-Blockhouse Bay,214
-Blueskin,37
-Bluff,33
-Bluff Hill,239
-Bombay,235
-Boulcott,359
-Bowden,16
-Bream Bay,23
-Bream Head,16
-Bremner,92
-Brentwood,106
-Bridge Pa,123
-Brighton,9
-Brightwater,37
-Britannia,72
-Broad Bay-Portobello,7
-Broadlands,20
-Broads,81
-Brockville,204
-Bromley,248
-Bronte,43
-Brookfield,258
-Brooklyn,91
-Brooklyn South,11
-Brookvale,31
-Broomfield,111
-Browns Bay,287
-Bruce,165
-Bruce Bay-Paringa,1
-Bryant,281
-Brymer,101
-Bryndwr,153
-Buckland,7
-Buckland South,22
-Bucklands and Eastern Beaches,71
-Bucklands Beach South,43
-Buller Coalfields,9
-Bulls,131
-Burbank,78
-Burbush,115
-Burnham Military Camp,11
-Burnside,138
-Burswood,190
-Burwood,61
-Bush Road,107
-Bushy Point,9
-Caledonian,554
-Camberley,261
-Cambridge Central,347
-Cambridge North,91
-Cambridge West,110
-Campbells Bay,23
-Camside,12
-Cannons Creek East,158
-Cannons Creek North,266
-Cannons Creek South,63
-Cape Rodney,89
-Cape Rodney South,74
-Cape Runaway,69
-Cape Wanbrow,15
-Carrington,9
-Carterton,140
-Casebrook,641
-Cashmere East,106
-Cashmere West,176
-Castlecliff North,96
-Castlecliff South,94
-Castor Bay,29
-Cathedral Square,2750
-Caversham,261
-Central Gore,98
-Charleston,11
-Charlton,14
-Chartwell,58
-Chatton,43
-Chedworth,749
-Chelsea,125
-Chertsey,19
-Cheviot,13
-Churton Park North,52
-Churton Park South,17
-Clarkin,309
-Clarkville,91
-Claudelands,154
-Clendon North,58
-Clendon South,586
-Clevedon,106
-Clifton,7
-Clinton,11
-Clive,88
-Clouston Park,61
-Cloustonville,9
-Clover Park,93
-Cloverlea,113
-Clutha,54
-Clyde,8
-Coal Creek,2
-Coastlands,29
-Cobden,42
-Cockle Bay,63
-Coldstream,61
-Company Bay,4
-Concord,36
-Cooks Gardens,745
-Coromandel,83
-Corstorphine East,14
-Corstorphine West,11
-Courtenay,5
-Crawshaw,166
-Crinan,112
-Crofton Downs,69
-Cromwell,129
-Crown Hill,45
-Crum Park,106
-Culverden,21
-Cust,19
-Dacre,19
-Dairy Flat-Redvale,251
-Dallington,92
-Dannemora,643
-Dannevirke East,335
-Dannevirke West,67
-Darfield,38
-Dargaville,409
-Deans Bush,89
-Delaney,103
-Diamond Harbour,19
-Dingwall,600
-Dinsdale North,199
-Dinsdale South,607
-Discovery,20
-Dobson,12
-Doncaster,117
-Donegal Park,340
-Douglas,7
-Drury,211
-Dunsandel,9
-Dunstan,61
-Durham Green,117
-Durie Hill,58
-East Cape,180
-East Gore,60
-East Taieri,64
-Eastbourne,108
-Ebdentown,78
-Eden Road-Hill Top,37
-Eden Terrace,118
-Edendale Community,6
-Edgecumbe,77
-Edgeware,281
-Edgewater,165
-Edmonton,159
-Egmont Village,15
-Eketahuna,39
-Elderslea,255
-Ellerslie North,263
-Ellerslie South,161
-Elsdon-Takapuwahia,628
-Elsmore Park,95
-Elsthorpe-Flemington,74
-Eltham,55
-Emerald Hill,61
-Endeavour,35
-Enderley,418
-Enner Glynn,47
-Ensors,414
-Epsom Central,144
-Epsom North,330
-Epsom South,113
-Epuni East,213
-Epuni West,191
-Eskdale,16
-Esplanade,286
-Eureka,56
-Evansdale,26
-Eyrewell,42
-Fairburn,290
-Fairdene,584
-Fairfax,27
-Fairfield,15
-Fairhall,7
-Fairlie,16
-Fairton,15
-Fairview,80
-Fairview Downs,114
-Fairview-Scarborough,6
-Fairy Springs,774
-Favona North,55
-Favona South,80
-Favona West,107
-Featherston,122
-Feilding Central,331
-Feilding East,129
-Feilding North,164
-Feilding West,523
-Fendalton,433
-Fenton,119
-Ferguson,149
-Ferndale,205
-Fernhill,243
-Fernlea,81
-Fernleigh,3
-Fernside,72
-Ferrymead,361
-Fitzroy,145
-Flagstaff,97
-Flaxmere East,169
-Forbury,70
-Fordell-Kakatahi,133
-Fordlands,106
-Forrest Hill,72
-Forrester Park,11
-Fox Glacier,3
-Foxton,251
-Foxton Beach,88
-Frankleigh,85
-Frankton,270
-Frankton East,624
-Frankton Junction,467
-Franz Josef,12
-Fraser Park,39
-Frasertown,14
-Freemans Bay,297
-Frimley,76
-Fruitvale,226
-Gate Pa,450
-Georgetown,130
-Geraldine,44
-Gisborne Airport,182
-Gisborne Central,1340
-Gladstone-Avenal,191
-Glamorgan,27
-Glen Avon,219
-Glen Eden East,587
-Glen Innes East,106
-Glen Innes North,106
-Glen Innes West,754
-Glenavon,355
-Glenbrook,65
-Glendale,63
-Glendene North,122
-Glendene South,200
-Glendhu,69
-Glendowie,83
-Glenduan,3
-Glenfield Central,701
-Glenfield North,229
-Glenholme East,118
-Glenholme West,180
-Gleniti,12
-Glenleith,6
-Glenorchy,7
-Glenside North,28
-Glenview,304
-Glenwood,17
-Golden Bay,54
-Golden Downs,13
-Golden Springs,57
-Golfland,51
-Gonville East,71
-Gonville South,158
-Gonville West,76
-Gordonton,23
-Governors Bay,17
-Gracefield,96
-Grafton East,299
-Grafton West,171
-Grampians,96
-Grandview,218
-Grange,154
-Granity,4
-Grasmere,92
-Gravatt,282
-Great Barrier Island,12
-Green Bay,301
-Green Island,75
-Greenacres,9
-Greenhills,40
-Greenhithe,84
-Greenmeadows,252
-Greenmount,396
-Greerton,471
-Grenada North,14
-Grenada Village,19
-Grey Lynn East,432
-Grey Lynn West,103
-Greymouth Central,191
-Greymouth South,159
-Greytown,66
-Gulf Harbour,66
-Haast,10
-Hagley Park,621
-Hairini,101
-Halcombe,14
-Half Moon Bay,32
-Half Moon Bay Marina,2
-Halfway Bush,81
-Halswell Domain,50
-Halswell South,122
-Halswell West,112
-Hamilton Central,4122
-Hamilton East,363
-Hamilton Lake,670
-Hamlin,379
-Hampden,14
-Hampstead,57
-Hamurana,44
-Hanmer Springs,100
-Happy Valley-Owhiro Bay,18
-Harania East,152
-Harania North,86
-Harania West,527
-Harbourside,60
-Harewood,143
-Harihari,6
-Haruru Falls,32
-Hastings Central,1685
-Hataitai North,98
-Hatfields Beach,17
-Haumoana,32
-Haupiri,3
-Hauraki,156
-Hauraki Plains,75
-Hautapu,140
-Havelock,12
-Havelock Hills,1
-Havelock North Central,61
-Hawea,50
-Hawera North,151
-Hawera South,291
-Hawera West,18
-Hawthorndale,152
-Hawthornden,83
-Haywards-Manor Park,25
-Heathcote Valley,96
-Heidelberg,126
-Helensburgh,12
-Helensville,114
-Helensville South,14
-Henderson North,936
-Henderson South,2144
-Henderson West,39
-Hendersons Basin,66
-Herald,19
-Herekino,75
-Heretaunga,38
-Heretaunga-Silverstream,213
-Herne Bay,50
-High St-Stuart St,361
-Highbrook,244
-Highbury,207
-Highfield,114
-Highfield Park,42
-Highland Park,247
-Highlands Park,19
-Hikuai,113
-Hikurangi,59
-Hillcrest,372
-Hillcrest West,213
-Hillmorton,123
-Hillpark,293
-Hillsborough East,555
-Hillsborough West,508
-Hilltop,316
-Himatangi Beach,20
-Hinds,42
-Hingaia,305
-Hinuera,36
-Hobsonville East,431
-Hobsonville South,37
-Hokianga North,78
-Hokianga South,110
-Hokitika Rural,17
-Hokitika Urban,132
-Hokitika Valley,11
-Hokonui,40
-Hokowhitu East,181
-Hokowhitu Lagoon,61
-Hokowhitu West,313
-Holborn,112
-Holmwood,96
-Homai East,357
-Homai West,106
-Homebush-Te Ore Ore,16
-Homedale East,76
-Homedale West,91
-Hoon Hay,145
-Hoon Hay South,60
-Hope,20
-Horahora,76
-Hornby North,828
-Hornby South,238
-Horokiwi,6
-Horotiu,47
-Horsham Downs,326
-Hospital Hill,133
-Houhora,45
-Howick Central,236
-Howick South,59
-Howick West,46
-Huapai,280
-Hunterville,14
-Huntington,397
-Huntly East,536
-Huntly West,153
-Hunua,62
-Hurunui,62
-Hutt Central,1692
-Hyperion,61
-Ilam,206
-Inangahua Junction,11
-Inangahua Valley,15
-Inglewood,76
-Inland Water-Lake Ohau,1
-Inland Water-Lake Taupo,13
-Inland Water-Lake Tekapo,1
-Inland Water-Lake Waikaremoana,1
-Inland Water-Lake Wakatipu,13
-Inland Water-Lake Wanaka,2
-Inlet-Bay of Islands,13
-Inlet-Bluff Harbour,2
-Inlet-Hobson Bay,1
-Inlet-Kaipara Harbour South,1
-Inlet-Ligar Bay,1
-Inlet-Manukau Harbour,7
-Inlet-Otago Harbour,1
-Inlet-Porirua Harbour,1
-Inlet-Port Lyttelton,1
-Inlet-Port Whangarei,4
-Inlet-Tasman Bay,2
-Inlet-Tauranga Harbour,19
-Inlet-Tauranga Harbour Omokoroa,1
-Inlet-Tutukaka Harbour,1
-Inlet-Waitemata Harbour,12
-Inlet-Waitomo District,1
-Inlet-Whangarei Harbour,10
-Inlet-Whangaroa Harbour,2
-Inlets-Thames-Coromandel District,2
-Inner Peninsula,10
-Insoll,167
-Iona,41
-Irongate,38
-Isel Park,160
-Island Bay East,58
-Island Bay West,44
-Island View-Pios Beach,25
-Islington,178
-Jacks Point,45
-Jellie Park,195
-Johnsonville Central,764
-Johnsonville East,18
-Johnsonville North,31
-Judea,106
-Kaeo,34
-Kahui,70
-Kahutara,92
-Kaiapoi East,84
-Kaiapoi North East,66
-Kaiapoi North West,77
-Kaiapoi South,124
-Kaiapoi West,23
-Kaiata,10
-Kaiaua,35
-Kaikohe,497
-Kaikorai Hill,8
-Kaikoura Rural,42
-Kaikoura Township,105
-Kaimai,99
-Kaimata,22
-Kaingaroa Forest,34
-Kainui,311
-Kaipaki,44
-Kaipara Coastal,81
-Kaipatiki,96
-Kairanga,24
-Kairua,9
-Kaitaia East,397
-Kaitaia West,462
-Kaitake,34
-Kaitangata,24
-Kaitawa,10
-Kaitemako,29
-Kaiteriteri,24
-Kaiti North,71
-Kaiti South,273
-Kaiwaka,40
-Kaiwera,11
-Kaiwharawhara,14
-Kakanui,5
-Kamo East,208
-Kamo West,179
-Kaniere,6
-Kapiro,66
-Kaponga,10
-Kapuni,26
-Karaka Bay-Worser Bay,39
-Karamea,9
-Karamu,70
-Karangarua,5
-Karapiro,143
-Karekare,93
-Karikari Peninsula-Maungataniwha,236
-Karitane,8
-Karori East,41
-Karori North,60
-Karori Park,68
-Karori South,64
-Karoro,8
-Katikati Community,260
-Kaukapakapa,13
-Kaukapakapa Rural,47
-Kauri Park,216
-Kaurilands,79
-Kauwhata,59
-Kawaha Point,90
-Kawakawa,100
-Kawakawa-Orere,30
-Kawaroa,108
-Kawau,3
-Kaweku,3
-Kawerau,466
-Kawhia Community,40
-Kelburn,152
-Kelson,23
-Kelston Central,382
-Kelvin Grove,191
-Kelvin Heights,20
-Kenmure,39
-Kennedys Bush,23
-Kensington,129
-Kerepehi,14
-Kerikeri,548
-Khandallah Park-Broadmeadows,26
-Kihikihi,136
-Kihikihi Flat,55
-Kilbirnie East,454
-Kilbirnie West-Hataitai South,151
-Kilkenny,26
-Kingdale,857
-Kingsbury,34
-Kingseat,332
-Kingsland,274
-Kingsley-Chatham,108
-Kingston South,4
-Kingston-Mornington,51
-Kingswell-Clifton,104
-Kinleith,29
-Kinloch,7
-Kirks,102
-Kirwee,67
-Kiwitea,58
-Kohimarama East,50
-Kohimarama West,56
-Kohitere,44
-Kohukohu,10
-Kohuora,248
-Koitiata,2
-Konini,77
-Kopuaranga,21
-Korokoro,53
-Koutu,143
-Kowhai Park,84
-Kuirau,1242
-Kumara,6
-Kumeu East,68
-Kumeu West,40
-Kuratau,16
-Kurow,4
-Laingholm,31
-Laird Park,457
-Lake Alice,76
-Lake Brunner,7
-Lake Cameron,68
-Lake Hayes,14
-Lake Hayes South,58
-Lake Horowhenua,35
-Lake Ngaroto,71
-Lake Pupuke,215
-Lake Rotoroa,27
-Lake Tekapo,30
-Lakewood,25
-Lambton,1736
-Langbein,38
-Lansdowne,109
-Lawrence,7
-Leabank,308
-Leamington East,96
-Leamington West,121
-Leeston,23
-Lehmans,37
-Leigh,1
-Leithfield,65
-Lepperton,26
-Levels,46
-Levin East,124
-Levin North,295
-Levin South,118
-Levin West,1059
-Lichfield,25
-Lincoln,133
-Linden,92
-Linton Military Camp,42
-Linwood,720
-Linwood East,974
-Linwood North,442
-Little River,29
-Little Wanganui,4
-Loburn,58
-Lochain,91
-Long Bay,99
-Longburn,24
-Longlands South,30
-Lower Aramoho,86
-Lucken Point,71
-Lumsden Community,6
-Lyall Bay-Airport-Moa Point,518
-Lynfield North,130
-Lynfield South,332
-Lynmore,95
-Lynmouth,54
-Lynnmall,1560
-Lyttelton,104
-Macandrew Bay,7
-Mackenzie,24
-Maeroa,212
-Maewa,41
-Maheno,78
-Mahia,32
-Mahoenui,11
-Mahora,166
-Mahurangi,4
-Maidstone,104
-Mairaki,9
-Mairangi Bay,138
-Mairehau,131
-Mairehau North,186
-Mairtown,324
-Maitai,11
-Maitlands,28
-Makakaho,43
-Makara-Ohariu,24
-Makaraka,49
-Makarewa,35
-Makarewa North,4
-Maketu Community,32
-Malvern,69
-Mamaku,28
-Mana-Camborne,144
-Manaia,24
-Manapouri,4
-Mandeville,94
-Mangakakahi,341
-Mangakaretu,17
-Mangakino,49
-Mangaoraka,12
-Mangaore-Manakau,88
-Mangapa-Matauri Bay,133
-Mangapapa,264
-Mangaroa,22
-Mangatainoka,49
-Mangatawhiri,61
-Mangatoki-Moeroa,23
-Mangaweka,3
-Mangawhai,50
-Mangawhai Heads,47
-Mangere Bridge,579
-Mangere Central,791
-Mangere East,393
-Mangere South,1057
-Mangere Station,86
-Maniototo,9
-Manly,76
-Mansfield,24
-Manuka,26
-Manukau Central,3541
-Manunui,10
-Manurewa Central,672
-Manurewa East,431
-Manutuke,14
-Maori Hill,21
-Maori Park,35
-Maoribank,51
-Mapua,19
-Maraekakaho,13
-Maraenui,150
-Maraetotara,8
-Maramarua,29
-Mararoa River,18
-Marchwiel,70
-Marewa,344
-Marfell,73
-Marlborough Sounds Coastal Marine,6
-Marlborough Sounds Terrestrial,79
-Marokopa,51
-Marotiri,40
-Marsden Point-Ruakaka,150
-Marsden-Hohonu,8
-Marsland Hill,99
-Martinborough,49
-Marton,205
-Maruia,8
-Marybank-Gordon Park,12
-Mascot,186
-Massey Park,124
-Massey University,61
-Massey West,88
-Masterton Central,633
-Masterton East,159
-Masterton Railway,58
-Masterton West,62
-Matahina-Minginui,101
-Matakana,17
-Matamata North,375
-Matamata South,241
-Matangi,42
-Matapihi,15
-Matarawa,61
-Matata,17
-Mataura,84
-Matheson Bay,1
-Matipo,133
-Matokitoki,7
-Matua,31
-Matukituki,26
-Maungakotukutuku,28
-Maunganamu,5
-Maungaraki,40
-Maungaru,37
-Maungataniwha,3
-Maungatapere,16
-Maungatapu,63
-Maungaturoto,30
-Maungawhau,200
-Maunu,23
-Maupuia,32
-Mawheraiti,6
-Maxwell,27
-Mayfair,239
-Mayfield,100
-McLaren Park,115
-Mclean Park,161
-Mcleans Island,43
-Mcleod,216
-Meadowbank North,125
-Meadowbank South,125
-Meadowland,366
-Meeanee,65
-Melling,43
-Mellons Bay,56
-Melrose-Houghton Bay-Southgate,79
-Melville,261
-Meremere,18
-Merivale,367
-Merrilands,49
-Merrin,56
-Methven,52
-Middlemarch,1
-Middlemore,183
-Middleton,681
-Midhirst,4
-Milford,5
-Mill Road,24
-Mill Road-Woodend,20
-Millhouse,282
-Milson,214
-Milton,60
-Minden,85
-Miramar,74
-Miramar North,32
-Miramar South,100
-Miramar West,12
-Mission Bay,236
-Mission Heights,26
-Mitchelltown,16
-Moanataiari,448
-Moawhango,10
-Moera,148
-Moerewa,84
-Mokauiti,23
-Mokihinui,3
-Mona Vale,752
-Monarch Park,118
-Moncks Bay,93
-Moonshine Valley,2
-Morningside,157
-Mornington,75
-Morrinsville East,192
-Morrinsville West,275
-Mosgiel East,67
-Mosgiel South,108
-Mossburn,14
-Mosston,46
-Motueka East,225
-Motueka Outer,63
-Motueka West,167
-Motuoapa,21
-Moturoa,181
-Motutangi-Kareponia,107
-Mount Bryan,52
-Moutoa,57
-Mt Albert Central,313
-Mt Cook,3
-Mt Cook-Wallace Street,232
-Mt Eden East,96
-Mt Eden North,384
-Mt Eden South,176
-Mt Hobson,237
-Mt Holdsworth,19
-Mt Maunganui North,347
-Mt Pleasant,76
-Mt Somers,42
-Mt St John,110
-Mt Victoria,102
-Mt Victoria West,183
-Mt Wellington Domain,215
-Mt Wellington North,546
-Mt Wellington South,2149
-Mt Wellington West,342
-Murchison,9
-Muriwai Beach,33
-Muriwai Valley,7
-Murrays Bay,30
-Murupara,75
-Murvale,59
-Musselburgh,64
-Myross Bush,2
-Naenae North,325
-Naenae South,178
-Narrow Neck,36
-Naseby,2
-National Park,7
-Nawton,270
-Nayland,31
-Naylor,260
-Nelson Airport,147
-Nelson Creek-Ngahere,3
-Nelson Park,1791
-Netherby,50
-New Brighton,206
-New Lynn North,499
-New Lynn South,148
-New Plymouth Central,836
-New Windsor,189
-Newfield-Rockdale,154
-Newlands East,4
-Newlands North,83
-Newlands South,51
-Newmarket,1516
-Newstead,127
-Newton,433
-Newtown East,451
-Newtown West,367
-Ngahinapouri,47
-Ngaio South,42
-Ngakuru,46
-Ngamatea,1
-Ngapuhi-Kaikou,124
-Ngapuke,31
-Ngapuna,312
-Ngaruawahia,322
-Ngatea,82
-Ngaumutawa,20
-Ngauranga East,9
-Ngauranga West,15
-Ngawhatu,36
-Ngongotaha North,161
-Ngongotaha South,50
-Ngunguru,22
-Nightcaps,7
-Nireaha-Tiraumea,15
-Normanby,20
-Normandale,31
-Norsewood-Herbertville,95
-North Beach,258
-North Cape,22
-North Dunedin,132
-North East Valley,292
-North Gore,42
-North Harbour East,205
-North Harbour West,59
-Northcote,1018
-Northcote South,119
-Northcross,40
-Northland,107
-Northland North,36
-Nuhaka,15
-Nukuhau,29
-Oaklands East,171
-Oaklands West,59
-Oaktree,49
-Oakura,28
-Oamaru Central,192
-Oamaru North,76
-Oamaru South,49
-Ocean View,94
-Oceanic-Auckland Region East,6
-Oceanic-Auckland Region West,4
-Ohaeawai,29
-Ohai,5
-Ohakea,3
-Ohakune,78
-Ohangai,18
-Ohauiti-Ngapeke,6
-Ohaupo,22
-Ohawe Beach,16
-Ohinemuri,102
-Ohinemutu,28
-Ohoka,41
-Ohope,94
-Ohura,1
-Okaiawa,13
-Okaihau,26
-Okato,6
-Okauia,47
-Okoki-Okau,26
-Okuku,3
-Omaha,16
-Omahu,10
-Omaka,251
-Omanu,613
-Omapere and Opononi,31
-Omarama,5
-Omata,5
-Omokoroa,55
-Omori,4
-One Tree Hill Central,196
-One Tree Hill East,167
-Onehunga North East,89
-Onehunga North West,180
-Onehunga South East,640
-Onehunga South West,242
-Onekawa Central,102
-Onekawa South,236
-Onekawa West,412
-Onepoto,36
-Onerahi,118
-Onewhero,68
-Opaheke,149
-Opaki-Fernridge,18
-Opanuku,57
-Opawa,377
-Opiki,6
-Opoho,26
-Oponae,8
-Opotiki,351
-Opouteke-Tanekaha,114
-Opua East,43
-Opua West,5
-Opuawhanga,19
-Opunake,64
-Orakei North,180
-Orakei South,55
-Orana Park,41
-Oranga,133
-Orari,66
-Oratia,99
-Oratia West,12
-Oreti Beach,30
-Orewa,276
-Orewa West,47
-Oriental Bay,36
-Orini,133
-Ormiston,684
-Oroua Bridge,9
-Oroua Downs-Waitohi,80
-Orowaiti,12
-Oruanui,50
-Otago University,636
-Otahuhu East,61
-Otahuhu North,198
-Otahuhu West,867
-Otaihanga,45
-Otaika-Portland,25
-Otakaro Park,531
-Otaki,398
-Otaki Forks,53
-Otakiri,126
-Otamatea,9
-Otane,12
-Otangarei,114
-Otangiwai-Heao,15
-Otara East,84
-Otara North,245
-Otara South,117
-Otara West,88
-Otatara,18
-Otaua,56
-Otautau,12
-Otematata,4
-Otimai,36
-Otipua Creek-Washdyke Flat,6
-Otira,9
-Otorohanga,203
-Otorohanga Rural East,163
-Otorohanga Rural West,61
-Otumoetai North,119
-Otumoetai South,65
-Outer Kaiti,121
-Outer Wakatipu,38
-Outram,7
-Owahanga,9
-Owairaka East,157
-Owairaka West,158
-Owaka,4
-Owhango,4
-Owhata East,81
-Owhata South,18
-Owhata West,237
-Oxford,28
-Pacific View,59
-Paekakariki,52
-Paekakariki Hill,4
-Paengaroa,29
-Paerata-Cape Hill,87
-Paeroa,280
-Pahiatua,88
-Pahurehure,141
-Paihia,153
-Pakipaki,19
-Pakowhai,32
-Pakuranga Central,254
-Pakuranga East,84
-Pakuranga North,65
-Palm Beach,337
-Palm Heights,81
-Palm Springs,315
-Palmerston,44
-Palmerston North Central,2053
-Palmerston North Hospital,203
-Panmure Basin,153
-Papaeoia,473
-Papakowhai North,42
-Papakowhai South,54
-Papakura Central,1223
-Papakura East,267
-Papakura North,581
-Papakura North East,367
-Papakura South,113
-Papamoa Beach East,94
-Papanui,404
-Paparangi,23
-Paparangi West,10
-Paparata,5
-Paparua,188
-Papatawa,44
-Papatoetoe Central,1172
-Papatoetoe East,357
-Papatoetoe North,517
-Papatoetoe West,303
-Parahaki,119
-Paraite,159
-Parakai Rural,12
-Parakai Urban,90
-Paraonui,44
-Paraparaumu Beach North,114
-Paraparaumu Beach South,156
-Paraparaumu Central,1210
-Parawai,216
-Paremata-Postgate,87
-Paremoremo East,152
-Paremoremo West,13
-Pareora,7
-Parkdale,9
-Parklands,128
-Parkside,252
-Parkvale,125
-Parkway,257
-Parnassus,29
-Parnell East,36
-Parnell West,329
-Parrs Park,82
-Parrs Park West,78
-Parua Bay,28
-Pataua-Whareora,31
-Patea,47
-Patumahoe,47
-Patutahi,4
-Pauanui Beach,28
-Pauatahanui,33
-Peachgrove,365
-Peacocke,137
-Pegasus,42
-Peka Peka,4
-Pembroke,21
-Pencarrow,24
-Penrose,195
-Petone Central,1533
-Phillipstown,481
-Picton,140
-Pigeon Mountain North,69
-Pigeon Mountain South,64
-Pine Hill,64
-Pinehaven,30
-Pinehill,104
-Pines-Kairaki Beach,15
-Piopio,21
-Pirimai,130
-Pirongia,25
-Plains Railway,9
-Playford Park,236
-Pleasant Point,12
-Plimmerton,67
-Poets Block,56
-Poets Corner,10
-Pohangina,27
-Pohonui-Porewa,37
-Poike,44
-Point Chevalier East,874
-Point Chevalier South,75
-Point Chevalier West,108
-Point Elizabeth,3
-Point England,202
-Point View,46
-Point Wells,3
-Pokeno,183
-Pokere-Waihaha,107
-Pokuru,10
-Pomare,59
-Pongakawa,96
-Ponsonby East,168
-Ponsonby West,117
-Poraiti,36
-Porangahau,19
-Porirua Central,862
-Porirua East,277
-Poroporo,28
-Porritt,180
-Port Chalmers,33
-Port Levy,2
-Port Nelson,24
-Port-Limeburners,98
-Poukawa,21
-Prebbleton,33
-Prestons,386
-Puhinui North,279
-Puhinui South,349
-Pukehangi North,89
-Pukehangi South,148
-Pukekohe North,828
-Pukekohe West,297
-Pukeoware,5
-Pukerimu,21
-Pukerua Bay,11
-Pukete,81
-Pukete West,110
-Puketitiri,8
-Pukeuri,5
-Punaruku-Kiripaka,112
-Putaruru,272
-Putiki,8
-Pyes Pa,128
-Queenstown Bay,235
-Queenstown Hill,188
-Queenwood,107
-Rabbit Island,2
-Raetihi,30
-Raglan,166
-Rahotu,12
-Rakaia,61
-Rakiraki,44
-Randwick Park,119
-Ranfurly,8
-Rangatira Park,6
-Rangiora Central,58
-Rangiora East,201
-Rangiora North,273
-Rangiora West,43
-Rangipo,16
-Rangitaiki,12
-Rangiuru,59
-Rangoon Heights,35
-Ranui Domain,194
-Ranui Heights,26
-Ranui South,130
-Ranzau,17
-Rapaki Track,71
-Rapaura,34
-Raroa,78
-Ratana Community,6
-Raumanga East,130
-Raumanga West,175
-Raumati Beach,126
-Raumati South,65
-Raupunga,30
-Raureka,157
-Raurimu,14
-Ravensbourne,18
-Ravenswood,140
-Rawene,23
-Rawhiti,478
-Red Beach East,71
-Red Beach West,48
-Red Hill,110
-Redoubt,17
-Redoubt East,13
-Redoubt North,121
-Redoubt South,146
-Redruth,17
-Redwood North,111
-Redwood South,120
-Redwoodtown,173
-Reefton,33
-Regent,458
-Rehia-Oneriri,163
-Remuera South,679
-Remuera West,77
-Renwick,18
-Reporoa,9
-Resolution,13
-Rewarewa,199
-Rewiti,19
-Riccarton,1141
-Riccarton South,305
-Riccarton West,193
-Richmond,101
-Richmond East,411
-Richmond Heights,77
-Richmond Hill,6
-Richmond North,148
-Richmond South,530
-Richmond West,176
-Riverdale,131
-Riverhead,35
-Riverhead Urban,43
-Riverlands,21
-Riverlea,92
-Riversdale Community,10
-Riverside,61
-Riverstone Terraces,15
-Riverton East,12
-Riverton West,14
-Riwaka,23
-Roberton,365
-Rolleston Central,71
-Rolleston North East,238
-Rolleston North West,147
-Rolleston South East,366
-Rolleston South West,28
-Rongomai,533
-Rongotea,8
-Rosebank,196
-Rosedale,91
-Rosehill,422
-Roseneath,75
-Roslyn,485
-Roslyn North,37
-Roslyn South,75
-Ross,4
-Rothesay Bay,58
-Rotokauri,120
-Rotoma,72
-Rotongata,23
-Rotoorangi,50
-Rototuna,327
-Rowandale,117
-Roxburgh,9
-Royal Heights,266
-Royal Oak,407
-Royal Road West,90
-Ruakituri-Morere,23
-Ruatoria,54
-Ruawai,14
-Runanga-Rapahoe,21
-Runciman,26
-Russell,29
-Russley,188
-Rutland,240
-Saddle Hill,10
-Sandringham East,103
-Sandringham North,870
-Sandringham West,358
-Sandymount,2
-Sanson,39
-Sawyers Arms,379
-Sawyers Bay,7
-Saxton,37
-Seacliffe,94
-Seatoun,30
-Seatoun Tunnel West,17
-Seaview,217
-Seddon,5
-Sefton,24
-Selwyn Heights,50
-Selwyn-Rakaia,46
-Shannon,43
-Shelly Park,20
-Sherbourne,166
-Sherenden-Puketapu,36
-Sherwood Rise,146
-Shirley East,998
-Shirley West,257
-Silverdale,123
-Silverdale Central,770
-Silverdale North,53
-Silverdale South,17
-Silverstream,27
-Snells Beach,58
-Sockburn,759
-Solway North,71
-Solway South,77
-Somerfield,186
-South Beach-Camerons,8
-South Brighton,131
-South Dunedin,394
-South Gore,26
-South Head,32
-South Waiuku,26
-Southbridge,8
-Southbrook,185
-Spotswood,91
-Spreydon,664
-Spriggens Park,69
-Spring Creek-Grovetown,19
-Springdale,53
-Springfield,100
-Springlands,120
-Springleigh,345
-Springs Flat,57
-Springston,69
-Springvale East,15
-Springvale West,35
-St Albans East,462
-St Albans West,124
-St Andrews,6
-St Clair,124
-St Heliers,92
-St Johns,326
-St Johns Hill,64
-St Kilda Central,48
-St Kilda East,47
-St Kilda West,34
-St Leonards,627
-St Leonards-Blanket Bay,5
-St Lukes,495
-St Lukes North,15
-St Martins,234
-St Marys,107
-Stanley Bay,42
-Stanley Park,100
-Stanmore Bay East,51
-Stanmore Bay West,75
-Starling Park,171
-Stewart Island,1
-Stillwater,4
-Stirling,1
-Stonefields,216
-Stoney Creek,20
-Stratford East,44
-Stratford West,118
-Strath Taieri,9
-Strathern,220
-Strathmore,69
-Strathmore Park,105
-Strowan,188
-Struan Park,104
-Stuart St-Frederick St,715
-Sturges North,272
-Styx,153
-Styx Mill,188
-Sulphur Point,171
-Sumner,130
-Sunnybrae,175
-Sunnybrook,50
-Sunnyhills,110
-Sunnynook,179
-Sunnyvale,228
-Sunshine Bay,19
-Sunshine-Hospital Hill,11
-Surrey Crescent,164
-Swanson,179
-Swanson South,35
-Swarbrick,464
-Swayne,38
-Sydenham,905
-Sylvester,126
-Taharoa,11
-Taharua,2
-Tahawai,36
-Tahekeroa,76
-Tahuna Hills,28
-Tahunanui,79
-Tahuroa,95
-Taiaroa-Cape Saunders,8
-Taieri,75
-Taihape,82
-Taipa Bay-Mangonui,182
-Tairua,53
-Taita North,149
-Taita South,216
-Taitapu,15
-Taitville,10
-Takaka,37
-Takanini North,440
-Takanini South,2456
-Takanini West,452
-Takapau,15
-Takapu,2
-Takapuna Central,314
-Takaro,751
-Tamahere-Tauwhare,131
-Tamaki,234
-Tamaki Strait,2
-Tamarau,152
-Tamatea North,265
-Tamatea South,82
-Taneatua,37
-Tangimoana,6
-Tangiwai,40
-Tangoio,27
-Tangutu,90
-Tapanui,18
-Tapapa,32
-Tapawera,8
-Taradale North,127
-Taradale South,110
-Taramakau,9
-Tarawera,42
-Target Road,208
-Tarndale-Rakauroa,44
-Tarrangower,29
-Tatua,17
-Tauhara,208
-Tauhoa-Puhoi,85
-Taumarunui Central,239
-Taupaki,32
-Taupiri Community,26
-Taupo Central,887
-Taupo East,11
-Tauranga Central,801
-Tauranga City-Marinas,5
-Tauranga Hospital,186
-Tauranga South,1195
-Tawa Central,132
-Tawa South,172
-Tawhai,65
-Tawhero,67
-Tawhiti,18
-Te Akau,28
-Te Anau,60
-Te Aroha,165
-Te Atatu Central,352
-Te Awamutu Central,299
-Te Awamutu East,197
-Te Awamutu South,388
-Te Awamutu West,30
-Te Hapara,271
-Te Hihi,20
-Te Horo,17
-Te Kaha,5
-Te Kainga,57
-Te Karaka,10
-Te Kauwhata,107
-Te Kawa,6
-Te Kopuru,10
-Te Kowhai,26
-Te Kuiti,376
-Te Marua,36
-Te Mata,180
-Te Mata Hills,28
-Te Maunga,133
-Te Pahu,12
-Te Papapa,207
-Te Poi,20
-Te Puke East,443
-Te Puke West,140
-Te Puna,124
-Te Puru-Thornton Bay,21
-Te Rahu,40
-Te Rapa,1861
-Te Rapa North,40
-Te Rerenga,152
-Te Reti,26
-Te Rore,10
-Te Teko,17
-Te Uku,64
-Te Waewae,33
-Te Wharau,33
-Temple View,35
-Templeton,30
-Temuka,93
-Terrace End,219
-Teviot,28
-The Brook,10
-The Wood,77
-Thorndon-Tinakori Road,459
-Three Kings,697
-Three Mile Bush,10
-Tidal-Eastern Bays,6
-Tidal-Tamaki,1
-Tidal-Waitemata Harbour,3
-Tikipunga East,86
-Tikipunga West,396
-Tikitere,125
-Tikokino,52
-Timaru Gardens,24
-Tiniroto,97
-Tinwald,47
-Tirau,125
-Tiroa,1
-Tirohanga,12
-Tisbury,6
-Titahi Bay North,101
-Titahi Bay South,142
-Titirangi South,73
-Toetoes,54
-Toi Toi,21
-Tokaanu,23
-Tokanui,44
-Toko,12
-Tokomaru,10
-Tokomaru Bay,18
-Tokorangi-Hiwinui,77
-Tokoroa Central,561
-Tolaga Bay,39
-Tongariro,35
-Torbay,52
-Totara Heights,141
-Totara Park,30
-Trafalgar,529
-Travis,67
-Travis Wetland,154
-Trentham North,131
-Trentham South,162
-Trents-Ladbrooks,77
-Trident,244
-Tuahiwi,49
-Tuai,3
-Tuakau,117
-Tuamarina,27
-Tuapeka,48
-Tuatapere,23
-Tuff Crater,411
-Turanga,49
-Turangi,417
-Turitea,55
-Turua,33
-Tutira,25
-Tuturumuri,8
-Twizel Community,31
-Twyford,76
-University,565
-Unsworth Heights,41
-Upper Aramoho,55
-Upper Hutt Central,867
-Upper Papamoa,67
-Upper Riccarton,576
-Upper Westown,15
-Urenui,4
-Urewera,90
-Urlich,99
-Utuhina,40
-Vauxhall,45
-Victoria,1376
-Vinetown,185
-Vipond,19
-Viscount,136
-Vogeltown,20
-Vogeltown West,25
-Wade Heads,202
-Wadestown,85
-Waerenga,166
-Waharoa,32
-Wai-Iti,72
-Waiake,71
-Waianiwa,37
-Waiata,66
-Waiau,2
-Waihao,68
-Waiheke Island,214
-Waihemo,18
-Waihi,489
-Waihi Beach,56
-Waiho,5
-Waihou Valley-Hupara,237
-Waihou-Walton,120
-Waikaia,27
-Waikanae Beach,50
-Waikanae East,33
-Waikanae Park,40
-Waikanae West,214
-Waikato Western Hills,97
-Waikawa,11
-Waikiwi,62
-Waikouaiti,20
-Waikowhai East,100
-Waikowhai West,47
-Waikuku,12
-Waima,33
-Waimairi Beach,100
-Waimana,23
-Waimarama,26
-Waimataitai,230
-Waimate,99
-Waimauku,24
-Waimea-Arahura,22
-Waimumu North,187
-Waimumu South,95
-Waingawa,17
-Waingongoro,15
-Wainoni,307
-Wainui,54
-Waiohiki,15
-Waiopehu,55
-Waiotahi,114
-Waiotira-Springfield,80
-Waiouru,65
-Waipa Valley,13
-Waipahihi,57
-Waipareira West,12
-Waipawa,95
-Waipu,31
-Waipukurau,163
-Wairakei-Aratiatia,53
-Wairarapa,143
-Wairau North,8
-Wairau South,24
-Wairio,9
-Wairoa,300
-Waitaha,4
-Waitahanui,26
-Waitakere,31
-Waitakere West,5
-Waitangi,47
-Waitangirua,172
-Waitara East,63
-Waitara West,184
-Waitaramoa,60
-Waitarere,12
-Waitati,6
-Waitoa,8
-Waitotara,2
-Waituna,43
-Waiuku East,254
-Waiuku West,183
-Waiwera,7
-Waiwhero,89
-Waiwhetu North,284
-Waiwhetu South,93
-Wakari,63
-Wakatipu Basin,13
-Wakefield,26
-Wakeling,142
-Waldronville,1
-Wallacetown,13
-Wallaceville,113
-Walmsley,822
-Waltham,204
-Wanaka,552
-Wanganui Central,108
-Wanganui Collegiate,350
-Ward,16
-Warkworth,441
-Warrington,6
-Washdyke,64
-Washington,58
-Waterloo East,206
-Waterloo West,91
-Waterview,191
-Watlington,30
-Wattle Farm,138
-Waverley,37
-Waverley-Glengarry,88
-Wawa,42
-Weiti River,133
-Welbourn,62
-Welcome Bay East,71
-Welcome Bay West,70
-Weld Pass,2
-Wellsford,92
-Wembley Park,65
-Wesley,772
-West End,949
-West Eyreton,69
-West Gore,43
-West Harbour,138
-West Invercargill,265
-West Melton,325
-Westbrook,189
-Westburn,107
-Western Heights,244
-Western Hills,5
-Westgate,1384
-Westhaven,52
-Westlake,1017
-Westmere,279
-Westmorland,27
-Westown,146
-Westport Rural,24
-Westport Urban,244
-Westshore,62
-Weymouth East,158
-Weymouth West,85
-Whaka,221
-Whakaki,27
-Whakarongo,55
-Whakatane North,691
-Whakatane West,99
-Whakatu,42
-Whanawhana,2
-Whangamata,129
-Whangamoa,13
-Whangamomona,10
-Whangapouri Creek,26
-Whangarei Central,2198
-Whareama,45
-Wharekaka,84
-Wharekohe-Oakleigh,57
-Wharenui,141
-Wharewaka,26
-Whataroa,8
-Whataupoko,130
-Whatawhata,39
-Whau Valley,89
-Whenuakura,12
-Whenuapai West,899
-Whitianga,261
-Whitikahu,49
-Whitney,129
-Wigram,319
-Wilford,296
-Williams Domain,112
-Willis Street-Cambridge Terrace,2693
-Wilton,51
-Winchester,5
-Windsor,138
-Windsor Park,275
-Windy Ridge,62
-Wingatui,27
-Winton,65
-Wiri,570
-Witheford,27
-Witherlea,50
-Woburn North,78
-Woburn South,18
-Woodbourne,1
-Woodend,61
-Woodend Beach,32
-Woodglen,211
-Woodhaugh,29
-Woodhill,225
-Woodlands,11
-Woodridge,5
-Woodville,113
-Woolston South,177
-Woolston West,514
-Woolwich,40
-Wyllies Crossing,5
-Wymondley,36
-Wyndham,11
-Yaldhurst,471
-Yatton Park,127
+suburb,victimisations,authority,population,rate_per_1000
+Abbey Caves,9,Whangarei District,633,14.22
+Abbotsford,10,Dunedin City,1773,5.64
+Abbotts Park,186,Auckland,4314,43.12
+Acacia Bay,11,Taupo District,1425,7.72
+Addington,584,Christchurch City,3675,158.91
+Adelaide,206,Wellington City,1020,201.96
+Adventure,20,Porirua City,1359,14.72
+Ahaura,7,Grey District,372,18.82
+Ahipara,44,Far North District,1065,41.31
+Ahuriri,107,Napier City,1089,98.26
+Aidanfield,39,Christchurch City,2892,13.49
+Akarana,199,Auckland,5571,35.72
+Akaroa,14,Christchurch City,624,22.44
+Akaroa Harbour,18,Christchurch City,777,23.17
+Akatarawa,9,Upper Hutt City,567,15.87
+Akina,176,Hastings District,4497,39.14
+Albany,424,Auckland,3057,138.70
+Alexandra,68,Central Otago District,4800,14.17
+Algies Bay,13,Auckland,687,18.92
+Alicetown,138,Lower Hutt City,1971,70.02
+Allandale-Mokorua,238,Whakatane District,3726,63.88
+Allen Road,5,Waipa District,204,24.51
+Allenton East,119,Ashburton District,4131,28.81
+Allenton West,34,Ashburton District,2052,16.57
+Amberley,76,Hurunui District,1575,48.25
+Ambury,129,Auckland,3312,38.95
+Amisfield,7,South Waikato District,156,44.87
+Amuri,33,Hurunui District,1644,20.07
+Anderson Park,43,Hastings District,1479,29.07
+Andersons Bay,51,Dunedin City,2478,20.58
+Aniseed Hill,11,Tasman District,687,16.01
+Aokautere,63,Palmerston North City,3438,18.32
+Aongatete,35,Western Bay of Plenty District,2832,12.36
+Aorangi,207,Christchurch City,5478,37.79
+Aorere,132,Auckland,5415,24.38
+Aotea,52,South Waikato District,2979,17.46
+Appleby-Kew,123,Invercargill City,1914,64.26
+Arahanga,57,Auckland,2046,27.86
+Arahiwi,3,Rotorua District,177,16.95
+Arakura,74,Lower Hutt City,2448,30.23
+Aramoana,4,Dunedin City,270,14.81
+Aranui,196,Christchurch City,3810,51.44
+Arapuni,58,South Waikato District,2190,26.48
+Arataki,302,Tauranga City,5163,58.49
+Arch Hill,66,Auckland,1569,42.07
+Ardgowan,6,Waitaki District,660,9.09
+Ardmore,131,Auckland,1374,95.34
+Armour Bay,7,Auckland,474,14.77
+Army Bay,47,Auckland,3969,11.84
+Arnold Valley,1,Grey District,162,6.17
+Aro Street-Nairn Street,170,Wellington City,3900,43.59
+Arrowtown,30,Queenstown-Lakes District,2445,12.27
+Arthurs Point,11,Queenstown-Lakes District,810,13.58
+Ascot Park,70,Porirua City,2670,26.22
+Ashburton Central East,97,Ashburton District,1722,56.33
+Ashburton Central West,92,Ashburton District,1035,88.89
+Ashburton East,15,Ashburton District,330,45.45
+Ashburton North,9,Ashburton District,273,32.97
+Ashhurst,95,Palmerston North City,2778,34.20
+Ashley,20,Waimakariri District,1083,18.47
+Ashley Gorge,186,Waimakariri District,1707,108.96
+Atawhai,20,Nelson City,2556,7.82
+Athenree,6,Western Bay of Plenty District,672,8.93
+Atmore,12,Nelson City,1206,9.95
+Auckland Central East,1567,Auckland,10104,155.09
+Auckland Central West,1954,Auckland,11700,167.01
+Auckland City-Marinas,1,Auckland,42,
+Auckland Harbourside,1078,Auckland,4500,239.56
+Avalon East,141,Lower Hutt City,2337,60.33
+Avalon West,94,Lower Hutt City,2466,38.12
+Aviemore,14,Waitaki District,765,18.30
+Avon Loop,678,Christchurch City,3375,200.89
+Avon-Heathcote Estuary,5,Christchurch City,3,
+Avondale,50,Christchurch City,2481,20.15
+Avondale South,162,Auckland,5451,29.72
+Avondale West,203,Auckland,4854,41.82
+Avonhead,94,Christchurch City,3558,26.42
+Avonhead West,168,Christchurch City,3060,54.90
+Avonside,123,Christchurch City,1824,67.43
+Awanui,30,Far North District,339,88.50
+Awapuni North,230,Palmerston North City,3324,69.19
+Awapuni South,88,Palmerston North City,3213,27.39
+Awapuni West,46,Palmerston North City,1416,32.49
+Awarua,21,Wellington City,3156,6.65
+Awaruku,23,Auckland,3618,6.36
+Awatoto,29,Napier City,306,94.77
+Awhitu,56,Auckland,2499,22.41
+Bader,243,Hamilton City,4005,60.67
+Balclutha,133,Clutha District,3918,33.95
+Balgownie,32,Wanganui District,225,142.22
+Balmacewen,13,Dunedin City,753,17.26
+Balmoral,223,Auckland,5445,40.96
+Banks Peninsula Eastern Bays,4,Christchurch City,462,8.66
+Barrett,18,New Plymouth District,2094,8.60
+Barrington North,517,Christchurch City,5493,94.12
+Barrington South,76,Christchurch City,3087,24.62
+Barrytown,4,Grey District,237,16.88
+Bastia Hill,8,Wanganui District,642,12.46
+Baverstock Oaks,93,Auckland,6765,13.75
+Bay of Islands,7,Far North District,6,
+Bay Road West,1,Invercargill City,186,5.38
+Bay View,149,Napier City,1920,77.60
+Bays-Waiheke Island,3,Auckland,21,
+Bayswater,45,Auckland,2505,17.96
+Beachhaven North,91,Auckland,5442,16.72
+Beachhaven South,67,Auckland,4695,14.27
+Beachlands-Maraetai,116,Auckland,6768,17.14
+Beaumont,193,Auckland,2448,78.84
+Beckenham,64,Christchurch City,2442,26.21
+Beerescourt,216,Hamilton City,3189,67.73
+Belfast,319,Christchurch City,4266,74.78
+Belfast South,86,Christchurch City,3543,24.27
+Bell Block,111,New Plymouth District,5277,21.03
+Belleknowes,32,Dunedin City,1722,18.58
+Bellevue,63,Tauranga City,3534,17.83
+Belmont,33,Lower Hutt City,2697,12.24
+Ben Mcleod,1,Timaru District,75,
+Benhar,1,Clutha District,99,
+Berhampore East,20,Wellington City,1008,19.84
+Berhampore West,99,Wellington City,2601,38.06
+Best Island,3,Tasman District,90,
+Bethlehem,583,Tauranga City,3876,150.41
+Bethlehem East,39,Tauranga City,3390,11.50
+Bexley,92,Christchurch City,2376,38.72
+Birdwood East,69,Auckland,1458,47.33
+Birdwood West,24,Auckland,510,47.06
+Birkdale North,52,Auckland,3015,17.25
+Birkdale South,35,Auckland,4164,8.41
+Birkenhead East,61,Auckland,4158,14.67
+Bishopdale,118,Christchurch City,2421,48.74
+Bishopdale North,141,Christchurch City,4686,30.09
+Blackball,1,Grey District,291,3.44
+Blaketown,15,Grey District,933,16.08
+Bleakhouse,23,Auckland,1866,12.33
+Bledisloe Park,224,Auckland,2934,76.35
+Blenheim Central,285,Marlborough District,2706,105.32
+Blockhouse Bay,179,Auckland,6132,29.19
+Blueskin,28,Wanganui District,1770,15.82
+Bluff,29,Invercargill City,1794,16.16
+Bluff Hill,198,Napier City,2697,73.41
+Bombay,223,Auckland,798,279.45
+Boulcott,291,Lower Hutt City,2487,117.01
+Bowden,15,New Plymouth District,468,32.05
+Bream Bay,19,Whangarei District,885,21.47
+Bream Head,14,Whangarei District,1302,10.75
+Bremner,72,Auckland,381,188.98
+Brentwood,103,Upper Hutt City,2097,49.12
+Bridge Pa,108,Hastings District,1149,93.99
+Brighton,8,Dunedin City,1422,5.63
+Brightwater,31,Tasman District,1749,17.72
+Britannia,65,Nelson City,1260,51.59
+Broad Bay-Portobello,5,Dunedin City,1113,4.49
+Broadlands,14,Taupo District,639,21.91
+Broads,79,Nelson City,1512,52.25
+Brockville,192,Dunedin City,3294,58.29
+Bromley,226,Christchurch City,2907,77.74
+Bronte,38,Nelson City,1707,22.26
+Brookfield,107,Tauranga City,5028,21.28
+Brooklyn,82,Wellington City,4071,20.14
+Brooklyn South,10,Wellington City,1029,9.72
+Brookvale,19,Hastings District,576,32.99
+Broomfield,109,Christchurch City,2613,41.71
+Browns Bay,181,Auckland,4239,42.70
+Bruce,148,Clutha District,3105,47.67
+Bruce Bay-Paringa,1,Westland District,33,
+Bryant,260,Hamilton City,5613,46.32
+Brymer,98,Hamilton City,2625,37.33
+Bryndwr,132,Christchurch City,2985,44.22
+Buckland,5,Auckland,552,9.06
+Buckland South,18,Waikato District,846,21.28
+Bucklands and Eastern Beaches,64,Auckland,5076,12.61
+Bucklands Beach South,34,Auckland,2658,12.79
+Buller Coalfields,6,Buller District,534,11.24
+Bulls,104,Rangitikei District,1515,68.65
+Burbank,66,Auckland,3360,19.64
+Burbush,91,Hamilton City,168,541.67
+Burnham Military Camp,10,Selwyn District,1089,9.18
+Burnside,132,Christchurch City,2325,56.77
+Burswood,88,Auckland,1653,53.24
+Burwood,45,Christchurch City,1065,42.25
+Bush Road,35,Dunedin City,2502,13.99
+Bushy Point,4,Invercargill City,366,10.93
+Caledonian,55,Dunedin City,0,
+Camberley,203,Hastings District,1881,107.92
+Cambridge Central,169,Waipa District,765,220.92
+Cambridge North,87,Waipa District,3006,28.94
+Cambridge West,104,Waipa District,2718,38.26
+Campbells Bay,22,Auckland,2418,9.10
+Camside,12,Waimakariri District,27,
+Cannons Creek East,133,Porirua City,3594,37.01
+Cannons Creek North,210,Porirua City,3132,67.05
+Cannons Creek South,55,Porirua City,1530,35.95
+Cape Rodney,73,Auckland,2928,24.93
+Cape Rodney South,55,Auckland,2820,19.50
+Cape Runaway,54,Opotiki District,1146,47.12
+Cape Wanbrow,10,Waitaki District,321,31.15
+Carrington,9,New Plymouth District,816,11.03
+Carterton,106,Carterton District,4686,22.62
+Casebrook,223,Christchurch City,2490,89.56
+Cashmere East,101,Christchurch City,3756,26.89
+Cashmere West,142,Christchurch City,3078,46.13
+Castlecliff North,89,Wanganui District,1956,45.50
+Castlecliff South,71,Wanganui District,1257,56.48
+Castor Bay,28,Auckland,3003,9.32
+Cathedral Square,1452,Christchurch City,501,2898.20
+Caversham,159,Dunedin City,4851,32.78
+Central Gore,56,Gore District,783,71.52
+Charleston,10,Buller District,342,29.24
+Charlton,8,Gore District,687,11.64
+Chartwell,52,Hamilton City,2517,20.66
+Chatton,27,Gore District,1653,16.33
+Chedworth,239,Hamilton City,3492,68.44
+Chelsea,58,Auckland,3834,15.13
+Chertsey,13,Ashburton District,2493,5.21
+Cheviot,11,Hurunui District,372,29.57
+Churton Park North,29,Wellington City,2889,10.04
+Churton Park South,17,Wellington City,3234,5.26
+Clarkin,265,Hamilton City,3048,86.94
+Clarkville,79,Waimakariri District,1137,69.48
+Claudelands,140,Hamilton City,2424,57.76
+Clendon North,57,Auckland,2838,20.08
+Clendon South,195,Auckland,4953,39.37
+Clevedon,88,Auckland,2583,34.07
+Clifton,5,Nelson City,1311,3.81
+Clinton,11,Clutha District,282,39.01
+Clive,70,Hastings District,1764,39.68
+Clouston Park,54,Upper Hutt City,2460,21.95
+Cloustonville,9,Upper Hutt City,408,22.06
+Clover Park,87,Auckland,4170,20.86
+Cloverlea,82,Palmerston North City,1923,42.64
+Clutha,35,Clutha District,3240,10.80
+Clyde,8,Central Otago District,1011,7.91
+Coastlands,21,Whakatane District,948,22.15
+Cobden,41,Grey District,1656,24.76
+Cockle Bay,55,Auckland,4761,11.55
+Coldstream,53,Waimakariri District,543,97.61
+Company Bay,4,Dunedin City,333,12.01
+Concord,28,Dunedin City,1938,14.45
+Cooks Gardens,298,Wanganui District,276,1079.71
+Coromandel,64,Thames-Coromandel District,1503,42.58
+Corstorphine East,14,Dunedin City,837,16.73
+Corstorphine West,10,Dunedin City,546,18.32
+Courtenay,4,Waimakariri District,471,8.49
+Crawshaw,159,Hamilton City,2796,56.87
+Crinan,101,Invercargill City,1755,57.55
+Crofton Downs,12,Wellington City,1548,7.75
+Cromwell,115,Central Otago District,4143,27.76
+Crown Hill,44,Auckland,3519,12.50
+Crum Park,105,Auckland,3882,27.05
+Culverden,16,Hurunui District,426,37.56
+Cust,19,Waimakariri District,447,42.51
+Dacre,14,Southland District,1617,8.66
+Dairy Flat-Redvale,236,Auckland,2715,86.92
+Dallington,90,Christchurch City,1863,48.31
+Dannemora,121,Auckland,3867,31.29
+Dannevirke East,216,Tararua District,2943,73.39
+Dannevirke West,61,Tararua District,2100,29.05
+Darfield,32,Selwyn District,1935,16.54
+Dargaville,215,Kaipara District,4251,50.58
+Deans Bush,79,Christchurch City,1593,49.59
+Delaney,72,Lower Hutt City,2415,29.81
+Diamond Harbour,16,Christchurch City,1467,10.91
+Dingwall,459,Auckland,3684,124.59
+Dinsdale North,179,Hamilton City,4101,43.65
+Dinsdale South,282,Hamilton City,3903,72.25
+Discovery,19,Porirua City,2751,6.91
+Dobson,9,Grey District,678,13.27
+Doncaster,100,Tauranga City,2493,40.11
+Donegal Park,302,Auckland,6762,44.66
+Douglas,5,Stratford District,732,6.83
+Drury,158,Auckland,3531,44.75
+Dunsandel,6,Selwyn District,471,12.74
+Dunstan,48,Central Otago District,4515,10.63
+Durham Green,115,Auckland,4542,25.32
+Durie Hill,54,Wanganui District,1458,37.04
+East Cape,136,Gisborne District,2418,56.24
+East Gore,48,Gore District,1446,33.20
+East Taieri,59,Dunedin City,1527,38.64
+Eastbourne,97,Lower Hutt City,4665,20.79
+Ebdentown,74,Upper Hutt City,2163,34.21
+Eden Road-Hill Top,25,Auckland,594,42.09
+Eden Terrace,78,Auckland,2571,30.34
+Edendale Community,5,Southland District,555,9.01
+Edgecumbe,69,Whakatane District,1638,42.12
+Edgeware,258,Christchurch City,3954,65.25
+Edgewater,141,Auckland,4377,32.21
+Edmonton,111,Auckland,3459,32.09
+Egmont Village,13,New Plymouth District,594,21.89
+Eketahuna,29,Tararua District,441,65.76
+Elderslea,212,Upper Hutt City,3243,65.37
+Ellerslie North,151,Auckland,6534,23.11
+Ellerslie South,130,Auckland,2133,60.95
+Elsdon-Takapuwahia,129,Porirua City,2211,58.34
+Elsmore Park,84,Auckland,2964,28.34
+Elsthorpe-Flemington,54,Central Hawke's Bay District,3024,17.86
+Eltham,51,South Taranaki District,1941,26.28
+Emerald Hill,55,Upper Hutt City,2763,19.91
+Endeavour,31,Porirua City,3765,8.23
+Enderley,347,Hamilton City,4182,82.97
+Enner Glynn,45,Nelson City,3156,14.26
+Ensors,347,Christchurch City,3657,94.89
+Epsom Central,107,Auckland,3786,28.26
+Epsom North,147,Auckland,3615,40.66
+Epsom South,106,Auckland,3642,29.10
+Epuni East,199,Lower Hutt City,2871,69.31
+Epuni West,177,Lower Hutt City,3018,58.65
+Eskdale,13,Hastings District,627,20.73
+Esplanade,236,Lower Hutt City,2487,94.89
+Eureka,37,Waikato District,2187,16.92
+Evansdale,22,Dunedin City,1482,14.84
+Eyrewell,28,Waimakariri District,1260,22.22
+Fairburn,266,Auckland,3549,74.95
+Fairdene,311,Auckland,4710,66.03
+Fairfax,22,Southland District,1908,11.53
+Fairfield,15,Dunedin City,2382,6.30
+Fairhall,5,Marlborough District,381,13.12
+Fairlie,15,Mackenzie District,696,21.55
+Fairton,10,Ashburton District,708,14.12
+Fairview,63,Auckland,2931,21.49
+Fairview Downs,109,Hamilton City,3330,32.73
+Fairview-Scarborough,5,Timaru District,555,9.01
+Fairy Springs,531,Rotorua District,1983,267.78
+Favona North,51,Auckland,2553,19.98
+Favona South,79,Auckland,3291,24.00
+Favona West,77,Auckland,2670,28.84
+Featherston,99,South Wairarapa District,2250,44.00
+Feilding Central,124,Manawatu District,2718,45.62
+Feilding East,106,Manawatu District,2862,37.04
+Feilding North,153,Manawatu District,4029,37.97
+Feilding West,320,Manawatu District,3768,84.93
+Fendalton,381,Christchurch City,2877,132.43
+Fenton,97,Rotorua District,1452,66.80
+Ferguson,131,Auckland,4050,32.35
+Ferndale,182,Auckland,4566,39.86
+Fernhill,185,Dunedin City,1731,106.87
+Fernlea,78,Lower Hutt City,1974,39.51
+Fernleigh,3,New Plymouth District,831,3.61
+Fernside,63,Waimakariri District,1821,34.60
+Ferrymead,165,Christchurch City,3210,51.40
+Fitzroy,127,New Plymouth District,3753,33.84
+Flagstaff,92,Hamilton City,3846,23.92
+Flaxmere East,138,Hastings District,3642,37.89
+Forbury,61,Dunedin City,966,63.15
+Fordell-Kakatahi,123,Wanganui District,2418,50.87
+Fordlands,93,Rotorua District,1704,54.58
+Forrest Hill,68,Auckland,5739,11.85
+Forrester Park,10,Dunedin City,804,12.44
+Fox Glacier,3,Westland District,306,9.80
+Foxton,176,Horowhenua District,2643,66.59
+Foxton Beach,80,Horowhenua District,1641,48.75
+Frankleigh,81,New Plymouth District,3456,23.44
+Frankton,76,Queenstown-Lakes District,1827,41.60
+Frankton East,131,Queenstown-Lakes District,639,205.01
+Frankton Junction,348,Hamilton City,1785,194.96
+Franz Josef,10,Westland District,441,22.68
+Fraser Park,37,Timaru District,2805,13.19
+Frasertown,10,Wairoa District,252,39.68
+Freemans Bay,235,Auckland,3762,62.47
+Frimley,66,Hastings District,2274,29.02
+Fruitvale,203,Auckland,4461,45.51
+Gate Pa,175,Tauranga City,3033,57.70
+Georgetown,116,Invercargill City,2289,50.68
+Geraldine,42,Timaru District,2301,18.25
+Gisborne Airport,150,Gisborne District,2622,57.21
+Gisborne Central,624,Gisborne District,3189,195.67
+Gladstone-Avenal,164,Invercargill City,3657,44.85
+Glamorgan,25,Auckland,3309,7.56
+Glen Avon,75,New Plymouth District,870,86.21
+Glen Eden East,467,Auckland,7011,66.61
+Glen Innes East,88,Auckland,2727,32.27
+Glen Innes North,96,Auckland,6072,15.81
+Glen Innes West,327,Auckland,4440,73.65
+Glenavon,294,Auckland,6378,46.10
+Glenbrook,49,Auckland,2145,22.84
+Glendale,58,Lower Hutt City,3801,15.26
+Glendene North,114,Auckland,4434,25.71
+Glendene South,170,Auckland,2697,63.03
+Glendhu,64,Auckland,5511,11.61
+Glendowie,72,Auckland,4302,16.74
+Glenduan,3,Nelson City,477,6.29
+Glenfield Central,133,Auckland,4791,27.76
+Glenfield North,132,Auckland,4308,30.64
+Glenholme East,107,Rotorua District,2106,50.81
+Glenholme West,168,Rotorua District,2172,77.35
+Gleniti,12,Timaru District,2388,5.03
+Glenleith,6,Dunedin City,612,9.80
+Glenorchy,7,Queenstown-Lakes District,363,19.28
+Glenside North,18,Wellington City,345,52.17
+Glenview,251,Hamilton City,5145,48.79
+Glenwood,15,Timaru District,1752,8.56
+Golden Bay,42,Tasman District,3756,11.18
+Golden Downs,9,Tasman District,888,10.14
+Golden Springs,46,Rotorua District,1344,34.23
+Golfland,42,Auckland,2373,17.70
+Gonville East,64,Wanganui District,1305,49.04
+Gonville South,149,Wanganui District,2991,49.82
+Gonville West,72,Wanganui District,1548,46.51
+Gordonton,18,Waikato District,1137,15.83
+Governors Bay,12,Christchurch City,870,13.79
+Gracefield,66,Lower Hutt City,60,
+Grafton East,277,Auckland,1071,258.64
+Grafton West,140,Auckland,3384,41.37
+Grampians,82,Nelson City,2331,35.18
+Grandview,182,Hamilton City,3132,58.11
+Grange,125,Auckland,666,187.69
+Granity,3,Buller District,234,12.82
+Grasmere,81,Invercargill City,3360,24.11
+Gravatt,128,Tauranga City,3447,37.13
+Great Barrier Island,11,Auckland,885,12.43
+Green Bay,179,Auckland,4155,43.08
+Green Island,63,Dunedin City,2580,24.42
+Greenacres,8,Wellington City,1581,5.06
+Greenhills,26,Invercargill City,846,30.73
+Greenhithe,77,Auckland,8421,9.14
+Greenmeadows,111,Napier City,6390,17.37
+Greenmount,247,Auckland,4626,53.39
+Greerton,251,Tauranga City,4170,60.19
+Grenada North,10,Wellington City,348,28.74
+Grenada Village,19,Wellington City,1248,15.22
+Grey Lynn East,186,Auckland,3252,57.20
+Grey Lynn West,87,Auckland,3456,25.17
+Greymouth Central,114,Grey District,606,188.12
+Greymouth South,93,Grey District,2802,33.19
+Greytown,55,South Wairarapa District,2202,24.98
+Gulf Harbour,56,Auckland,2553,21.93
+Haast,10,Westland District,240,41.67
+Hagley Park,566,Christchurch City,1023,553.27
+Hairini,94,Tauranga City,5766,16.30
+Halcombe,13,Manawatu District,534,24.34
+Half Moon Bay,28,Auckland,3699,7.57
+Half Moon Bay Marina,1,Auckland,6,
+Halfway Bush,76,Dunedin City,1863,40.79
+Halswell Domain,41,Christchurch City,1581,25.93
+Halswell South,44,Christchurch City,2277,19.32
+Halswell West,90,Christchurch City,504,178.57
+Hamilton Central,1484,Hamilton City,2928,506.83
+Hamilton East,320,Hamilton City,3852,83.07
+Hamilton Lake,530,Hamilton City,4056,130.67
+Hamlin,245,Auckland,5250,46.67
+Hampden,11,Waitaki District,300,36.67
+Hampstead,51,Ashburton District,2736,18.64
+Hamurana,31,Rotorua District,2487,12.46
+Hanmer Springs,36,Hurunui District,840,42.86
+Happy Valley-Owhiro Bay,18,Wellington City,1743,10.33
+Harania East,135,Auckland,5043,26.77
+Harania North,78,Auckland,3609,21.61
+Harania West,172,Auckland,4893,35.15
+Harbourside,38,Dunedin City,24,
+Harewood,113,Christchurch City,3219,35.10
+Harihari,6,Westland District,327,18.35
+Haruru Falls,30,Far North District,867,34.60
+Hastings Central,530,Hastings District,2814,188.34
+Hataitai North,83,Wellington City,4563,18.19
+Hatfields Beach,15,Auckland,1380,10.87
+Haumoana,27,Hastings District,2256,11.97
+Haupiri,3,Grey District,531,5.65
+Hauraki,142,Auckland,5847,24.29
+Hauraki Plains,52,Hauraki District,2508,20.73
+Hautapu,110,Waipa District,1914,57.47
+Havelock,8,Marlborough District,486,16.46
+Havelock Hills,1,Hastings District,957,1.04
+Havelock North Central,58,Hastings District,3090,18.77
+Hawea,45,Queenstown-Lakes District,2175,20.69
+Hawera North,105,South Taranaki District,3870,27.13
+Hawera South,190,South Taranaki District,3870,49.10
+Hawera West,16,South Taranaki District,774,20.67
+Hawthorndale,130,Invercargill City,2247,57.85
+Hawthornden,79,Christchurch City,3177,24.87
+Haywards-Manor Park,23,Lower Hutt City,390,58.97
+Heathcote Valley,82,Christchurch City,1983,41.35
+Heidelberg,115,Invercargill City,3216,35.76
+Helensburgh,12,Dunedin City,1053,11.40
+Helensville,88,Auckland,2640,33.33
+Helensville South,13,Auckland,567,22.93
+Henderson North,516,Auckland,5850,88.21
+Henderson South,655,Auckland,4632,141.41
+Henderson West,37,Auckland,2199,16.83
+Hendersons Basin,49,Christchurch City,657,74.58
+Herald,19,Auckland,1713,11.09
+Herekino,59,Far North District,2016,29.27
+Heretaunga,35,Upper Hutt City,1194,29.31
+Heretaunga-Silverstream,148,Upper Hutt City,3588,41.25
+Herne Bay,44,Auckland,2760,15.94
+High St-Stuart St,250,Dunedin City,2352,106.29
+Highbrook,191,Auckland,33,
+Highbury,181,Palmerston North City,3120,58.01
+Highfield,46,Timaru District,3300,13.94
+Highfield Park,31,Christchurch City,828,37.44
+Highland Park,103,Auckland,4203,24.51
+Highlands Park,17,New Plymouth District,3027,5.62
+Hikuai,81,Thames-Coromandel District,3198,25.33
+Hikurangi,53,Whangarei District,1413,37.51
+Hillcrest,131,Rotorua District,1530,85.62
+Hillcrest West,194,Hamilton City,3618,53.62
+Hillmorton,113,Christchurch City,4476,25.25
+Hillpark,253,Auckland,5205,48.61
+Hillsborough East,130,Auckland,4278,30.39
+Hillsborough West,213,Auckland,7347,28.99
+Hilltop,238,Taupo District,3540,67.23
+Himatangi Beach,19,Manawatu District,429,44.29
+Hinds,30,Ashburton District,4614,6.50
+Hingaia,253,Auckland,1665,151.95
+Hinuera,26,Matamata-Piako District,906,28.70
+Hobsonville East,309,Auckland,1059,291.78
+Hobsonville South,35,Auckland,2202,15.89
+Hokianga North,66,Far North District,1689,39.08
+Hokianga South,85,Far North District,2571,33.06
+Hokitika Rural,15,Westland District,876,17.12
+Hokitika Urban,58,Westland District,2967,19.55
+Hokitika Valley,6,Westland District,525,11.43
+Hokonui,24,Southland District,3087,7.77
+Hokowhitu East,166,Palmerston North City,4968,33.41
+Hokowhitu Lagoon,51,Palmerston North City,1512,33.73
+Hokowhitu West,285,Palmerston North City,4155,68.59
+Holborn,98,Lower Hutt City,2067,47.41
+Holmwood,83,Christchurch City,2007,41.36
+Homai East,334,Auckland,6141,54.39
+Homai West,94,Auckland,2055,45.74
+Homebush-Te Ore Ore,15,Masterton District,552,27.17
+Homedale East,68,Lower Hutt City,2925,23.25
+Homedale West,85,Lower Hutt City,2463,34.51
+Hoon Hay,132,Christchurch City,2859,46.17
+Hoon Hay South,54,Christchurch City,1956,27.61
+Hope,15,Tasman District,1149,13.05
+Horahora,74,Whangarei District,1053,70.28
+Hornby North,366,Christchurch City,3267,112.03
+Hornby South,196,Christchurch City,5037,38.91
+Horokiwi,6,Wellington City,180,33.33
+Horotiu,27,Waikato District,771,35.02
+Horsham Downs,241,Hamilton City,4833,49.87
+Hospital Hill,116,Napier City,2655,43.69
+Houhora,36,Far North District,930,38.71
+Howick Central,131,Auckland,6411,20.43
+Howick South,56,Auckland,4962,11.29
+Howick West,46,Auckland,2709,16.98
+Huapai,235,Auckland,1524,154.20
+Hunterville,12,Rangitikei District,426,28.17
+Huntington,261,Hamilton City,7830,33.33
+Huntly East,342,Waikato District,4119,83.03
+Huntly West,136,Waikato District,2835,47.97
+Hunua,51,Auckland,4242,12.02
+Hurunui,43,Hurunui District,2640,16.29
+Hutt Central,625,Lower Hutt City,3954,158.07
+Hyperion,60,Auckland,2238,26.81
+Ilam,196,Christchurch City,4857,40.35
+Inangahua Junction,9,Buller District,144,62.50
+Inangahua Valley,11,Buller District,324,33.95
+Inglewood,64,New Plymouth District,3246,19.72
+Inlets-Thames-Coromandel District,1,Thames-Coromandel District,12,
+Inner Peninsula,8,Dunedin City,975,8.21
+Insoll,160,Hamilton City,2565,62.38
+Iona,37,Hastings District,2916,12.69
+Irongate,30,Hastings District,483,62.11
+Isel Park,101,Nelson City,3162,31.94
+Island Bay East,48,Wellington City,3522,13.63
+Island Bay West,34,Wellington City,3339,10.18
+Island View-Pios Beach,18,Western Bay of Plenty District,543,33.15
+Islington,154,Christchurch City,2997,51.38
+Jacks Point,37,Queenstown-Lakes District,297,124.58
+Jellie Park,178,Christchurch City,2658,66.97
+Johnsonville Central,470,Wellington City,3738,125.74
+Johnsonville East,18,Wellington City,972,18.52
+Johnsonville North,22,Wellington City,1857,11.85
+Judea,92,Tauranga City,2490,36.95
+Kaeo,27,Far North District,453,59.60
+Kahui,54,South Taranaki District,2604,20.74
+Kahutara,65,South Wairarapa District,3213,20.23
+Kaiapoi East,22,Waimakariri District,918,23.97
+Kaiapoi North East,62,Waimakariri District,1485,41.75
+Kaiapoi North West,54,Waimakariri District,1395,38.71
+Kaiapoi South,94,Waimakariri District,2052,45.81
+Kaiapoi West,22,Waimakariri District,1050,20.95
+Kaiata,4,Grey District,288,13.89
+Kaiaua,31,Hauraki District,789,39.29
+Kaikohe,320,Far North District,3912,81.80
+Kaikorai Hill,7,Dunedin City,615,11.38
+Kaikoura Rural,28,Kaikoura District,1581,17.71
+Kaikoura Township,43,Kaikoura District,1971,21.82
+Kaimai,88,Western Bay of Plenty District,5286,16.65
+Kaimata,17,New Plymouth District,2778,6.12
+Kaingaroa Forest,27,Rotorua District,426,63.38
+Kainui,258,Waikato District,2766,93.28
+Kaipaki,25,Waipa District,975,25.64
+Kaipara Coastal,65,Kaipara District,2955,22.00
+Kaipatiki,87,Auckland,4563,19.07
+Kairanga,20,Palmerston North City,876,22.83
+Kairua,8,Tauranga City,438,18.26
+Kaitaia East,202,Far North District,1797,112.41
+Kaitaia West,326,Far North District,3093,105.40
+Kaitake,27,New Plymouth District,2862,9.43
+Kaitangata,21,Clutha District,762,27.56
+Kaitawa,9,Kapiti Coast District,543,16.57
+Kaitemako,27,Tauranga City,1419,19.03
+Kaiteriteri,22,Tasman District,792,27.78
+Kaiti North,63,Gisborne District,1971,31.96
+Kaiti South,223,Gisborne District,2655,83.99
+Kaiwaka,31,Kaipara District,579,53.54
+Kaiwera,7,Gore District,831,8.42
+Kaiwharawhara,6,Wellington City,144,41.67
+Kakanui,4,Waitaki District,372,10.75
+Kamo East,183,Whangarei District,3384,54.08
+Kamo West,141,Whangarei District,3651,38.62
+Kaniere,4,Westland District,483,8.28
+Kapiro,47,Far North District,2685,17.50
+Kaponga,10,South Taranaki District,306,32.68
+Kapuni,23,South Taranaki District,1320,17.42
+Karaka Bay-Worser Bay,33,Wellington City,1443,22.87
+Karamea,8,Buller District,375,21.33
+Karamu,54,Hastings District,1404,38.46
+Karangarua,5,Westland District,30,
+Karapiro,106,Waipa District,2625,40.38
+Karekare,88,Auckland,2562,34.35
+Karikari Peninsula-Maungataniwha,193,Far North District,4344,44.43
+Karitane,6,Dunedin City,360,16.67
+Karori East,30,Wellington City,3504,8.56
+Karori North,23,Wellington City,2595,8.86
+Karori Park,65,Wellington City,4338,14.98
+Karori South,60,Wellington City,4248,14.12
+Karoro,5,Grey District,933,5.36
+Katikati Community,153,Western Bay of Plenty District,4056,37.72
+Kaukapakapa,12,Auckland,444,27.03
+Kaukapakapa Rural,38,Auckland,2478,15.33
+Kauri Park,86,Auckland,3879,22.17
+Kaurilands,73,Auckland,3159,23.11
+Kauwhata,36,Manawatu District,1947,18.49
+Kawaha Point,87,Rotorua District,1773,49.07
+Kawakawa,76,Far North District,1221,62.24
+Kawakawa-Orere,26,Auckland,1038,25.05
+Kawaroa,95,New Plymouth District,1911,49.71
+Kawau,3,Auckland,78,
+Kaweku,2,Southland District,567,3.53
+Kawerau,320,Kawerau District,6363,50.29
+Kawhia Community,37,Otorohanga District,339,109.14
+Kelburn,140,Wellington City,3612,38.76
+Kelson,22,Lower Hutt City,2697,8.16
+Kelston Central,162,Auckland,4452,36.39
+Kelvin Grove,147,Palmerston North City,6771,21.71
+Kelvin Heights,19,Queenstown-Lakes District,1011,18.79
+Kenmure,35,Dunedin City,1803,19.41
+Kennedys Bush,21,Christchurch City,651,32.26
+Kensington,99,Whangarei District,1224,80.88
+Kerepehi,9,Hauraki District,429,20.98
+Kerikeri,338,Far North District,6507,51.94
+Khandallah Park-Broadmeadows,24,Wellington City,2796,8.58
+Kihikihi,107,Waipa District,1974,54.20
+Kihikihi Flat,36,Waipa District,789,45.63
+Kilbirnie East,159,Wellington City,3216,49.44
+Kilbirnie West-Hataitai South,140,Wellington City,3207,43.65
+Kilkenny,26,Auckland,2754,9.44
+Kingdale,305,Auckland,3801,80.24
+Kingsbury,30,Waimakariri District,2115,14.18
+Kingseat,282,Auckland,6216,45.37
+Kingsland,225,Auckland,4632,48.58
+Kingsley-Chatham,92,Hastings District,3003,30.64
+Kingston South,4,Queenstown-Lakes District,237,16.88
+Kingston-Mornington,46,Wellington City,2211,20.81
+Kingswell-Clifton,100,Invercargill City,3381,29.58
+Kinleith,12,South Waikato District,237,50.63
+Kinloch,6,Taupo District,489,12.27
+Kirks,32,Nelson City,825,38.79
+Kirwee,52,Selwyn District,3483,14.93
+Kiwitea,47,Manawatu District,1443,32.57
+Kohimarama East,46,Auckland,3759,12.24
+Kohimarama West,53,Auckland,3333,15.90
+Kohitere,36,Horowhenua District,834,43.17
+Kohukohu,10,Far North District,165,60.61
+Kohuora,235,Auckland,6078,38.66
+Koitiata,1,Rangitikei District,108,9.26
+Konini,75,Auckland,3492,21.48
+Kopuaranga,17,Masterton District,1572,10.81
+Korokoro,48,Lower Hutt City,1332,36.04
+Koutu,103,Rotorua District,1863,55.29
+Kowhai Park,74,Wanganui District,2070,35.75
+Kuirau,702,Rotorua District,1182,593.91
+Kumara,5,Westland District,309,16.18
+Kumeu East,53,Auckland,1449,36.58
+Kumeu West,36,Auckland,1725,20.87
+Kuratau,14,Taupo District,273,51.28
+Kurow,4,Waitaki District,312,12.82
+Laingholm,28,Auckland,2442,11.47
+Laird Park,313,Wanganui District,2172,144.11
+Lake Alice,60,Rangitikei District,2724,22.03
+Lake Brunner,5,Grey District,270,18.52
+Lake Cameron,40,Waipa District,1176,34.01
+Lake Hayes,13,Queenstown-Lakes District,318,40.88
+Lake Hayes South,44,Queenstown-Lakes District,1638,26.86
+Lake Horowhenua,34,Horowhenua District,756,44.97
+Lake Ngaroto,44,Waipa District,564,78.01
+Lake Pupuke,81,Auckland,5196,15.59
+Lake Rotoroa,18,Tasman District,615,29.27
+Lake Tekapo,25,Mackenzie District,366,68.31
+Lakewood,23,Taupo District,1425,16.14
+Lambton,671,Wellington City,5625,119.29
+Langbein,30,Nelson City,3213,9.34
+Lansdowne,99,Masterton District,3927,25.21
+Lawrence,7,Clutha District,414,16.91
+Leabank,291,Auckland,5280,55.11
+Leamington East,92,Waipa District,3849,23.90
+Leamington West,92,Waipa District,3528,26.08
+Leeston,19,Selwyn District,1506,12.62
+Lehmans,32,Waimakariri District,1689,18.95
+Leigh,1,Auckland,441,2.27
+Leithfield,58,Hurunui District,2832,20.48
+Lepperton,18,New Plymouth District,2376,7.58
+Levels,35,Timaru District,3807,9.19
+Levin East,114,Horowhenua District,4428,25.75
+Levin North,181,Horowhenua District,3489,51.88
+Levin South,95,Horowhenua District,1815,52.34
+Levin West,648,Horowhenua District,2667,242.97
+Lichfield,15,South Waikato District,987,15.20
+Lincoln,116,Selwyn District,3924,29.56
+Linden,84,Wellington City,3999,21.01
+Linton Military Camp,39,Palmerston North City,1347,28.95
+Linwood,665,Christchurch City,4293,154.90
+Linwood East,229,Christchurch City,2004,114.27
+Linwood North,386,Christchurch City,2409,160.23
+Little River,20,Christchurch City,1098,18.21
+Little Wanganui,4,Buller District,207,19.32
+Loburn,53,Waimakariri District,2184,24.27
+Lochain,78,Hastings District,2727,28.60
+Long Bay,64,Auckland,882,72.56
+Longburn,18,Palmerston North City,648,27.78
+Longlands South,23,Hastings District,951,24.19
+Lower Aramoho,70,Wanganui District,1707,41.01
+Lucken Point,70,Auckland,5238,13.36
+Lumsden Community,5,Southland District,405,12.35
+Lyall Bay-Airport-Moa Point,201,Wellington City,3045,66.01
+Lynfield North,122,Auckland,5703,21.39
+Lynfield South,115,Auckland,4215,27.28
+Lynmore,89,Rotorua District,3330,26.73
+Lynmouth,43,New Plymouth District,2184,19.69
+Lynnmall,724,Auckland,2280,317.54
+Lyttelton,95,Christchurch City,2859,33.23
+Macandrew Bay,3,Dunedin City,1146,2.62
+Mackenzie,18,Mackenzie District,1764,10.20
+Maeroa,201,Hamilton City,3636,55.28
+Maewa,30,Manawatu District,918,32.68
+Maheno,58,Waitaki District,3897,14.88
+Mahia,28,Wairoa District,723,38.73
+Mahoenui,9,Waitomo District,402,22.39
+Mahora,135,Hastings District,3567,37.85
+Mahurangi,4,Auckland,354,11.30
+Maidstone,35,Upper Hutt City,114,307.02
+Mairaki,8,Waimakariri District,498,16.06
+Mairangi Bay,64,Auckland,5349,11.96
+Mairehau,119,Christchurch City,2991,39.79
+Mairehau North,64,Christchurch City,1746,36.66
+Mairtown,269,Whangarei District,2367,113.65
+Maitai,11,Nelson City,606,18.15
+Maitlands,27,Nelson City,2442,11.06
+Makakaho,30,South Taranaki District,810,37.04
+Makara-Ohariu,20,Wellington City,840,23.81
+Makaraka,39,Gisborne District,1203,32.42
+Makarewa,27,Invercargill City,1407,19.19
+Makarewa North,4,Southland District,327,12.23
+Maketu Community,30,Western Bay of Plenty District,1047,28.65
+Malvern,59,Selwyn District,3114,18.95
+Mamaku,27,Rotorua District,690,39.13
+Mana-Camborne,120,Porirua City,2556,46.95
+Manaia,22,South Taranaki District,960,22.92
+Manapouri,4,Southland District,228,17.54
+Mandeville,84,Waimakariri District,2637,31.85
+Mangakakahi,173,Rotorua District,2430,71.19
+Mangakaretu,15,South Waikato District,231,64.94
+Mangakino,43,Taupo District,741,58.03
+Mangaoraka,12,New Plymouth District,867,13.84
+Mangaore-Manakau,62,Horowhenua District,3141,19.74
+Mangapa-Matauri Bay,102,Far North District,2517,40.52
+Mangapapa,234,Gisborne District,4194,55.79
+Mangaroa,17,Upper Hutt City,1698,10.01
+Mangatainoka,29,Tararua District,1560,18.59
+Mangatawhiri,51,Waikato District,1533,33.27
+Mangatoki-Moeroa,19,South Taranaki District,1698,11.19
+Mangaweka,3,Rangitikei District,147,20.41
+Mangawhai,34,Kaipara District,1329,25.58
+Mangawhai Heads,33,Kaipara District,1086,30.39
+Mangere Bridge,529,Auckland,5949,88.92
+Mangere Central,278,Auckland,2898,95.93
+Mangere East,332,Auckland,5991,55.42
+Mangere South,657,Auckland,7119,92.29
+Mangere Station,61,Auckland,156,391.03
+Maniototo,8,Central Otago District,1077,7.43
+Manly,70,Auckland,6552,10.68
+Mansfield,24,Waimakariri District,1845,13.01
+Manuka,22,Lower Hutt City,1707,12.89
+Manukau Central,1167,Auckland,642,1817.76
+Manunui,6,Ruapehu District,546,10.99
+Manurewa Central,468,Auckland,4452,105.12
+Manurewa East,251,Auckland,2505,100.20
+Manutuke,11,Gisborne District,525,20.95
+Maori Hill,18,Dunedin City,1875,9.60
+Maori Park,34,Timaru District,975,34.87
+Maoribank,49,Upper Hutt City,2835,17.28
+Mapua,15,Tasman District,2016,7.44
+Maraekakaho,6,Hastings District,1287,4.66
+Maraenui,142,Napier City,3096,45.87
+Maraetotara,6,Whakatane District,111,54.05
+Maramarua,15,Waikato District,1011,14.84
+Mararoa River,15,Southland District,1587,9.45
+Marchwiel,66,Timaru District,3780,17.46
+Marewa,307,Napier City,4674,65.68
+Marfell,70,New Plymouth District,2040,34.31
+Marlborough Sounds Coastal Marine,5,Marlborough District,36,
+Marlborough Sounds Terrestrial,60,Marlborough District,3231,18.57
+Marokopa,27,Waitomo District,1536,17.58
+Marotiri,28,Taupo District,1557,17.98
+Marsden Point-Ruakaka,116,Whangarei District,3543,32.74
+Marsden-Hohonu,7,Grey District,417,16.79
+Marsland Hill,77,New Plymouth District,1332,57.81
+Martinborough,43,South Wairarapa District,1470,29.25
+Marton,147,Rangitikei District,4548,32.32
+Maruia,7,Buller District,183,38.25
+Marybank-Gordon Park,7,Wanganui District,486,14.40
+Mascot,163,Auckland,3825,42.61
+Massey Park,109,Auckland,1902,57.31
+Massey University,47,Palmerston North City,771,60.96
+Massey West,60,Auckland,351,170.94
+Masterton Central,200,Masterton District,579,345.42
+Masterton East,149,Masterton District,3576,41.67
+Masterton Railway,21,Masterton District,282,74.47
+Masterton West,56,Masterton District,3030,18.48
+Matahina-Minginui,70,Whakatane District,1335,52.43
+Matakana,15,Auckland,288,52.08
+Matamata North,250,Matamata-Piako District,2928,85.38
+Matamata South,213,Matamata-Piako District,4164,51.15
+Matangi,31,Waikato District,2157,14.37
+Matapihi,13,Tauranga City,672,19.35
+Matarawa,53,South Waikato District,1899,27.91
+Matata,16,Whakatane District,645,24.81
+Mataura,72,Gore District,1509,47.71
+Matheson Bay,1,Auckland,129,7.75
+Matipo,125,Auckland,3021,41.38
+Matokitoki,6,Gisborne District,534,11.24
+Matua,31,Tauranga City,5151,6.02
+Matukituki,26,Queenstown-Lakes District,387,67.18
+Maungakotukutuku,19,Kapiti Coast District,978,19.43
+Maunganamu,5,Taupo District,411,12.17
+Maungaraki,39,Lower Hutt City,3777,10.33
+Maungaru,30,Kaipara District,1692,17.73
+Maungataniwha,2,Wairoa District,318,6.29
+Maungatapere,12,Whangarei District,1326,9.05
+Maungatapu,57,Tauranga City,2724,20.93
+Maungaturoto,21,Kaipara District,756,27.78
+Maungawhau,181,Auckland,3915,46.23
+Maunu,23,Whangarei District,1356,16.96
+Maupuia,29,Wellington City,1497,19.37
+Mawheraiti,5,Buller District,387,12.92
+Maxwell,19,Wanganui District,1644,11.56
+Mayfair,205,Hastings District,4191,48.91
+Mayfield,88,Marlborough District,2742,32.09
+McLaren Park,105,Auckland,2955,35.53
+Mclean Park,151,Napier City,2352,64.20
+Mcleans Island,29,Christchurch City,231,125.54
+Mcleod,197,Auckland,6306,31.24
+Meadowbank North,102,Auckland,6585,15.49
+Meadowbank South,85,Auckland,5118,16.61
+Meadowland,91,Auckland,4335,20.99
+Meeanee,50,Napier City,1677,29.82
+Melling,38,Lower Hutt City,645,58.91
+Mellons Bay,47,Auckland,3210,14.64
+Melrose-Houghton Bay-Southgate,75,Wellington City,3564,21.04
+Melville,238,Hamilton City,4731,50.31
+Meremere,16,Waikato District,468,34.19
+Merivale,317,Christchurch City,2706,117.15
+Merrilands,42,New Plymouth District,2811,14.94
+Merrin,45,Christchurch City,1479,30.43
+Methven,40,Ashburton District,1707,23.43
+Middlemarch,1,Dunedin City,156,6.41
+Middlemore,177,Auckland,108,1638.89
+Middleton,285,Christchurch City,1779,160.20
+Midhirst,4,Stratford District,234,17.09
+Milford,4,Southland District,117,34.19
+Mill Road,21,Auckland,870,24.14
+Mill Road-Woodend,14,Invercargill City,711,19.69
+Millhouse,103,Auckland,4956,20.78
+Milson,183,Palmerston North City,5508,33.22
+Milton,54,Clutha District,1926,28.04
+Minden,65,Western Bay of Plenty District,4401,14.77
+Miramar,64,Wellington City,2412,26.53
+Miramar North,27,Wellington City,2505,10.78
+Miramar South,84,Wellington City,3576,23.49
+Miramar West,10,Wellington City,399,25.06
+Mission Bay,155,Auckland,5469,28.34
+Mission Heights,26,Auckland,2532,10.27
+Mitchelltown,15,Wellington City,684,21.93
+Moanataiari,196,Thames-Coromandel District,2424,80.86
+Moawhango,5,Rangitikei District,651,7.68
+Moera,131,Lower Hutt City,1533,85.45
+Moerewa,62,Far North District,1434,43.24
+Mokauiti,16,Waitomo District,1026,15.59
+Mokihinui,3,Buller District,186,16.13
+Mona Vale,229,Christchurch City,2325,98.49
+Monarch Park,103,Auckland,4857,21.21
+Moncks Bay,85,Christchurch City,2922,29.09
+Moonshine Valley,2,Upper Hutt City,198,10.10
+Morningside,115,Whangarei District,2088,55.08
+Mornington,68,Dunedin City,3267,20.81
+Morrinsville East,126,Matamata-Piako District,4431,28.44
+Morrinsville West,146,Matamata-Piako District,2562,56.99
+Mosgiel East,65,Dunedin City,3975,16.35
+Mosgiel South,96,Dunedin City,2733,35.13
+Mossburn,11,Southland District,210,52.38
+Mosston,43,Wanganui District,1062,40.49
+Motueka East,98,Tasman District,3924,24.97
+Motueka Outer,53,Tasman District,4119,12.87
+Motueka West,98,Tasman District,3669,26.71
+Motuoapa,21,Taupo District,237,88.61
+Moturoa,152,New Plymouth District,3351,45.36
+Motutangi-Kareponia,90,Far North District,1794,50.17
+Mount Bryan,50,New Plymouth District,873,57.27
+Moutoa,39,Horowhenua District,921,42.35
+Mt Albert Central,207,Auckland,5673,36.49
+Mt Cook,3,Mackenzie District,195,15.38
+Mt Cook-Wallace Street,207,Wellington City,5112,40.49
+Mt Eden East,79,Auckland,2670,29.59
+Mt Eden North,365,Auckland,3225,113.18
+Mt Eden South,162,Auckland,4827,33.56
+Mt Hobson,91,Auckland,1380,65.94
+Mt Holdsworth,17,Carterton District,1347,12.62
+Mt Maunganui North,320,Tauranga City,4134,77.41
+Mt Pleasant,73,Christchurch City,3249,22.47
+Mt Somers,29,Ashburton District,2646,10.96
+Mt St John,94,Auckland,4767,19.72
+Mt Victoria,90,Auckland,5340,16.85
+Mt Victoria West,165,Wellington City,5400,30.56
+Mt Wellington Domain,164,Auckland,1674,97.97
+Mt Wellington North,163,Auckland,3201,50.92
+Mt Wellington South,616,Auckland,5592,110.16
+Mt Wellington West,146,Auckland,2958,49.36
+Murchison,8,Tasman District,492,16.26
+Muriwai Beach,31,Auckland,1131,27.41
+Muriwai Valley,7,Auckland,723,9.68
+Murrays Bay,27,Auckland,4704,5.74
+Murupara,59,Whakatane District,1656,35.63
+Murvale,53,Auckland,4017,13.19
+Musselburgh,63,Dunedin City,2655,23.73
+Myross Bush,2,Invercargill City,594,3.37
+Naenae North,286,Lower Hutt City,4659,61.39
+Naenae South,156,Lower Hutt City,3528,44.22
+Narrow Neck,35,Auckland,3720,9.41
+Naseby,2,Central Otago District,120,16.67
+National Park,6,Ruapehu District,171,35.09
+Nawton,236,Hamilton City,4503,52.41
+Nayland,26,Nelson City,828,31.40
+Naylor,242,Hamilton City,4326,55.94
+Nelson Airport,37,Nelson City,882,41.95
+Nelson Creek-Ngahere,2,Grey District,363,5.51
+Nelson Park,438,Napier City,2451,178.70
+Netherby,40,Ashburton District,1821,21.97
+New Brighton,175,Christchurch City,2442,71.66
+New Lynn North,98,Auckland,2580,37.98
+New Lynn South,133,Auckland,2751,48.35
+New Plymouth Central,418,New Plymouth District,675,619.26
+New Windsor,179,Auckland,6468,27.67
+Newfield-Rockdale,119,Invercargill City,2907,40.94
+Newlands East,4,Wellington City,711,5.63
+Newlands North,72,Wellington City,2658,27.09
+Newlands South,42,Wellington City,3696,11.36
+Newmarket,343,Auckland,2961,115.84
+Newstead,109,Hamilton City,216,504.63
+Newton,329,Auckland,1644,200.12
+Newtown East,287,Wellington City,4878,58.84
+Newtown West,198,Wellington City,3138,63.10
+Ngahinapouri,34,Waipa District,2106,16.14
+Ngaio South,36,Wellington City,3138,11.47
+Ngakuru,36,Rotorua District,1695,21.24
+Ngamatea,1,Rangitikei District,27,
+Ngapuhi-Kaikou,99,Far North District,2397,41.30
+Ngapuke,28,Ruapehu District,1557,17.98
+Ngapuna,249,Rotorua District,462,538.96
+Ngaruawahia,255,Waikato District,5127,49.74
+Ngatea,67,Hauraki District,1245,53.82
+Ngaumutawa,19,Masterton District,1377,13.80
+Ngauranga East,5,Wellington City,42,
+Ngauranga West,12,Wellington City,6,
+Ngawhatu,30,Nelson City,2427,12.36
+Ngongotaha North,133,Rotorua District,2982,44.60
+Ngongotaha South,42,Rotorua District,1212,34.65
+Ngunguru,21,Whangarei District,1527,13.75
+Nightcaps,6,Southland District,294,20.41
+Nireaha-Tiraumea,10,Tararua District,1020,9.80
+Normanby,17,South Taranaki District,891,19.08
+Normandale,28,Lower Hutt City,2055,13.63
+Norsewood-Herbertville,73,Tararua District,3402,21.46
+North Beach,238,Christchurch City,4563,52.16
+North Cape,15,Far North District,441,34.01
+North Dunedin,123,Dunedin City,3465,35.50
+North East Valley,111,Dunedin City,4614,24.06
+North Gore,36,Gore District,1569,22.94
+North Harbour East,164,Auckland,3777,43.42
+North Harbour West,55,Auckland,5202,10.57
+Northcote,293,Christchurch City,2430,120.58
+Northcote South,104,Auckland,4257,24.43
+Northcross,36,Auckland,4506,7.99
+Northland,101,Wellington City,2691,37.53
+Northland North,35,Wellington City,753,46.48
+Nuhaka,14,Wairoa District,258,54.26
+Nukuhau,27,Taupo District,1509,17.89
+Oaklands East,151,Christchurch City,3315,45.55
+Oaklands West,54,Christchurch City,2361,22.87
+Oaktree,45,Auckland,4578,9.83
+Oakura,27,New Plymouth District,1380,19.57
+Oamaru Central,134,Waitaki District,2475,54.14
+Oamaru North,66,Waitaki District,3291,20.05
+Oamaru South,46,Waitaki District,2913,15.79
+Ocean View,82,Auckland,4500,18.22
+Ohaeawai,24,Far North District,717,33.47
+Ohai,5,Southland District,303,16.50
+Ohakea,3,Manawatu District,249,12.05
+Ohakune,68,Ruapehu District,987,68.90
+Ohangai,17,South Taranaki District,570,29.82
+Ohauiti-Ngapeke,6,Western Bay of Plenty District,711,8.44
+Ohaupo,22,Waipa District,519,42.39
+Ohawe Beach,14,South Taranaki District,687,20.38
+Ohinemuri,76,Hauraki District,3111,24.43
+Ohinemutu,25,Rotorua District,267,93.63
+Ohoka,29,Waimakariri District,1128,25.71
+Ohope,82,Whakatane District,2847,28.80
+Ohura,1,Ruapehu District,129,7.75
+Okaiawa,7,South Taranaki District,540,12.96
+Okaihau,24,Far North District,699,34.33
+Okato,4,New Plymouth District,561,7.13
+Okauia,30,Matamata-Piako District,1965,15.27
+Okoki-Okau,15,New Plymouth District,2169,6.92
+Okuku,2,Waimakariri District,639,3.13
+Omaha,15,Auckland,624,24.04
+Omahu,9,Hastings District,351,25.64
+Omaka,22,Marlborough District,849,25.91
+Omanu,367,Tauranga City,5172,70.96
+Omapere and Opononi,27,Far North District,414,65.22
+Omarama,4,Waitaki District,267,14.98
+Omata,2,New Plymouth District,540,3.70
+Omokoroa,39,Western Bay of Plenty District,2547,15.31
+Omori,4,Taupo District,195,20.51
+One Tree Hill Central,179,Auckland,2667,67.12
+One Tree Hill East,157,Auckland,5745,27.33
+Onehunga North East,88,Auckland,3576,24.61
+Onehunga North West,151,Auckland,3765,40.11
+Onehunga South East,322,Auckland,3540,90.96
+Onehunga South West,208,Auckland,3849,54.04
+Onekawa Central,91,Napier City,1320,68.94
+Onekawa South,216,Napier City,4344,49.72
+Onekawa West,113,Napier City,243,465.02
+Onepoto,34,Porirua City,1800,18.89
+Onerahi,93,Whangarei District,2046,45.45
+Onewhero,60,Waikato District,3831,15.66
+Opaheke,104,Auckland,2592,40.12
+Opaki-Fernridge,12,Masterton District,1416,8.47
+Opanuku,51,Auckland,2091,24.39
+Opawa,319,Christchurch City,3066,104.04
+Opiki,5,Horowhenua District,522,9.58
+Opoho,25,Dunedin City,1209,20.68
+Oponae,8,Opotiki District,297,26.94
+Opotiki,243,Opotiki District,3876,62.69
+Opouteke-Tanekaha,91,Whangarei District,4737,19.21
+Opua East,42,Far North District,291,144.33
+Opua West,5,Far North District,255,19.61
+Opuawhanga,16,Waikato District,234,68.38
+Opunake,56,South Taranaki District,1335,41.95
+Orakei North,165,Auckland,5493,30.04
+Orakei South,47,Auckland,3444,13.65
+Orana Park,36,Waitaki District,2370,15.19
+Oranga,118,Auckland,4056,29.09
+Orari,48,Timaru District,4674,10.27
+Oratia,94,Auckland,3432,27.39
+Oratia West,12,Auckland,225,53.33
+Oreti Beach,20,Invercargill City,567,35.27
+Orewa,217,Auckland,8520,25.47
+Orewa West,29,Auckland,90,
+Oriental Bay,31,Wellington City,1056,29.36
+Orini,28,Whakatane District,510,54.90
+Ormiston,351,Auckland,5118,68.58
+Oroua Bridge,7,Manawatu District,231,30.30
+Oroua Downs-Waitohi,58,Manawatu District,3207,18.09
+Orowaiti,10,Buller District,723,13.83
+Oruanui,39,Taupo District,2268,17.20
+Otago University,209,Dunedin City,5082,41.13
+Otahuhu East,59,Auckland,2088,28.26
+Otahuhu North,166,Auckland,2958,56.12
+Otahuhu West,655,Auckland,4929,132.89
+Otaihanga,42,Kapiti Coast District,1206,34.83
+Otaika-Portland,22,Whangarei District,1047,21.01
+Otakaro Park,233,Invercargill City,693,336.22
+Otaki,318,Kapiti Coast District,5778,55.04
+Otaki Forks,43,Kapiti Coast District,1488,28.90
+Otakiri,98,Whakatane District,3774,25.97
+Otamatea,9,Wanganui District,1284,7.01
+Otane,12,Central Hawke's Bay District,537,22.35
+Otangarei,105,Whangarei District,1758,59.73
+Otangiwai-Heao,11,Ruapehu District,822,13.38
+Otara East,69,Auckland,4422,15.60
+Otara North,190,Auckland,1668,113.91
+Otara South,106,Auckland,3300,32.12
+Otara West,82,Auckland,3015,27.20
+Otatara,11,Invercargill City,2541,4.33
+Otaua,44,Waikato District,2268,19.40
+Otautau,9,Southland District,669,13.45
+Otematata,2,Waitaki District,186,10.75
+Otimai,29,Auckland,2979,9.73
+Otipua Creek-Washdyke Flat,6,Timaru District,612,9.80
+Otira,9,Westland District,54,
+Otorohanga,158,Otorohanga District,2514,62.85
+Otorohanga Rural East,125,Otorohanga District,3993,31.30
+Otorohanga Rural West,46,Otorohanga District,1845,24.93
+Otumoetai North,74,Tauranga City,3750,19.73
+Otumoetai South,56,Tauranga City,3405,16.45
+Outer Kaiti,111,Gisborne District,2247,49.40
+Outer Wakatipu,38,Queenstown-Lakes District,651,58.37
+Outram,7,Dunedin City,711,9.85
+Owahanga,7,Tararua District,498,14.06
+Owairaka East,137,Auckland,4281,32.00
+Owairaka West,150,Auckland,2547,58.89
+Owaka,4,Clutha District,303,13.20
+Owhango,4,Ruapehu District,177,22.60
+Owhata East,74,Rotorua District,2097,35.29
+Owhata South,16,Rotorua District,576,27.78
+Owhata West,206,Rotorua District,3519,58.54
+Oxford,24,Waimakariri District,1905,12.60
+Pacific View,46,Tauranga City,2859,16.09
+Paekakariki,46,Kapiti Coast District,1665,27.63
+Paekakariki Hill,4,Porirua City,147,27.21
+Paengaroa,25,Western Bay of Plenty District,906,27.59
+Paerata-Cape Hill,67,Auckland,1086,61.69
+Paeroa,201,Hauraki District,3885,51.74
+Pahiatua,75,Tararua District,2412,31.09
+Pahurehure,101,Auckland,3051,33.10
+Paihia,120,Far North District,1722,69.69
+Pakipaki,16,Hastings District,636,25.16
+Pakowhai,22,Hastings District,609,36.12
+Pakuranga Central,132,Auckland,3546,37.23
+Pakuranga East,82,Auckland,5160,15.89
+Pakuranga North,60,Auckland,4425,13.56
+Palm Beach,127,Tauranga City,3633,34.96
+Palm Heights,79,Auckland,2496,31.65
+Palm Springs,263,Tauranga City,4206,62.53
+Palmerston,29,Waitaki District,792,36.62
+Palmerston North Central,845,Palmerston North City,2865,294.94
+Palmerston North Hospital,160,Palmerston North City,2601,61.51
+Panmure Basin,122,Auckland,2775,43.96
+Papaeoia,144,Palmerston North City,2646,54.42
+Papakowhai North,24,Porirua City,2280,10.53
+Papakowhai South,27,Porirua City,2292,11.78
+Papakura Central,434,Auckland,2097,206.96
+Papakura East,252,Auckland,6030,41.79
+Papakura North,231,Auckland,2514,91.89
+Papakura North East,244,Auckland,4203,58.05
+Papakura South,98,Auckland,1668,58.75
+Papamoa Beach East,87,Tauranga City,3456,25.17
+Papanui,214,Christchurch City,3642,58.76
+Paparangi,21,Wellington City,1728,12.15
+Paparangi West,9,Wellington City,1113,8.09
+Paparata,1,Auckland,246,4.07
+Paparua,181,Christchurch City,825,219.39
+Papatawa,27,Tararua District,1071,25.21
+Papatoetoe Central,567,Auckland,4782,118.57
+Papatoetoe East,332,Auckland,5574,59.56
+Papatoetoe North,462,Auckland,5703,81.01
+Papatoetoe West,249,Auckland,5886,42.30
+Parahaki,115,Whangarei District,1128,101.95
+Paraite,19,New Plymouth District,381,49.87
+Parakai Rural,11,Auckland,573,19.20
+Parakai Urban,47,Auckland,1047,44.89
+Paraonui,37,South Waikato District,1725,21.45
+Paraparaumu Beach North,96,Kapiti Coast District,3564,26.94
+Paraparaumu Beach South,125,Kapiti Coast District,4941,25.30
+Paraparaumu Central,558,Kapiti Coast District,8685,64.25
+Parawai,177,Thames-Coromandel District,4269,41.46
+Paremata-Postgate,79,Porirua City,2547,31.02
+Paremoremo East,151,Auckland,2601,58.05
+Paremoremo West,13,Auckland,795,16.35
+Pareora,6,Timaru District,429,13.99
+Parkdale,9,South Waikato District,666,13.51
+Parklands,123,Christchurch City,4743,25.93
+Parkside,73,Timaru District,2493,29.28
+Parkvale,112,Hastings District,3120,35.90
+Parkway,127,Lower Hutt City,3138,40.47
+Parnassus,20,Hurunui District,939,21.30
+Parnell East,34,Auckland,2331,14.59
+Parnell West,277,Auckland,4764,58.14
+Parrs Park,74,Auckland,1362,54.33
+Parrs Park West,68,Auckland,2139,31.79
+Parua Bay,25,Whangarei District,2019,12.38
+Pataua-Whareora,25,Whangarei District,1143,21.87
+Patea,43,South Taranaki District,1098,39.16
+Patumahoe,37,Auckland,2457,15.06
+Patutahi,4,Gisborne District,345,11.59
+Pauanui Beach,18,Thames-Coromandel District,753,23.90
+Pauatahanui,27,Porirua City,1080,25.00
+Peachgrove,237,Hamilton City,3276,72.34
+Peacocke,115,Hamilton City,537,214.15
+Pegasus,36,Waimakariri District,1050,34.29
+Peka Peka,3,Kapiti Coast District,360,8.33
+Pembroke,16,Stratford District,1224,13.07
+Pencarrow,22,Lower Hutt City,549,40.07
+Penrose,128,Auckland,693,184.70
+Petone Central,316,Lower Hutt City,906,348.79
+Phillipstown,414,Christchurch City,3786,109.35
+Picton,91,Marlborough District,2745,33.15
+Pigeon Mountain North,61,Auckland,3297,18.50
+Pigeon Mountain South,57,Auckland,1359,41.94
+Pine Hill,63,Dunedin City,2337,26.96
+Pinehaven,28,Upper Hutt City,2688,10.42
+Pinehill,47,Auckland,3954,11.89
+Pines-Kairaki Beach,15,Waimakariri District,486,30.86
+Piopio,16,Waitomo District,396,40.40
+Pirimai,124,Napier City,3390,36.58
+Pirongia,21,Waipa District,1410,14.89
+Plains Railway,7,Ashburton District,588,11.90
+Playford Park,158,Horowhenua District,3336,47.36
+Pleasant Point,10,Timaru District,1278,7.82
+Plimmerton,64,Porirua City,2118,30.22
+Poets Block,49,Upper Hutt City,2226,22.01
+Poets Corner,6,Rotorua District,267,22.47
+Pohangina,22,Manawatu District,1092,20.15
+Pohonui-Porewa,30,Rangitikei District,2031,14.77
+Poike,40,Tauranga City,738,54.20
+Point Chevalier East,318,Auckland,4536,70.11
+Point Chevalier South,64,Auckland,1647,38.86
+Point Chevalier West,98,Auckland,3627,27.02
+Point Elizabeth,3,Grey District,84,
+Point England,159,Auckland,4305,36.93
+Point View,42,Auckland,5253,8.00
+Point Wells,2,Auckland,384,5.21
+Pokeno,96,Waikato District,1782,53.87
+Pokere-Waihaha,93,Far North District,2421,38.41
+Pokuru,7,Waipa District,528,13.26
+Pomare,53,Rotorua District,1572,33.72
+Pongakawa,75,Western Bay of Plenty District,2592,28.94
+Ponsonby East,148,Auckland,3318,44.61
+Ponsonby West,40,Auckland,2445,16.36
+Poraiti,31,Napier City,1872,16.56
+Porangahau,16,Central Hawke's Bay District,195,82.05
+Porirua Central,465,Porirua City,378,1230.16
+Porirua East,243,Porirua City,2043,118.94
+Poroporo,23,Whakatane District,621,37.04
+Porritt,151,Hamilton City,1737,86.93
+Port Chalmers,29,Dunedin City,1365,21.25
+Port Levy,2,Christchurch City,75,
+Port Nelson,21,Nelson City,78,
+Port-Limeburners,56,Whangarei District,39,
+Poukawa,18,Hastings District,1290,13.95
+Prebbleton,29,Selwyn District,2310,12.55
+Prestons,282,Christchurch City,288,979.17
+Puhinui North,240,Auckland,4470,53.69
+Puhinui South,260,Auckland,2895,89.81
+Pukehangi North,84,Rotorua District,2106,39.89
+Pukehangi South,93,Rotorua District,2805,33.16
+Pukekohe North,563,Auckland,8958,62.85
+Pukekohe West,191,Auckland,6942,27.51
+Pukeoware,4,Waikato District,228,17.54
+Pukerimu,12,Waipa District,462,25.97
+Pukerua Bay,11,Porirua City,1896,5.80
+Pukete,74,Hamilton City,2280,32.46
+Pukete West,108,Hamilton City,2016,53.57
+Puketitiri,4,Hastings District,360,11.11
+Pukeuri,4,Waitaki District,210,19.05
+Punaruku-Kiripaka,101,Whangarei District,4047,24.96
+Putaruru,218,South Waikato District,3777,57.72
+Putiki,6,Wanganui District,324,18.52
+Pyes Pa,118,Tauranga City,6036,19.55
+Queenstown Bay,174,Queenstown-Lakes District,1962,88.69
+Queenstown Hill,179,Queenstown-Lakes District,3537,50.61
+Queenwood,90,Hamilton City,3045,29.56
+Rabbit Island,1,Tasman District,3,
+Raetihi,26,Ruapehu District,1002,25.95
+Raglan,140,Waikato District,2736,51.17
+Rahotu,9,South Taranaki District,252,35.71
+Rakaia,55,Ashburton District,1113,49.42
+Rakiraki,23,Manawatu District,300,76.67
+Randwick Park,109,Auckland,3534,30.84
+Ranfurly,8,Central Otago District,666,12.01
+Rangatira Park,4,Taupo District,696,5.75
+Rangiora Central,49,Waimakariri District,1905,25.72
+Rangiora East,84,Waimakariri District,2421,34.70
+Rangiora North,160,Waimakariri District,3279,48.80
+Rangiora West,41,Waimakariri District,2811,14.59
+Rangipo,14,Taupo District,99,
+Rangitaiki,4,Taupo District,135,29.63
+Rangiuru,46,Western Bay of Plenty District,2097,21.94
+Rangoon Heights,33,Wellington City,2514,13.13
+Ranui Domain,183,Auckland,3096,59.11
+Ranui Heights,24,Porirua City,1359,17.66
+Ranui South,125,Auckland,3030,41.25
+Ranzau,12,Tasman District,804,14.93
+Rapaki Track,59,Christchurch City,1371,43.03
+Rapaura,23,Marlborough District,1200,19.17
+Raroa,74,Wellington City,3729,19.84
+Ratana Community,6,Rangitikei District,327,18.35
+Raumanga East,99,Whangarei District,1635,60.55
+Raumanga West,116,Whangarei District,2820,41.13
+Raumati Beach,113,Kapiti Coast District,4848,23.31
+Raumati South,57,Kapiti Coast District,3594,15.86
+Raupunga,24,Wairoa District,630,38.10
+Raureka,142,Hastings District,4218,33.67
+Raurimu,9,Ruapehu District,534,16.85
+Ravensbourne,15,Dunedin City,1230,12.20
+Ravenswood,74,Waimakariri District,12,
+Rawene,18,Far North District,471,38.22
+Rawhiti,389,Christchurch City,3594,108.24
+Red Beach East,60,Auckland,3825,15.69
+Red Beach West,45,Auckland,2610,17.24
+Red Hill,104,Auckland,2478,41.97
+Redoubt,15,Waikato District,198,75.76
+Redoubt East,10,Auckland,858,11.66
+Redoubt North,111,Auckland,4857,22.85
+Redoubt South,137,Auckland,6471,21.17
+Redruth,16,Timaru District,66,
+Redwood North,97,Christchurch City,4143,23.41
+Redwood South,100,Christchurch City,2901,34.47
+Redwoodtown,128,Marlborough District,5349,23.93
+Reefton,26,Buller District,1026,25.34
+Regent,136,Whangarei District,1596,85.21
+Rehia-Oneriri,124,Kaipara District,5418,22.89
+Remuera South,129,Auckland,3900,33.08
+Remuera West,74,Auckland,3351,22.08
+Renwick,11,Marlborough District,2118,5.19
+Reporoa,9,Rotorua District,450,20.00
+Resolution,13,Porirua City,135,96.30
+Rewarewa,185,Auckland,4386,42.18
+Rewiti,16,Auckland,1995,8.02
+Riccarton,475,Christchurch City,4068,116.76
+Riccarton South,140,Christchurch City,543,257.83
+Riccarton West,181,Christchurch City,2883,62.78
+Richmond,92,Invercargill City,2787,33.01
+Richmond East,140,Tasman District,5994,23.36
+Richmond Heights,68,Taupo District,2103,32.33
+Richmond Hill,4,Tasman District,69,
+Richmond North,124,Christchurch City,2310,53.68
+Richmond South,245,Christchurch City,2001,122.44
+Richmond West,161,Tasman District,6282,25.63
+Riverdale,111,Gisborne District,2106,52.71
+Riverhead,27,Auckland,3195,8.45
+Riverhead Urban,33,Auckland,1290,25.58
+Riverlands,8,Marlborough District,471,16.99
+Riverlea,76,Hamilton City,2583,29.42
+Riversdale Community,7,Southland District,372,18.82
+Riverside,56,Whangarei District,717,78.10
+Riverstone Terraces,13,Upper Hutt City,1383,9.40
+Riverton East,9,Southland District,435,20.69
+Riverton West,13,Southland District,999,13.01
+Riwaka,18,Tasman District,870,20.69
+Roberton,270,Auckland,5277,51.17
+Rolleston Central,54,Selwyn District,2976,18.15
+Rolleston North East,174,Selwyn District,2196,79.23
+Rolleston North West,139,Selwyn District,1797,77.35
+Rolleston South East,275,Selwyn District,612,449.35
+Rolleston South West,25,Selwyn District,1974,12.66
+Rongomai,404,Auckland,4443,90.93
+Rongotea,7,Manawatu District,594,11.78
+Rosebank,150,Auckland,4557,32.92
+Rosedale,82,Invercargill City,3828,21.42
+Rosehill,383,Auckland,3171,120.78
+Roseneath,71,Wellington City,1731,41.02
+Roslyn,372,Palmerston North City,5601,66.42
+Roslyn North,30,Dunedin City,1881,15.95
+Roslyn South,40,Dunedin City,2256,17.73
+Ross,3,Westland District,297,10.10
+Rothesay Bay,55,Auckland,5436,10.12
+Rotokauri,87,Hamilton City,165,527.27
+Rotoma,56,Whakatane District,1725,32.46
+Rotongata,16,Waipa District,816,19.61
+Rotoorangi,32,Waipa District,1935,16.54
+Rototuna,77,Hamilton City,3195,24.10
+Rowandale,107,Auckland,3129,34.20
+Roxburgh,9,Central Otago District,522,17.24
+Royal Heights,219,Auckland,6144,35.64
+Royal Oak,339,Auckland,5592,60.62
+Royal Road West,87,Auckland,2856,30.46
+Ruakituri-Morere,14,Wairoa District,708,19.77
+Ruatoria,39,Gisborne District,747,52.21
+Ruawai,11,Kaipara District,432,25.46
+Runanga-Rapahoe,14,Grey District,1245,11.24
+Runciman,18,Auckland,489,36.81
+Russell,24,Far North District,720,33.33
+Russley,149,Christchurch City,3174,46.94
+Rutland,216,Christchurch City,5121,42.18
+Saddle Hill,9,Dunedin City,960,9.38
+Sandringham East,95,Auckland,3273,29.03
+Sandringham North,236,Auckland,3204,73.66
+Sandringham West,193,Auckland,4845,39.83
+Sandymount,2,Dunedin City,171,11.70
+Sanson,27,Manawatu District,537,50.28
+Sawyers Arms,348,Christchurch City,3180,109.43
+Sawyers Bay,7,Dunedin City,1212,5.78
+Saxton,22,Nelson City,1926,11.42
+Seacliffe,88,Auckland,3468,25.37
+Seatoun,27,Wellington City,2235,12.08
+Seatoun Tunnel West,17,Wellington City,696,24.43
+Seaview,161,Timaru District,2412,66.75
+Seddon,4,Marlborough District,507,7.89
+Sefton,18,Waimakariri District,624,28.85
+Selwyn Heights,38,Rotorua District,1050,36.19
+Selwyn-Rakaia,39,Selwyn District,3924,9.94
+Shannon,31,Horowhenua District,1239,25.02
+Shelly Park,17,Auckland,2130,7.98
+Sherbourne,151,Auckland,2772,54.47
+Sherenden-Puketapu,23,Hastings District,2727,8.43
+Sherwood Rise,137,Whangarei District,3741,36.62
+Shirley East,647,Christchurch City,3459,187.05
+Shirley West,231,Christchurch City,3624,63.74
+Silverdale,111,Hamilton City,2595,42.77
+Silverdale Central,266,Auckland,1827,145.59
+Silverdale North,35,Auckland,792,44.19
+Silverdale South,16,Auckland,1104,14.49
+Silverstream,23,Waimakariri District,39,
+Snells Beach,53,Auckland,3552,14.92
+Sockburn,458,Christchurch City,6345,72.18
+Solway North,57,Masterton District,2367,24.08
+Solway South,70,Masterton District,2988,23.43
+Somerfield,169,Christchurch City,3660,46.17
+South Beach-Camerons,7,Grey District,1200,5.83
+South Brighton,120,Christchurch City,3231,37.14
+South Dunedin,214,Dunedin City,2418,88.50
+South Gore,23,Gore District,855,26.90
+South Head,29,Auckland,1467,19.77
+South Waiuku,26,Auckland,1599,16.26
+Southbridge,7,Selwyn District,858,8.16
+Southbrook,92,Waimakariri District,801,114.86
+Spotswood,67,New Plymouth District,2016,33.23
+Spreydon,390,Christchurch City,3552,109.80
+Spriggens Park,35,Wanganui District,306,114.38
+Spring Creek-Grovetown,12,Marlborough District,1275,9.41
+Springdale,36,Matamata-Piako District,2454,14.67
+Springfield,85,Rotorua District,4083,20.82
+Springlands,78,Marlborough District,4254,18.34
+Springleigh,181,Auckland,2832,63.91
+Springs Flat,42,Whangarei District,1446,29.05
+Springston,56,Selwyn District,3033,18.46
+Springvale East,12,Wanganui District,1899,6.32
+Springvale West,28,Wanganui District,1356,20.65
+St Albans East,424,Christchurch City,4692,90.37
+St Albans West,115,Christchurch City,2418,47.56
+St Andrews,4,Waimate District,180,22.22
+St Clair,117,Dunedin City,4284,27.31
+St Heliers,81,Auckland,4824,16.79
+St Johns,92,Auckland,2781,33.08
+St Johns Hill,58,Wanganui District,2115,27.42
+St Kilda Central,41,Dunedin City,1701,24.10
+St Kilda East,43,Dunedin City,2682,16.03
+St Kilda West,30,Dunedin City,1845,16.26
+St Leonards,445,Hastings District,2892,153.87
+St Leonards-Blanket Bay,4,Dunedin City,780,5.13
+St Lukes,183,Auckland,4683,39.08
+St Lukes North,15,Auckland,801,18.73
+St Martins,155,Christchurch City,4155,37.30
+St Marys,93,Auckland,2928,31.76
+Stanley Bay,40,Auckland,2187,18.29
+Stanley Park,92,South Waikato District,2034,45.23
+Stanmore Bay East,47,Auckland,2562,18.35
+Stanmore Bay West,33,Auckland,2550,12.94
+Starling Park,145,Auckland,2817,51.47
+Stillwater,4,Auckland,873,4.58
+Stirling,1,Clutha District,303,3.30
+Stonefields,41,Auckland,2241,18.30
+Stoney Creek,17,Palmerston North City,846,20.09
+Stratford East,37,Stratford District,2199,16.83
+Stratford West,104,Stratford District,3267,31.83
+Strath Taieri,6,Dunedin City,432,13.89
+Strathern,150,Invercargill City,2409,62.27
+Strathmore,56,South Waikato District,2070,27.05
+Strathmore Park,96,Wellington City,3702,25.93
+Strowan,175,Christchurch City,3705,47.23
+Struan Park,93,New Plymouth District,4908,18.95
+Stuart St-Frederick St,290,Dunedin City,3099,93.58
+Sturges North,249,Auckland,6972,35.71
+Styx,131,Christchurch City,2286,57.31
+Styx Mill,172,Christchurch City,3105,55.39
+Sulphur Point,34,Tauranga City,27,
+Sumner,110,Christchurch City,3612,30.45
+Sunnybrae,143,Auckland,3198,44.72
+Sunnybrook,45,Rotorua District,1884,23.89
+Sunnyhills,67,Auckland,3348,20.01
+Sunnynook,107,Auckland,6711,15.94
+Sunnyvale,216,Auckland,3960,54.55
+Sunshine Bay,19,Queenstown-Lakes District,2355,8.07
+Sunshine-Hospital Hill,7,Ruapehu District,531,13.18
+Surrey Crescent,150,Auckland,2754,54.47
+Swanson,160,Auckland,1263,126.68
+Swanson South,30,Auckland,1143,26.25
+Swarbrick,418,Hamilton City,4467,93.58
+Swayne,37,Waipa District,1461,25.33
+Sydenham,682,Christchurch City,5913,115.34
+Sylvester,121,Hamilton City,2055,58.88
+Taharoa,7,Waitomo District,231,30.30
+Taharua,1,Taupo District,57,
+Tahawai,31,Western Bay of Plenty District,1707,18.16
+Tahekeroa,58,Auckland,3801,15.26
+Tahuna Hills,28,Nelson City,2247,12.46
+Tahunanui,66,Nelson City,2100,31.43
+Tahuroa,73,Matamata-Piako District,2652,27.53
+Taiaroa-Cape Saunders,8,Dunedin City,474,16.88
+Taieri,64,Dunedin City,2922,21.90
+Taihape,63,Rangitikei District,1509,41.75
+Taipa Bay-Mangonui,136,Far North District,1662,81.83
+Tairua,45,Thames-Coromandel District,1227,36.67
+Taita North,133,Lower Hutt City,2610,50.96
+Taita South,177,Lower Hutt City,2928,60.45
+Taitapu,13,Selwyn District,624,20.83
+Taitville,9,Wellington City,450,20.00
+Takaka,29,Tasman District,1236,23.46
+Takanini North,370,Auckland,3678,100.60
+Takanini South,923,Auckland,4563,202.28
+Takanini West,199,Auckland,4632,42.96
+Takapau,12,Central Hawke's Bay District,522,22.99
+Takapu,1,Wellington City,303,3.30
+Takapuna Central,166,Auckland,3144,52.80
+Takaro,439,Palmerston North City,5253,83.57
+Tamahere-Tauwhare,95,Waikato District,5628,16.88
+Tamaki,187,Auckland,4494,41.61
+Tamaki Strait,2,Auckland,18,
+Tamarau,135,Gisborne District,2265,59.60
+Tamatea North,110,Napier City,2481,44.34
+Tamatea South,80,Napier City,2559,31.26
+Taneatua,35,Whakatane District,783,44.70
+Tangimoana,6,Manawatu District,198,30.30
+Tangiwai,37,Ruapehu District,1221,30.30
+Tangoio,20,Hastings District,699,28.61
+Tangutu,86,Auckland,3138,27.41
+Tapanui,14,Clutha District,726,19.28
+Tapapa,27,South Waikato District,999,27.03
+Tapawera,5,Tasman District,393,12.72
+Taradale North,106,Napier City,5226,20.28
+Taradale South,93,Napier City,5433,17.12
+Taramakau,6,Westland District,240,25.00
+Tarawera,34,Rotorua District,1440,23.61
+Target Road,136,Auckland,6648,20.46
+Tarndale-Rakauroa,36,Gisborne District,1488,24.19
+Tarrangower,27,Ruapehu District,1152,23.44
+Tatua,11,Taupo District,288,38.19
+Tauhara,173,Taupo District,4113,42.06
+Tauhoa-Puhoi,71,Auckland,4560,15.57
+Taumarunui Central,170,Ruapehu District,2274,74.76
+Taupaki,30,Auckland,879,34.13
+Taupiri Community,19,Waikato District,417,45.56
+Taupo Central,356,Taupo District,3573,99.64
+Taupo East,5,Taupo District,6,
+Tauranga Central,410,Tauranga City,2226,184.19
+Tauranga City-Marinas,5,Tauranga City,69,
+Tauranga Hospital,157,Tauranga City,1881,83.47
+Tauranga South,273,Tauranga City,4344,62.85
+Tawa Central,94,Wellington City,4377,21.48
+Tawa South,139,Wellington City,3567,38.97
+Tawhai,62,Lower Hutt City,3345,18.54
+Tawhero,62,Wanganui District,1815,34.16
+Tawhiti,15,South Taranaki District,729,20.58
+Te Akau,16,Waikato District,930,17.20
+Te Anau,53,Southland District,1911,27.73
+Te Aroha,125,Matamata-Piako District,3906,32.00
+Te Atatu Central,205,Auckland,4923,41.64
+Te Awamutu Central,191,Waipa District,3321,57.51
+Te Awamutu East,131,Waipa District,2769,47.31
+Te Awamutu South,232,Waipa District,2913,79.64
+Te Awamutu West,20,Waipa District,1305,15.33
+Te Hapara,237,Gisborne District,4380,54.11
+Te Hihi,18,Whangarei District,1152,15.62
+Te Horo,11,Kapiti Coast District,807,13.63
+Te Kaha,5,Opotiki District,387,12.92
+Te Kainga,39,Wellington City,3768,10.35
+Te Karaka,7,Gisborne District,483,14.49
+Te Kauwhata,76,Waikato District,1473,51.60
+Te Kawa,5,Otorohanga District,450,11.11
+Te Kopuru,10,Kaipara District,465,21.51
+Te Kowhai,16,Waikato District,1512,10.58
+Te Kuiti,261,Waitomo District,4218,61.88
+Te Marua,31,Upper Hutt City,1152,26.91
+Te Mata,101,Hastings District,3624,27.87
+Te Mata Hills,26,Hastings District,1005,25.87
+Te Maunga,123,Tauranga City,4743,25.93
+Te Pahu,9,Waipa District,1272,7.08
+Te Papapa,164,Auckland,3384,48.46
+Te Poi,15,Matamata-Piako District,801,18.73
+Te Puke East,211,Western Bay of Plenty District,4488,47.01
+Te Puke West,122,Western Bay of Plenty District,3006,40.59
+Te Puna,109,Western Bay of Plenty District,2439,44.69
+Te Puru-Thornton Bay,20,Thames-Coromandel District,846,23.64
+Te Rahu,17,Waipa District,900,18.89
+Te Rapa,370,Hamilton City,339,1091.45
+Te Rapa North,27,Hamilton City,150,180.00
+Te Rerenga,128,Thames-Coromandel District,4107,31.17
+Te Reti,24,Tauranga City,1665,14.41
+Te Rore,4,Waipa District,420,9.52
+Te Teko,15,Whakatane District,486,30.86
+Te Uku,54,Waikato District,1896,28.48
+Te Waewae,27,Southland District,1380,19.57
+Te Wharau,26,Carterton District,1719,15.13
+Temple View,34,Hamilton City,1179,28.84
+Templeton,29,Christchurch City,1791,16.19
+Temuka,76,Timaru District,4050,18.77
+Terrace End,183,Palmerston North City,2967,61.68
+Teviot,13,Central Otago District,1041,12.49
+The Brook,9,Nelson City,1401,6.42
+The Wood,72,Nelson City,2865,25.13
+Thorndon-Tinakori Road,283,Wellington City,4125,68.61
+Three Kings,368,Auckland,5430,67.77
+Three Mile Bush,9,Whangarei District,999,9.01
+Tidal-Eastern Bays,5,Auckland,0,
+Tidal-Tamaki,1,Auckland,3,
+Tidal-Waitemata Harbour,3,Auckland,0,
+Tikipunga East,81,Whangarei District,2934,27.61
+Tikipunga West,256,Whangarei District,2997,85.42
+Tikitere,105,Rotorua District,2613,40.18
+Tikokino,26,Central Hawke's Bay District,2730,9.52
+Timaru Gardens,22,Timaru District,1518,14.49
+Tiniroto,73,Gisborne District,2007,36.37
+Tinwald,40,Ashburton District,3075,13.01
+Tirau,105,South Waikato District,693,151.52
+Tiroa,1,Waitomo District,48,
+Tirohanga,10,Lower Hutt City,1164,8.59
+Tisbury,2,Invercargill City,285,7.02
+Titahi Bay North,93,Porirua City,2457,37.85
+Titahi Bay South,126,Porirua City,3564,35.35
+Titirangi South,60,Auckland,3468,17.30
+Toetoes,30,Southland District,1647,18.21
+Toi Toi,19,Nelson City,1665,11.41
+Tokaanu,21,Taupo District,195,107.69
+Tokanui,40,Waipa District,444,90.09
+Toko,9,Stratford District,1188,7.58
+Tokomaru,9,Horowhenua District,549,16.39
+Tokomaru Bay,16,Gisborne District,393,40.71
+Tokorangi-Hiwinui,57,Manawatu District,2403,23.72
+Tokoroa Central,253,South Waikato District,720,351.39
+Tolaga Bay,31,Gisborne District,768,40.36
+Tongariro,33,Taupo District,501,65.87
+Torbay,48,Auckland,4902,9.79
+Totara Heights,134,Auckland,6021,22.26
+Totara Park,28,Upper Hutt City,2874,9.74
+Trafalgar,291,Nelson City,477,610.06
+Travis,64,Christchurch City,2184,29.30
+Travis Wetland,143,Christchurch City,4794,29.83
+Trentham North,122,Upper Hutt City,2940,41.50
+Trentham South,159,Upper Hutt City,1131,140.58
+Trents-Ladbrooks,56,Selwyn District,1710,32.75
+Trident,212,Whakatane District,3105,68.28
+Tuahiwi,42,Waimakariri District,1128,37.23
+Tuai,2,Wairoa District,219,9.13
+Tuakau,99,Waikato District,4185,23.66
+Tuamarina,25,Marlborough District,1122,22.28
+Tuapeka,25,Clutha District,1587,15.75
+Tuatapere,15,Southland District,558,26.88
+Tuff Crater,185,Auckland,4395,42.09
+Turanga,39,Auckland,2124,18.36
+Turangi,344,Taupo District,2955,116.41
+Turitea,44,Palmerston North City,1878,23.43
+Turua,26,Hauraki District,1317,19.74
+Tutira,15,Hastings District,585,25.64
+Tuturumuri,8,South Wairarapa District,390,20.51
+Twizel Community,29,Mackenzie District,1137,25.51
+Twyford,55,Hastings District,1065,51.64
+University,433,Hamilton City,5610,77.18
+Unsworth Heights,38,Auckland,5403,7.03
+Upper Aramoho,52,Wanganui District,1986,26.18
+Upper Hutt Central,316,Upper Hutt City,309,1022.65
+Upper Papamoa,51,Western Bay of Plenty District,2169,23.51
+Upper Riccarton,345,Christchurch City,3066,112.52
+Upper Westown,15,New Plymouth District,1575,9.52
+Urenui,4,New Plymouth District,426,9.39
+Urewera,71,Whakatane District,2136,33.24
+Urlich,88,Auckland,2310,38.10
+Utuhina,37,Rotorua District,1374,26.93
+Vauxhall,42,Dunedin City,3882,10.82
+Victoria,410,Rotorua District,1755,233.62
+Vinetown,173,Whangarei District,1482,116.73
+Vipond,18,Auckland,2778,6.48
+Viscount,124,Auckland,3978,31.17
+Vogeltown,17,Wellington City,894,19.02
+Vogeltown West,22,Wellington City,1113,19.77
+Wade Heads,105,Auckland,3228,32.53
+Wadestown,81,Wellington City,3513,23.06
+Waerenga,145,Waikato District,2538,57.13
+Waharoa,26,Matamata-Piako District,465,55.91
+Wai-Iti,54,Tasman District,5427,9.95
+Waiake,61,Auckland,4350,14.02
+Waianiwa,28,Southland District,1968,14.23
+Waiata,60,Auckland,4245,14.13
+Waiau,2,Hurunui District,261,7.66
+Waihao,45,Waimate District,4578,9.83
+Waiheke Island,173,Auckland,8238,21.00
+Waihemo,13,Waitaki District,705,18.44
+Waihi,344,Hauraki District,4527,75.99
+Waihi Beach,45,Western Bay of Plenty District,1935,23.26
+Waiho,4,Westland District,69,
+Waihou Valley-Hupara,97,Far North District,3285,29.53
+Waihou-Walton,82,Matamata-Piako District,3999,20.51
+Waikaia,16,Southland District,1656,9.66
+Waikanae Beach,44,Kapiti Coast District,3048,14.44
+Waikanae East,30,Kapiti Coast District,2175,13.79
+Waikanae Park,36,Kapiti Coast District,1953,18.43
+Waikanae West,87,Kapiti Coast District,3462,25.13
+Waikato Western Hills,79,Waikato District,3978,19.86
+Waikawa,11,Marlborough District,1308,8.41
+Waikiwi,52,Invercargill City,2490,20.88
+Waikouaiti,20,Dunedin City,1122,17.83
+Waikowhai East,92,Auckland,4560,20.18
+Waikowhai West,47,Auckland,3570,13.17
+Waikuku,11,Waimakariri District,903,12.18
+Waima,29,Auckland,2433,11.92
+Waimairi Beach,82,Christchurch City,3336,24.58
+Waimana,20,Whakatane District,576,34.72
+Waimarama,24,Hastings District,1083,22.16
+Waimataitai,135,Timaru District,1230,109.76
+Waimate,68,Waimate District,2775,24.50
+Waimauku,19,Auckland,1035,18.36
+Waimea-Arahura,19,Westland District,651,29.19
+Waimumu North,176,Auckland,5739,30.67
+Waimumu South,93,Auckland,3996,23.27
+Waingawa,9,Carterton District,480,18.75
+Waingongoro,9,South Taranaki District,396,22.73
+Wainoni,129,Christchurch City,2694,47.88
+Wainui,50,Gisborne District,1683,29.71
+Waiohiki,12,Hastings District,354,33.90
+Waiopehu,47,Horowhenua District,1518,30.96
+Waiotahi,90,Opotiki District,2727,33.00
+Waiotira-Springfield,57,Whangarei District,2007,28.40
+Waiouru,62,Ruapehu District,741,83.67
+Waipa Valley,7,Waitomo District,1050,6.67
+Waipahihi,54,Taupo District,1881,28.71
+Waipareira West,11,Auckland,954,11.53
+Waipawa,77,Central Hawke's Bay District,1968,39.13
+Waipu,28,Whangarei District,1668,16.79
+Waipukurau,129,Central Hawke's Bay District,3741,34.48
+Wairakei-Aratiatia,43,Taupo District,606,70.96
+Wairarapa,131,Christchurch City,1833,71.47
+Wairau North,6,Marlborough District,435,13.79
+Wairau South,15,Marlborough District,1527,9.82
+Wairio,8,Southland District,942,8.49
+Wairoa,210,Wairoa District,4050,51.85
+Waitaha,3,Westland District,111,27.03
+Waitahanui,26,Taupo District,414,62.80
+Waitakere,27,Auckland,1968,13.72
+Waitakere West,5,Auckland,606,8.25
+Waitangi,34,Far North District,813,41.82
+Waitangirua,144,Porirua City,4020,35.82
+Waitara East,51,New Plymouth District,2811,18.14
+Waitara West,149,New Plymouth District,3672,40.58
+Waitaramoa,55,Auckland,3927,14.01
+Waitarere,12,Horowhenua District,588,20.41
+Waitati,4,Dunedin City,513,7.80
+Waitoa,6,Matamata-Piako District,306,19.61
+Waitotara,2,South Taranaki District,63,
+Waituna,20,Southland District,1683,11.88
+Waiuku East,217,Auckland,3498,62.04
+Waiuku West,116,Auckland,3102,37.40
+Waiwera,7,Auckland,285,24.56
+Waiwhero,82,Rotorua District,690,118.84
+Waiwhetu North,252,Lower Hutt City,1362,185.02
+Waiwhetu South,86,Lower Hutt City,2601,33.06
+Wakari,56,Dunedin City,3123,17.93
+Wakatipu Basin,8,Queenstown-Lakes District,1104,7.25
+Wakefield,22,Tasman District,2106,10.45
+Wakeling,124,Auckland,3873,32.02
+Waldronville,1,Dunedin City,522,1.92
+Wallacetown,11,Southland District,663,16.59
+Wallaceville,113,Upper Hutt City,2151,52.53
+Walmsley,181,Auckland,3915,46.23
+Waltham,166,Christchurch City,1038,159.92
+Wanaka,179,Queenstown-Lakes District,6471,27.66
+Wanganui Central,104,Wanganui District,1215,85.60
+Wanganui Collegiate,308,Wanganui District,1146,268.76
+Ward,10,Marlborough District,930,10.75
+Warkworth,146,Auckland,3909,37.35
+Warrington,5,Dunedin City,450,11.11
+Washdyke,29,Timaru District,867,33.45
+Washington,52,Nelson City,2883,18.04
+Waterloo East,183,Lower Hutt City,4245,43.11
+Waterloo West,76,Lower Hutt City,882,86.17
+Waterview,180,Auckland,3333,54.01
+Watlington,30,Timaru District,2298,13.05
+Wattle Farm,135,Auckland,7398,18.25
+Waverley,27,South Taranaki District,798,33.83
+Waverley-Glengarry,82,Invercargill City,2289,35.82
+Wawa,26,South Waikato District,711,36.57
+Weiti River,114,Auckland,453,251.66
+Welbourn,53,New Plymouth District,1842,28.77
+Welcome Bay East,62,Tauranga City,3669,16.90
+Welcome Bay West,68,Tauranga City,3582,18.98
+Weld Pass,1,Marlborough District,210,4.76
+Wellsford,77,Auckland,1698,45.35
+Wembley Park,60,Wanganui District,1587,37.81
+Wesley,152,Auckland,2871,52.94
+West End,368,Palmerston North City,4716,78.03
+West Eyreton,63,Waimakariri District,1257,50.12
+West Gore,38,Gore District,2700,14.07
+West Harbour,126,Auckland,4932,25.55
+West Invercargill,53,Invercargill City,126,420.63
+West Melton,267,Selwyn District,7059,37.82
+Westbrook,177,Palmerston North City,3999,44.26
+Westburn,97,Christchurch City,2940,32.99
+Western Heights,216,Rotorua District,3504,61.64
+Western Hills,5,Whangarei District,249,20.08
+Westgate,412,Auckland,1353,304.51
+Westhaven,49,Christchurch City,2409,20.34
+Westlake,417,Auckland,5238,79.61
+Westmere,115,Auckland,5088,22.60
+Westmorland,25,Christchurch City,1836,13.62
+Westown,122,New Plymouth District,3414,35.74
+Westport Rural,20,Buller District,1548,12.92
+Westport Urban,135,Buller District,4035,33.46
+Westshore,56,Napier City,1059,52.88
+Weymouth East,150,Auckland,4992,30.05
+Weymouth West,77,Auckland,4197,18.35
+Whaka,164,Rotorua District,228,719.30
+Whakaki,23,Wairoa District,729,31.55
+Whakarongo,44,Palmerston North City,942,46.71
+Whakatane North,322,Whakatane District,3000,107.33
+Whakatane West,96,Whakatane District,3069,31.28
+Whakatu,34,Hastings District,825,41.21
+Whanawhana,2,Hastings District,231,8.66
+Whangamata,94,Thames-Coromandel District,3471,27.08
+Whangamoa,11,Nelson City,885,12.43
+Whangamomona,8,Stratford District,150,53.33
+Whangapouri Creek,17,Auckland,546,31.14
+Whangarei Central,513,Whangarei District,174,2948.28
+Whareama,39,Masterton District,1680,23.21
+Wharekaka,78,Gisborne District,1791,43.55
+Wharekohe-Oakleigh,44,Whangarei District,3597,12.23
+Wharenui,131,Christchurch City,2577,50.83
+Wharewaka,23,Taupo District,498,46.18
+Whataroa,4,Westland District,285,14.04
+Whataupoko,119,Gisborne District,3642,32.67
+Whatawhata,31,Waikato District,2475,12.53
+Whau Valley,85,Whangarei District,2364,35.96
+Whenuakura,11,South Taranaki District,1065,10.33
+Whenuapai West,269,Auckland,2037,132.06
+Whitianga,204,Thames-Coromandel District,4368,46.70
+Whitikahu,40,Waikato District,2115,18.91
+Whitney,121,Marlborough District,4299,28.15
+Wigram,252,Christchurch City,3615,69.71
+Wilford,250,Lower Hutt City,3363,74.34
+Williams Domain,65,Wanganui District,2136,30.43
+Willis Street-Cambridge Terrace,1549,Wellington City,7329,211.35
+Wilton,45,Wellington City,2049,21.96
+Winchester,5,Timaru District,264,18.94
+Windsor,92,Invercargill City,3051,30.15
+Windsor Park,215,Auckland,1908,112.68
+Windy Ridge,57,Auckland,3624,15.73
+Wingatui,26,Dunedin City,1560,16.67
+Winton,52,Southland District,2211,23.52
+Wiri,460,Auckland,3954,116.34
+Witheford,27,Auckland,3132,8.62
+Witherlea,40,Marlborough District,4836,8.27
+Woburn North,74,Lower Hutt City,1299,56.97
+Woburn South,15,Lower Hutt City,390,38.46
+Woodend,53,Waimakariri District,2679,19.78
+Woodend Beach,26,Waimakariri District,510,50.98
+Woodglen,199,Auckland,4566,43.58
+Woodhaugh,29,Dunedin City,798,36.34
+Woodhill,192,Whangarei District,1674,114.70
+Woodlands,7,Southland District,264,26.52
+Woodridge,4,Wellington City,1329,3.01
+Woodville,92,Tararua District,1401,65.67
+Woolston South,145,Christchurch City,2346,61.81
+Woolston West,371,Christchurch City,3405,108.96
+Woolwich,18,Hastings District,36,
+Wyllies Crossing,4,Dunedin City,321,12.46
+Wymondley,36,Auckland,1185,30.38
+Wyndham,5,Southland District,534,9.36
+Yaldhurst,409,Christchurch City,1386,295.09
+Yatton Park,111,Tauranga City,2403,46.19

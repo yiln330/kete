@@ -636,11 +636,80 @@ button:disabled { opacity: 0.65; cursor: wait; }
 
 /* Lists, results, forms */
 .list { display: flex; flex-direction: column; gap: 12px; }
-.result, .fav { padding: 16px 18px 14px; transition: border-color 0.14s ease; }
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.result, .fav { padding: 16px 18px 14px; transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease; }
 .result:hover, .fav:hover { border-color: #d1d5db; }
+.result.active-card {
+  background: #effcf6;
+  border-color: var(--mint-border);
+  box-shadow: 0 0 0 2px rgba(13, 147, 115, 0.14);
+}
+.result.dismissed.active-card {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+  box-shadow: 0 0 0 2px rgba(107, 114, 128, 0.14);
+}
 .result-main { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .result-info { flex: 1; min-width: 0; }
+.result-badges-row { margin-top: 6px; gap: 6px; }
+.pill { white-space: nowrap; }
+.listed-date { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--subtle); }
 .result-aside { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.result-aside-btns { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+.dismiss-btn {
+  background: #fff;
+  color: var(--subtle);
+  border: 1px solid var(--line);
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+.dismiss-btn svg { width: 16px; height: 16px; }
+.dismiss-btn:hover {
+  background: var(--surface);
+  border-color: #d1d5db;
+  color: var(--ink);
+  transform: scale(1.05);
+}
+.dismiss-btn.on {
+  background: var(--line);
+  border-color: #d1d5db;
+  color: var(--ink-2);
+}
+.result.dismissed {
+  background: var(--surface);
+  border-color: var(--line-soft);
+}
+.result.dismissed .result-title,
+.result.dismissed .title-link,
+.result.dismissed .meta {
+  color: var(--subtle);
+}
+.result.dismissed .pill,
+.result.dismissed .chip {
+  background: var(--line-soft);
+  color: var(--subtle);
+  border-color: var(--line);
+}
+.result.dismissed .result-thumb img {
+  filter: grayscale(100%);
+  opacity: 0.45;
+}
 .result-thumb {
   display: block;
   width: 144px;

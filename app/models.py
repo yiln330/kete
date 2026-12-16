@@ -72,6 +72,7 @@ class Property(Base):
     flood_detail: Mapped[str] = mapped_column(Text, default="")
     crime_level: Mapped[str] = mapped_column(String(24), default="unknown")
     crime_detail: Mapped[str] = mapped_column(Text, default="")
+    delisted: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 

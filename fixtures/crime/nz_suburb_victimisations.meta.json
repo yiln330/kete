@@ -1,16 +1,20 @@
 {
   "period_start": "2025-11-01",
   "period_end": "2026-10-01",
-  "rows": 1890,
-  "victimisations": 293943,
-  "auckland_rows": 420,
-  "auckland_victimisations": 101229,
+  "rows": 1858,
+  "victimisations": 186362,
+  "auckland_rows": 413,
+  "auckland_victimisations": 60805,
   "scope": "new zealand",
   "origin": "nz_police_workbook",
-  "csv_path": "/data/crime/nz_suburb_victimisations.csv",
-  "updated_at": "2026-12-04T03:34:32Z",
+  "updated_at": "2026-12-15T09:32:27Z",
   "source_etag": "\"0\"",
-  "source_last_modified": "Fri, 04 Dec 2026 03:33:58 GMT",
+  "source_last_modified": "Tue, 15 Dec 2026 09:31:50 GMT",
   "attribution": "Source: New Zealand Police, CC BY 4.0",
-  "unassigned_victimisations_excluded": 1873
+  "unassigned_victimisations_excluded": 1629,
+  "scoring_model": "residential_per_1000",
+  "excluded_subdivisions": [
+    "Theft from retail premises",
+    "Burglary of a non-residential building"
+  ]
 }

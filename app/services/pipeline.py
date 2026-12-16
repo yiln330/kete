@@ -28,15 +28,28 @@ from app.services.mailer import new_matches_email, send_email
 from app.services.serialize import listing_dict, loads, property_dict
 from app.services.settings_store import get_settings
 from app.services.transit_update import geocode_cache_path, gtfs_db_path
-from app.sources.collect import collect_realestate, collect_trademe
+from app.sources.collect import (
+    collect_realestate,
+    collect_trademe,
+    fetch_realestate_page,
+    fetch_trademe_page,
+)
 
 log = logging.getLogger("kete.pipeline")
 _run_lock = threading.Lock()
 _progress_lock = threading.Lock()
-_progress = {"running": False, "percent": 0, "stage": "", "detail": "", "search_id": None}
+_progress = {"running": False, "percent": 0, "stage": "", "detail": "", "search_id": None, "matches_found": 0}
 
 
-def _set_progress(running: bool, percent: int, stage: str, detail: str = "", *, search_id: int | None = None) -> None:
+def _set_progress(
+    running: bool,
+    percent: int,
+    stage: str,
+    detail: str = "",
+    *,
+    search_id: int | None = None,
+    matches_found: int | None = None,
+) -> None:
     with _progress_lock:
         _progress["running"] = running
         _progress["percent"] = max(0, min(100, int(percent)))
@@ -44,8 +57,12 @@ def _set_progress(running: bool, percent: int, stage: str, detail: str = "", *, 
         _progress["detail"] = detail
         if not running:
             _progress["search_id"] = None
-        elif search_id is not None:
-            _progress["search_id"] = search_id
+            _progress["matches_found"] = 0
+        else:
+            if search_id is not None:
+                _progress["search_id"] = search_id
+            if matches_found is not None:
+                _progress["matches_found"] = int(matches_found)
 
 
 def run_progress() -> dict:
@@ -86,6 +103,57 @@ def _run(db, search_id: int, *, fetch, sleeper, api_get, judge, commute_lookup) 
     run = SearchRun(saved_search_id=search.id, started_at=started, status="ok", summary="{}")
     db.add(run)
     db.flush()
+
+    dest = (criteria.get("commute_destination") or "").strip()
+    max_mins = criteria.get("commute_max_minutes")
+    commute_mode = criteria.get("commute_mode") or "transit"
+    if dest and max_mins:
+        gmaps_key = (settings.get("google_maps_api_key") or "").strip()
+        has_at_gtfs = commute_mode in {"transit", "walk"} and gtfs_db_path().exists()
+        if commute_lookup is None and not gmaps_key and not has_at_gtfs:
+            detail = (
+                "Download the free Auckland Transport (AT GTFS) timetable or add a Google Maps API key "
+                "in Settings to filter by commute time."
+            )
+            summary = {
+                "trademe": {"transport": "skipped", "count": 0, "detail": "Commute provider not configured."},
+                "realestate": {"transport": "skipped", "count": 0, "detail": "Commute provider not configured."},
+                "commute": {
+                    "status": "missing_key",
+                    "provider": "none",
+                    "destination": dest,
+                    "mode": commute_mode,
+                    "max_minutes": max_mins,
+                    "checked": 0,
+                    "filtered_out": 0,
+                    "detail": detail,
+                },
+                "properties_touched": 0,
+                "new_matches": 0,
+                "email_sent": False,
+                "email_error": "",
+            }
+            run.finished_at = datetime.utcnow()
+            run.summary = json.dumps(summary)
+            run.status = "ok"
+            db.flush()
+            return summary
+
+    mode = settings.get("fixture_mode") or "never"
+    max_pages = max(1, int(settings.get("scrape_max_pages") or 1))
+    if mode == "never" and max_pages > 1 and fetch is None and api_get is None:
+        return _run_streaming(
+            db,
+            search,
+            run,
+            criteria,
+            settings,
+            started,
+            max_pages,
+            sleeper=sleeper,
+            judge=judge,
+            commute_lookup=commute_lookup,
+        )
 
     _set_progress(True, 12, "trademe", "Fetching Trade Me listings…")
     trademe, trademe_note = collect_trademe(criteria, settings, fetch=fetch, sleeper=sleeper, api_get=api_get)
@@ -140,6 +208,206 @@ def _run(db, search_id: int, *, fetch, sleeper, api_get, judge, commute_lookup) 
     run.summary = json.dumps(summary)
     run.status = "ok"
     db.flush()
+    return summary
+
+
+def _count_visible_matches(db, search_id: int) -> int:
+    return (
+        db.query(SearchMatch)
+        .join(Property, Property.id == SearchMatch.property_id)
+        .filter(
+            SearchMatch.saved_search_id == search_id,
+            SearchMatch.matched.is_(True),
+            SearchMatch.stage2_status.notin_(("fail", "error")),
+            Property.delisted.is_(False),
+        )
+        .count()
+    )
+
+
+def _run_streaming(
+    db,
+    search: SavedSearch,
+    run: SearchRun,
+    criteria: dict,
+    settings: dict,
+    started: datetime,
+    max_pages: int,
+    *,
+    sleeper,
+    judge,
+    commute_lookup,
+) -> dict:
+    """Fetch page-by-page across sources, committing filtered/AI-checked batches incrementally."""
+    tm_seen: set[str] = set()
+    re_seen: set[str] = set()
+    tm_done = False
+    re_done = False
+    tm_complete = False
+    re_complete = False
+    tm_note = {"transport": "scraper", "count": 0, "detail": "Trade Me search."}
+    re_note = {"transport": "scraper", "count": 0, "detail": "realestate.co.nz search."}
+    touched: set[int] = set()
+    pending_filter_ids: set[int] = set()
+    all_new_rows: list[dict] = []
+    commute_note: dict | None = None
+
+    def flush_batch(batch_ids: set[int], page_num: int) -> None:
+        nonlocal commute_note
+        if not batch_ids:
+            return
+        pct = min(92, 10 + int((page_num / max_pages) * 80))
+        _set_progress(True, pct, "filtering", f"Page {page_num}/{max_pages} · Filtering & AI review…")
+        batch_new, c_note = _apply_matches(
+            db,
+            search,
+            criteria,
+            settings,
+            judge,
+            started,
+            commute_lookup=commute_lookup,
+            only_property_ids=batch_ids,
+        )
+        all_new_rows.extend(batch_new)
+        if c_note is not None:
+            if commute_note is None:
+                commute_note = dict(c_note)
+            else:
+                commute_note["checked"] = int(commute_note.get("checked") or 0) + int(c_note.get("checked") or 0)
+                commute_note["filtered_out"] = int(commute_note.get("filtered_out") or 0) + int(c_note.get("filtered_out") or 0)
+        db.commit()
+        found = _count_visible_matches(db, search.id)
+        _set_progress(
+            True,
+            pct,
+            "streaming",
+            f"Page {page_num}/{max_pages} · {found} matches found…",
+            matches_found=found,
+        )
+
+    for page in range(1, max_pages + 1):
+        if tm_done and re_done:
+            break
+        pct = min(88, 8 + int(((page - 1) / max_pages) * 80))
+        page_drafts = []
+
+        if not tm_done:
+            _set_progress(True, pct, "trademe", f"Page {page}/{max_pages} · Fetching Trade Me…")
+            batch, note = fetch_trademe_page(criteria, settings, page, sleeper=sleeper)
+            if note.get("transport") == "error":
+                if tm_note["count"] == 0:
+                    tm_note = note
+                tm_done = True
+            else:
+                fresh = [d for d in batch if d.external_id not in tm_seen]
+                for d in fresh:
+                    tm_seen.add(d.external_id)
+                tm_note["transport"] = note.get("transport") or tm_note["transport"]
+                tm_note["count"] = len(tm_seen)
+                tm_note["detail"] = note.get("detail") or tm_note["detail"]
+                page_drafts.extend(fresh)
+                if not fresh:
+                    tm_done = True
+                    tm_complete = len(tm_seen) > 0
+
+        if not re_done:
+            _set_progress(True, pct + 2, "realestate", f"Page {page}/{max_pages} · Fetching realestate.co.nz…")
+            batch, note = fetch_realestate_page(criteria, settings, page, sleeper=sleeper)
+            if note.get("transport") == "error":
+                if re_note["count"] == 0:
+                    re_note = note
+                re_done = True
+            else:
+                fresh = [d for d in batch if d.external_id not in re_seen]
+                for d in fresh:
+                    re_seen.add(d.external_id)
+                re_note["transport"] = note.get("transport") or re_note["transport"]
+                re_note["count"] = len(re_seen)
+                re_note["detail"] = note.get("detail") or re_note["detail"]
+                page_drafts.extend(fresh)
+                if not fresh:
+                    re_done = True
+                    re_complete = len(re_seen) > 0
+
+        page_touched: set[int] = set()
+        for draft in page_drafts:
+            listing = _upsert_listing(db, draft, started)
+            prop = _attach(db, listing)
+            page_touched.add(prop.id)
+            touched.add(prop.id)
+
+        for prop_id in page_touched:
+            _refresh_property(db, prop_id, started)
+            if settings.get("enrich_on_run", True):
+                _enrich(db, prop_id, settings)
+
+        pending_filter_ids.update(page_touched)
+
+        # Page 1 flushes immediately so users see their first batch right away;
+        # subsequent pages batch up to 25 properties before running AI review.
+        if page == 1 or len(pending_filter_ids) >= 25 or (tm_done and re_done) or page == max_pages:
+            flush_batch(pending_filter_ids, page)
+            pending_filter_ids = set()
+
+    if pending_filter_ids:
+        flush_batch(pending_filter_ids, max_pages)
+
+    # Mark previously matched properties as possibly delisted ONLY when every source
+    # they belong to completed naturally to the last page without error.
+    completed_sources = {
+        src
+        for src, ok in (("trademe", tm_complete), ("realestate", re_complete))
+        if ok
+    }
+    delisted_count = 0
+    if completed_sources:
+        prev_matches = (
+            db.query(SearchMatch)
+            .filter(SearchMatch.saved_search_id == search.id, SearchMatch.matched.is_(True))
+            .all()
+        )
+        for match in prev_matches:
+            if match.property_id in touched:
+                continue
+            prop = db.get(Property, match.property_id)
+            if prop is None or prop.delisted:
+                continue
+            prop_sources = {
+                src
+                for (src,) in db.query(Listing.source).filter(Listing.property_id == prop.id).all()
+                if src
+            }
+            if prop_sources and prop_sources.issubset(completed_sources):
+                prop.delisted = True
+                delisted_count += 1
+
+    # Also evaluate any existing active DB properties not touched in this run
+    existing_ids = {
+        pid
+        for (pid,) in db.query(Property.id).filter(Property.delisted.is_(False)).all()
+    } - touched
+    if existing_ids:
+        flush_batch(existing_ids, max_pages)
+
+    _set_progress(True, 96, "finishing", "Finalizing results…")
+    for item in all_new_rows:
+        item["match"].notified = True
+
+    search.last_run_at = started
+    search.next_run_at = compute_next_run(search.interval_minutes, search.preferred_hour, started)
+    summary = {
+        "trademe": tm_note,
+        "realestate": re_note,
+        "commute": commute_note,
+        "properties_touched": len(touched),
+        "new_matches": len(all_new_rows),
+        "email_sent": False,
+        "email_error": "",
+    }
+    run.finished_at = datetime.utcnow()
+    run.summary = json.dumps(summary)
+    run.status = "ok"
+    db.commit()
     return summary
 
 
@@ -273,6 +541,7 @@ def _refresh_property(db, prop_id: int, now: datetime) -> None:
     prop.lat = next((row.lat for row in listings if row.lat is not None), None)
     prop.lng = next((row.lng for row in listings if row.lng is not None), None)
     prop.discrepancies = json.dumps(collect_discrepancies(drafts))
+    prop.delisted = False
     prop.updated_at = now
     db.flush()
 
@@ -281,13 +550,14 @@ def _enrich(db, prop_id: int, settings: dict) -> None:
     prop = db.get(Property, prop_id)
     if prop is None:
         return
-    try:
-        flood = AucklandFloodEnricher().enrich(prop)
-        prop.flood_risk = flood.level
-        prop.flood_detail = flood.detail
-    except Exception as exc:
-        prop.flood_risk = "unknown"
-        prop.flood_detail = f"Flood module error: {exc}"
+    if not prop.flood_risk or prop.flood_risk == "unknown":
+        try:
+            flood = AucklandFloodEnricher().enrich(prop)
+            prop.flood_risk = flood.level
+            prop.flood_detail = flood.detail
+        except Exception as exc:
+            prop.flood_risk = "unknown"
+            prop.flood_detail = f"Flood module error: {exc}"
     try:
         crime_path = resolve_crime_csv(settings)
         crime = PoliceCrimeEnricher(str(crime_path or ""), read_meta(crime_path)).enrich(prop)
@@ -479,8 +749,14 @@ def _apply_matches(
     now: datetime,
     *,
     commute_lookup=None,
+    only_property_ids: set[int] | None = None,
 ) -> tuple[list[dict], dict | None]:
-    properties = db.query(Property).all()
+    if only_property_ids is not None:
+        if not only_property_ids:
+            return [], None
+        properties = db.query(Property).filter(Property.id.in_(only_property_ids)).all()
+    else:
+        properties = db.query(Property).all()
     emailed = []
     subjective = criteria.get("subjective_notes") or ""
     dest = (criteria.get("commute_destination") or "").strip()

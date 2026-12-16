@@ -36,27 +36,71 @@ def trademe_api_params(criteria: dict, page: int, rows: int) -> dict:
     return params
 
 
+_TRADEME_REGION_SLUGS = {
+    "auckland": "auckland",
+    "wellington": "wellington",
+    "christchurch": "canterbury/christchurch-city",
+    "canterbury": "canterbury",
+    "hamilton": "waikato/hamilton",
+    "waikato": "waikato",
+    "tauranga": "bay-of-plenty/tauranga",
+    "dunedin": "otago/dunedin",
+    "queenstown": "otago/queenstown-lakes",
+    "nelson": "nelson-tasman/nelson",
+    "napier": "hawkes-bay/napier",
+}
+
+_REALESTATE_REGION_SLUGS = {
+    "auckland": "auckland",
+    "wellington": "wellington",
+    "christchurch": "canterbury/christchurch-city",
+    "canterbury": "canterbury",
+    "hamilton": "waikato/hamilton-city",
+    "waikato": "waikato",
+    "tauranga": "bay-of-plenty/tauranga-city",
+    "dunedin": "otago/dunedin-city",
+    "queenstown": "central-otago-lakes-district/queenstown-lakes",
+    "nelson": "nelson-bays/nelson-city",
+    "napier": "hawkes-bay/napier-city",
+}
+
+
+def _single_region_key(criteria: dict) -> str:
+    raw = [str(a).strip().lower() for a in (criteria.get("areas") or []) if str(a).strip()]
+    if len(raw) == 1:
+        return raw[0]
+    return ""
+
+
 def trademe_page_url(criteria: dict, page: int = 1) -> str:
     params = {"page": page}
+    if criteria.get("budget_max_weekly"):
+        params["price_max"] = int(criteria["budget_max_weekly"])
+    if criteria.get("budget_min_weekly"):
+        params["price_min"] = int(criteria["budget_min_weekly"])
+    if criteria.get("bedrooms_min") is not None:
+        params["bedrooms_min"] = int(criteria["bedrooms_min"])
+    region_slug = _TRADEME_REGION_SLUGS.get(_single_region_key(criteria))
+    if region_slug:
+        return f"https://www.trademe.co.nz/a/property/residential/rent/{region_slug}?" + urlencode(params)
     areas = " ".join(criteria.get("areas") or [])
     if areas:
         params["search_string"] = areas
-    if criteria.get("budget_max_weekly"):
-        params["price_max"] = int(criteria["budget_max_weekly"])
-    if criteria.get("bedrooms_min") is not None:
-        params["bedrooms_min"] = int(criteria["bedrooms_min"])
     return "https://www.trademe.co.nz/a/property/residential/rent/search?" + urlencode(params)
 
 
 def realestate_page_url(criteria: dict, page: int = 1) -> str:
     params = {"page": page}
+    if criteria.get("budget_max_weekly"):
+        params["maxpr"] = int(criteria["budget_max_weekly"])
+    if criteria.get("bedrooms_min") is not None:
+        params["bedrooms"] = int(criteria["bedrooms_min"])
+    region_slug = _REALESTATE_REGION_SLUGS.get(_single_region_key(criteria))
+    if region_slug:
+        return f"https://www.realestate.co.nz/residential/rental/{region_slug}?" + urlencode(params)
     areas = " ".join(criteria.get("areas") or [])
     if areas:
         params["keywords"] = areas
-    if criteria.get("budget_max_weekly"):
-        params["maxprice"] = int(criteria["budget_max_weekly"])
-    if criteria.get("bedrooms_min") is not None:
-        params["bedrooms"] = int(criteria["bedrooms_min"])
     return "https://www.realestate.co.nz/residential/rental?" + urlencode(params)
 
 
@@ -234,3 +278,61 @@ def collect_realestate(criteria: dict, settings: dict, fetch=None, sleeper=None)
             len(drafts),
             f"Live realestate.co.nz fetch was blocked or empty, so recorded fixtures were used ({_short_error(exc)}).",
         )
+
+
+def fetch_trademe_page(criteria: dict, settings: dict, page: int, *, fetch=None, sleeper=None, api_get=None) -> tuple[list, dict]:
+    """Fetch and parse a single page of Trade Me rental results."""
+    fetch = fetch or fetch_html
+    sleeper = sleeper or polite_wait
+    delay = float(settings.get("scrape_delay_seconds") or 3)
+    key = (settings.get("trademe_consumer_key") or "").strip()
+
+    if key:
+        try:
+            rows = 50 if (settings.get("trademe_consumer_secret") or "").strip() else 25
+            params = trademe_api_params(criteria, page, rows)
+            if api_get:
+                payload = api_get("https://api.trademe.co.nz/v1/Search/Property/Rental.json", params)
+            else:
+                sleeper(delay)
+                payload = _live_api(params, settings)
+            batch = parse_trademe_api(payload if isinstance(payload, dict) else {})
+            for draft in batch:
+                draft.acquisition = "api"
+                draft.fixture = False
+            return batch, _note("api", len(batch), "Trade Me Rental search API.")
+        except Exception as exc:
+            if (settings.get("fixture_mode") or "never") == "never":
+                return [], _note("error", 0, f"Trade Me API failed: {exc}")
+
+    try:
+        sleeper(delay)
+        url = trademe_page_url(criteria, page)
+        html = fetch(url)
+        if is_blocked(html):
+            raise RuntimeError("Trade Me returned a block or challenge page")
+        drafts = parse_trademe_html(html, url=url, adaptive=True)
+        for draft in drafts:
+            draft.acquisition = "scraper"
+        return drafts, _note("scraper", len(drafts), "Scrapling fetch of Trade Me search HTML.")
+    except Exception as exc:
+        return [], _note("error", 0, str(exc))
+
+
+def fetch_realestate_page(criteria: dict, settings: dict, page: int, *, fetch=None, sleeper=None) -> tuple[list, dict]:
+    """Fetch and parse a single page of realestate.co.nz rental results."""
+    fetch = fetch or fetch_html
+    sleeper = sleeper or polite_wait
+    delay = float(settings.get("scrape_delay_seconds") or 3)
+    try:
+        sleeper(delay)
+        url = realestate_page_url(criteria, page)
+        html = fetch(url)
+        if is_blocked(html):
+            raise RuntimeError("realestate.co.nz returned a block or challenge page")
+        drafts = parse_realestate_html(html, url=url, adaptive=True)
+        for draft in drafts:
+            draft.acquisition = "scraper"
+        return drafts, _note("scraper", len(drafts), "Scrapling fetch of realestate.co.nz search HTML.")
+    except Exception as exc:
+        return [], _note("error", 0, str(exc))

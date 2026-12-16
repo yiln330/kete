@@ -17,10 +17,20 @@ from app.services.settings_store import seed_settings
 log = logging.getLogger("kete")
 
 
+def _ensure_columns() -> None:
+    from sqlalchemy import text
+
+    with engine.begin() as conn:
+        cols = {row[1] for row in conn.execute(text("PRAGMA table_info(properties)"))}
+        if "delisted" not in cols:
+            conn.execute(text("ALTER TABLE properties ADD COLUMN delisted BOOLEAN NOT NULL DEFAULT 0"))
+
+
 def init_db() -> None:
     from app import models  # noqa: F401
 
     Base.metadata.create_all(engine)
+    _ensure_columns()
     db = SessionLocal()
     try:
         seed_settings(db)

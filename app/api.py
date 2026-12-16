@@ -68,11 +68,13 @@ def _search_or_404(db: Session, search_id: int) -> SavedSearch:
 def _decorate(db: Session, row: SavedSearch) -> dict:
     new_count = (
         db.query(SearchMatch)
+        .join(Property, Property.id == SearchMatch.property_id)
         .filter(
             SearchMatch.saved_search_id == row.id,
             SearchMatch.matched.is_(True),
             SearchMatch.seen.is_(False),
-            SearchMatch.stage2_status != "fail",
+            SearchMatch.stage2_status.notin_(("fail", "error")),
+            Property.delisted.is_(False),
         )
         .count()
     )
@@ -306,7 +308,7 @@ def run_search(search_id: int, db: Session = Depends(get_db)):
 @router.get("/searches/{search_id}/results")
 def results(
     search_id: int,
-    sort: str = "newest",
+    sort: str = "fetched",
     only_new: str = "false",
     include_rejected: str = "false",
     max_rent: float | None = None,
@@ -380,7 +382,7 @@ def query_results(db, search_id, sort, only_new, include_rejected, max_rent, q) 
         if not stage2_visible(match.stage2_status, include_rejected=include_rejected):
             continue
         prop = db.get(Property, match.property_id)
-        if prop is None:
+        if prop is None or prop.delisted:
             continue
         listings = db.query(Listing).filter(Listing.property_id == prop.id).all()
         row = match_dict(match, property_dict(prop, listings), favorites.get(prop.id))
@@ -420,8 +422,12 @@ def query_results(db, search_id, sort, only_new, include_rejected, max_rent, q) 
         rows.sort(key=lambda item: (item.get("suburb") or "", item.get("address") or ""))
     elif sort == "safety":
         rows.sort(key=lambda item: (item.get("crime_score") is not None, item.get("crime_score") or 0), reverse=True)
+    elif sort == "listed":
+        rows.sort(key=lambda item: (item.get("listed_at") is not None, item.get("listed_at") or item.get("first_matched_at") or ""), reverse=True)
+    elif sort == "newest":
+        rows.sort(key=lambda item: (item.get("first_matched_at") or "", item.get("id") or 0), reverse=True)
     else:
-        rows.sort(key=lambda item: item.get("first_matched_at") or "", reverse=True)
+        rows.sort(key=lambda item: (item.get("first_matched_at") or "", item.get("id") or 0))
     return rows
 
 
@@ -482,8 +488,10 @@ def _enrich_favorite(db: Session, fav_dict: dict, search_id: int | None = None) 
     if prop is not None:
         fav_dict["flood_risk"] = prop.flood_risk
         fav_dict["flood_detail"] = prop.flood_detail
+        fav_dict["delisted"] = bool(prop.delisted)
     else:
         fav_dict["flood_detail"] = snap_prop.get("flood_detail") or ""
+        fav_dict["delisted"] = False
 
     if dest and target_obj:
         cached = db.get(CommuteCache, commute_cache_key(target_obj, dest, commute_mode))

@@ -44,7 +44,7 @@ jobs:
               head = client.head(WORKBOOK_URL)
               etag = head.headers.get("etag", "")
               last_mod = head.headers.get("last-modified", "")
-              if etag and etag == prev.get("source_etag") and (outdir / "nz_suburb_victimisations.csv").exists():
+              if etag and etag == prev.get("source_etag") and prev.get("scoring_model") == "residential_per_1000" and (outdir / "nz_suburb_victimisations.csv").exists():
                   print("NZ Police workbook unchanged (ETag match). Skipping rebuild.")
                   raise SystemExit(0)
 
@@ -72,6 +72,8 @@ jobs:
               "source_last_modified": last_mod,
               "attribution": "Source: New Zealand Police, CC BY 4.0",
               "unassigned_victimisations_excluded": built["unassigned_victimisations_excluded"],
+              "scoring_model": built.get("scoring_model", "residential_per_1000"),
+              "excluded_subdivisions": built.get("excluded_subdivisions", []),
           }
           meta_file.write_text(json.dumps(record, indent=2), encoding="utf-8")
           print("Rebuilt crime CSV:", record)

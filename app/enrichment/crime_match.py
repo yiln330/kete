@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from difflib import SequenceMatcher
+from statistics import median
 
 from app.enrichment.police_extract import clean_name
 from app.normalize import norm_place
@@ -22,6 +23,47 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "auckland central": ("auckland central east", "auckland central west"),
     "wynyard": ("auckland central west",),
     "viaduct": ("auckland harbourside",),
+    "mount roskill": ("akarana", "wesley", "walmsley", "waikowhai east", "waikowhai west"),
+    "mt roskill": ("akarana", "wesley", "walmsley", "waikowhai east", "waikowhai west"),
+    "greenlane": ("one tree hill east", "one tree hill central", "ellerslie north", "mt st john"),
+    "devonport": ("mt victoria", "stanley bay", "narrow neck"),
+    "belmont": ("seacliffe", "narrow neck", "bayswater"),
+    "beach haven": ("beachhaven north", "beachhaven south"),
+    "milford": ("lake pupuke", "castor bay", "forrest hill"),
+    "chatswood": ("chelsea", "kauri park"),
+    "bayview": ("glendhu", "glenfield north"),
+    "hillcrest": ("sunnybrae", "ocean view", "monarch park"),
+    "morningside": ("st lukes", "st lukes north", "kingsland"),
+    "western springs": ("st lukes north", "grey lynn west", "point chevalier east"),
+    "saint marys bay": ("saint marys",),
+    "st marys bay": ("saint marys",),
+    "saint heliers": ("saint heliers",),
+    "saint johns": ("saint johns",),
+    "saint lukes": ("saint lukes", "saint lukes north"),
+    "flat bush": ("ormiston", "mission heights", "baverstock oaks", "donegal park"),
+    "botany downs": ("millhouse", "kilkenny", "golfland"),
+    "east tamaki": ("highbrook", "greenmount", "ferguson"),
+    "farm cove": ("sunnyhills", "pakuranga north"),
+    "totara vale": ("target road", "sunnynook"),
+    "rosedale": ("north harbour east", "north harbour west", "pinehill"),
+    "albany heights": ("albany", "oaktree"),
+    "bucklands beach": ("bucklands beach south", "bucklands and eastern beaches"),
+    "eastern beach": ("bucklands and eastern beaches",),
+    "beachlands": ("beachlands maraetai",),
+    "maraetai": ("beachlands maraetai",),
+    "te atatu peninsula": ("matipo", "te atatu central"),
+    "te atatu south": ("edmonton", "glendene north", "glendene south"),
+    "titirangi": ("titirangi south", "konini", "kaurilands"),
+    "birkenhead": ("birkenhead east", "chelsea", "kauri park"),
+    "northcote": ("northcote south", "ocean view", "tuff crater"),
+    "northcote point": ("northcote south",),
+    "takapuna": ("takapuna central", "lake pupuke", "hauraki"),
+    "panmure": ("panmure basin", "mt wellington north"),
+    "pt chevalier": ("point chevalier east", "point chevalier south", "point chevalier west"),
+    "pt england": ("point england",),
+    "conifer grove": ("takanini west", "pahurehure"),
+    "karaka": ("hingaia", "drury"),
+    "manukau": ("manukau central", "wiri"),
 }
 
 
@@ -30,6 +72,8 @@ class AreaCount:
     name: str
     key: str
     count: int
+    population: int | None = None
+    rate_per_1000: float | None = None
 
 
 @dataclass(frozen=True)
@@ -37,6 +81,7 @@ class SuburbMatch:
     areas: tuple[AreaCount, ...]
     count: int
     how: str
+    rate_per_1000: float | None = None
 
     @property
     def label(self) -> str:
@@ -82,4 +127,7 @@ def match_areas(suburb: str, areas: list[AreaCount]) -> SuburbMatch | None:
 
 def _pack(areas: list[AreaCount], how: str) -> SuburbMatch:
     ordered = tuple(sorted(areas, key=lambda area: area.name.casefold()))
-    return SuburbMatch(ordered, sum(area.count for area in ordered), how)
+    med_count = int(round(median(area.count for area in ordered)))
+    rates = [area.rate_per_1000 for area in ordered if area.rate_per_1000 is not None]
+    med_rate = round(float(median(rates)), 2) if rates else None
+    return SuburbMatch(ordered, med_count, how, med_rate)

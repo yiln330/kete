@@ -22,7 +22,7 @@ DEFAULT_CHAIN = [
         "id": "openrouter",
         "label": "OpenRouter free models",
         "provider": "openrouter",
-        "model": "openrouter/google/gemma-2-9b-it:free",
+        "model": "openrouter/openrouter/free",
         "api_key": "",
         "api_base": "",
         "enabled": True,
@@ -85,7 +85,7 @@ def default_settings() -> dict:
         "google_maps_api_key": "",
         "fixture_mode": "never",
         "scrape_delay_seconds": 3,
-        "scrape_max_pages": 1,
+        "scrape_max_pages": 20,
         "enrich_on_run": True,
         "smtp_host": os.environ.get("SMTP_HOST", "localhost"),
         "smtp_port": int(os.environ.get("SMTP_PORT", "1025")),
@@ -112,6 +112,10 @@ def get_settings(db) -> dict:
             data[row.key] = json.loads(row.value)
         except json.JSONDecodeError:
             data[row.key] = row.value
+    # Auto-upgrade retired OpenRouter free model so fallback works out of the box
+    for item in data.get("llm_chain") or []:
+        if isinstance(item, dict) and item.get("model") == "openrouter/google/gemma-2-9b-it:free":
+            item["model"] = "openrouter/openrouter/free"
     return data
 
 
