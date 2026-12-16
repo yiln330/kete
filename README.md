@@ -17,7 +17,15 @@ Download the latest installer from [GitHub Releases](https://github.com/yiln330/
 
 All data (SQLite database, API keys, transit timetable, and crime data) stays locally on your machine:
 - macOS: `~/Library/Application Support/Kete`
-- Windows: `%LOCALAPPDATA%\Kete`
+- Windows: `%LOCALAPPDATA%\Kete` (automatically cleaned up on uninstall)
+
+## What's New in v1.3.0
+
+- **Residential Per-1,000 Safety Score**: Excludes retail shoplifting (`Theft from retail premises`) and non-residential building burglary (~40% commercial noise), excludes oceanic/inlet/uninhabited areas, joins Stats NZ 2,012 Area Unit population counts for per-1,000-resident rates, uses median instead of sum across multi-unit suburbs, adds 40+ Auckland suburb aliases (`Mount Roskill`, `Greenlane`, `Devonport`, `Milford`, `Flat Bush`, etc.), and updates the monthly GitHub Actions crime extractor.
+- **Progressive Streaming & 25-per-Page Pagination**: Scrapes page by page (default 20 pages/source) using native NZ region URLs (`/rent/auckland`, `/rental/auckland`, etc.), opens Results as soon as the first batch is ready, appends new matches strictly at the tail without jumping existing cards, defaults to `Fetched order` while remembering your chosen sort in `localStorage`, and automatically re-attaches the live progress bar if you refresh mid-search.
+- **Upgraded Result Cards & Instant Interactions**: Dedicated row for `Safety` + `Flood` badges (`white-space: nowrap`), listing date display + sort by listed date, auto-clear `new` badge when opening Trade Me / realestate.co.nz links (preserved on Google Maps clicks), removed `Scraper` label, click-to-highlight active card, `×` dismiss button to gray out unwanted listings, and SQLite WAL mode + optimistic starring so starring never stalls during active searches.
+- **Smarter Filtering, Caching & Delisted Detection**: General `excluded_areas` Stage-1 hard filter (0 AI tokens, auto-filled by Chat AI or editable in the search form), cached flood checks per property on re-runs, upfront guard if a commute filter is set before AT GTFS / Google Maps is configured, OpenRouter default upgraded to `openrouter/openrouter/free`, AI `error` results hidden from normal results instead of leaking unchecked listings, and automatic delisted hiding on completed full scrapes with a `Possibly delisted` badge on Favourites.
+- **Clean Windows Uninstall**: Uninstalling on Windows automatically removes `%LOCALAPPDATA%\Kete`.
 
 ## Run with Docker or Python
 
