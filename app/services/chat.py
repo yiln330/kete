@@ -262,6 +262,7 @@ def _update_search(db, args: dict) -> dict:
         "budget_min_weekly",
         "budget_max_weekly",
         "areas",
+        "excluded_areas",
         "bedrooms_min",
         "bedrooms_max",
         "bathrooms_min",
@@ -764,8 +765,11 @@ def _llm_chat(db, settings, text, searches, active, *, new_thread: bool = False)
         "If THIS chat thread has no search profile yet (empty list below), call create_saved_search once the user states what they want. "
         "Put ONLY standard website-filterable facts into structured fields: budget, real NZ city/suburb names in areas, bedrooms, bathrooms, strict private parking_min, property_types, flood_risk_preference, and commute_destination/commute_mode/commute_max_minutes. "
         "CRITICAL: `areas` must ONLY contain real NZ place names (like 'Auckland' or 'Ponsonby') — NEVER qualifiers like 'Auckland (Outside CBD)'. "
+        "Put excluded suburbs or areas (such as 'outside Auckland CBD / City Centre' -> ['City Centre', 'Auckland CBD']) into `excluded_areas` so Stage 1 excludes them locally at zero token cost. "
         "If the user says street parking is acceptable alongside private parking, do NOT set parking_min (set it to null) because websites often list street-only homes as 0 parking. "
-        "Put ALL other rules that websites cannot filter — such as 'must be outside Auckland CBD / City Centre', flexible parking, pets, furnishing, quiet streets, or natural light — into `subjective_notes` so Stage 2 AI evaluates every scraped listing against them. "
+        "Put ONLY extra/subjective rules that are NOT already covered by structured fields (e.g. flexible parking, pets, furnishing, quiet streets, good natural light) into `subjective_notes`. "
+        "NEVER repeat structured fields (like weekly budget, commute minutes, bedrooms, or parking_min) inside `subjective_notes`. "
+        "When calling `update_saved_search` to change any structured field (e.g. raising budget from $500 to $600), ALWAYS also pass an updated `subjective_notes` with any stale/contradictory text removed so Stage 2 AI never rejects listings using an outdated rule. "
         "Money is weekly NZD. Do not invent listings; call list_results or list_favorites to answer questions about them. "
         "IMPORTANT: Creating or updating criteria does NOT automatically start scraping. NEVER tell the user that you are currently searching or fetching listings for them. "
         "Instead, after creating or updating criteria, ALWAYS remind them clearly that they can click 'Search now' on the right panel to fetch live listings, and click 'View results' on the right to see the matches. "

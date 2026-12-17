@@ -124,6 +124,33 @@ def seed_settings(db) -> None:
     for key, value in default_settings().items():
         if key not in existing:
             db.add(Setting(key=key, value=json.dumps(value)))
+    # One-time migration for upgrades from v1.2.x where scrape_max_pages defaulted to 1
+    if "migrated_v13_pages" not in existing:
+        pages_row = db.get(Setting, "scrape_max_pages")
+        if pages_row is not None:
+            try:
+                if int(json.loads(pages_row.value)) <= 1:
+                    pages_row.value = json.dumps(20)
+            except (ValueError, TypeError, json.JSONDecodeError):
+                pages_row.value = json.dumps(20)
+        db.add(Setting(key="migrated_v13_pages", value=json.dumps(True)))
+    # One-time migration: switch old pre-v1.3 cached Police CSV (raw counts with retail)
+    # back to the new bundled residential per-1,000 CSV (preserves custom user uploads).
+    if "migrated_v13_crime" not in existing:
+        csv_row = db.get(Setting, "crime_csv_path")
+        if csv_row is not None:
+            try:
+                saved_path = str(json.loads(csv_row.value) or "").strip()
+            except (ValueError, TypeError, json.JSONDecodeError):
+                saved_path = ""
+            if saved_path:
+                from pathlib import Path
+                from app.enrichment.crime import read_meta
+
+                meta = read_meta(Path(saved_path))
+                if meta.get("origin") != "upload" and meta.get("scoring_model") != "residential_per_1000":
+                    csv_row.value = json.dumps("")
+        db.add(Setting(key="migrated_v13_crime", value=json.dumps(True)))
 
 
 def save_settings(db, values: dict) -> None:

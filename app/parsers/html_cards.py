@@ -63,7 +63,10 @@ def _text(node) -> str:
 
 
 def _first(card, selector: str, identifier: str, adaptive: bool):
-    found = card.css(selector, identifier=identifier, adaptive=adaptive, auto_save=adaptive)
+    try:
+        found = card.css(selector, identifier=identifier, adaptive=adaptive, auto_save=adaptive) if adaptive else card.css(selector)
+    except Exception:
+        found = card.css(selector)
     return found[0] if found else None
 
 
@@ -82,7 +85,10 @@ def parse_cards(html: str, source: str, selectors: dict, url: str = "", adaptive
         return []
     page = _selector(html, url, adaptive)
     drafts: list[ListingDraft] = []
-    cards = page.css(selectors["card"], identifier=f"{source}:card", adaptive=adaptive, auto_save=adaptive)
+    try:
+        cards = page.css(selectors["card"], identifier=f"{source}:card", adaptive=adaptive, auto_save=adaptive) if adaptive else page.css(selectors["card"])
+    except Exception:
+        cards = page.css(selectors["card"])
     for card in cards:
         external_id = _attr(card, "data-listing-id")
         title_node = _first(card, selectors["title"], f"{source}:title", adaptive)
@@ -99,7 +105,11 @@ def parse_cards(html: str, source: str, selectors: dict, url: str = "", adaptive
         elif source == "realestate" and href.startswith("/"):
             href = "https://www.realestate.co.nz" + href
         photos = []
-        for image in card.css(selectors["photo"], identifier=f"{source}:photo", adaptive=adaptive, auto_save=adaptive):
+        try:
+            images = card.css(selectors["photo"], identifier=f"{source}:photo", adaptive=adaptive, auto_save=adaptive) if adaptive else card.css(selectors["photo"])
+        except Exception:
+            images = card.css(selectors["photo"])
+        for image in images:
             src = _attr(image, "src")
             if src:
                 photos.append(src)

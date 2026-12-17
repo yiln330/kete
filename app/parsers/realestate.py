@@ -34,13 +34,16 @@ def _extract_photos_by_id(html: str) -> dict[str, list[str]]:
 def parse_realestate_tiles(html: str, url: str = "", adaptive: bool = False) -> list[ListingDraft]:
     if not html or "external-listing-link" not in html:
         return []
-    page = _selector(html, url, adaptive)
+    # Use direct data-test selectors without adaptive relocation:
+    # adaptive=True on optional fields (like parking) triggers noisy relocations
+    # and can crash with "'NoneType' object is not subscriptable" on stale adaptive DBs.
+    page = _selector(html, url, False)
     photos_by_id = _extract_photos_by_id(html)
     drafts: list[ListingDraft] = []
     seen: set[str] = set()
-    links = page.css(TILE_LINK, identifier="realestate:tile", adaptive=adaptive, auto_save=adaptive)
+    links = page.css(TILE_LINK)
     for link in links:
-        address_node = _first(link, TILE_ADDRESS, "realestate:tile-address", adaptive)
+        address_node = _first(link, TILE_ADDRESS, "realestate:tile-address", False)
         address = _text(address_node)
         href = _attr(link, "href")
         if not address or not href or href in seen:
@@ -50,18 +53,18 @@ def parse_realestate_tiles(html: str, url: str = "", adaptive: bool = False) -> 
             href = "https://www.realestate.co.nz" + href
         match = re.search(r"/(\d+)/", href)
         external_id = match.group(1) if match else href.rstrip("/").split("/")[-1]
-        type_node = _first(link, TILE_TYPE, "realestate:tile-type", adaptive)
+        type_node = _first(link, TILE_TYPE, "realestate:tile-type", False)
         drafts.append(
             ListingDraft(
                 source="realestate",
                 external_id=str(external_id),
                 url=href,
-                title=_text(_first(link, "h4", "realestate:tile-title", adaptive)),
+                title=_text(_first(link, "h4", "realestate:tile-title", False)),
                 address=address,
-                bedrooms=as_int(_text(_first(link, TILE_BEDS, "realestate:tile-beds", adaptive)) or None),
-                bathrooms=as_float(_text(_first(link, TILE_BATHS, "realestate:tile-baths", adaptive)) or None),
-                parking=parse_parking(_text(_first(link, TILE_PARKING, "realestate:tile-parking", adaptive))),
-                rent_weekly=parse_rent_weekly(_text(_first(link, TILE_PRICE, "realestate:tile-price", adaptive))),
+                bedrooms=as_int(_text(_first(link, TILE_BEDS, "realestate:tile-beds", False)) or None),
+                bathrooms=as_float(_text(_first(link, TILE_BATHS, "realestate:tile-baths", False)) or None),
+                parking=parse_parking(_text(_first(link, TILE_PARKING, "realestate:tile-parking", False))),
+                rent_weekly=parse_rent_weekly(_text(_first(link, TILE_PRICE, "realestate:tile-price", False))),
                 property_type=norm_property_type(_attr(type_node, "title") or _text(type_node)),
                 photos=photos_by_id.get(str(external_id), []),
                 acquisition="scraper",
