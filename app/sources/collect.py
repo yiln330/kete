@@ -80,6 +80,10 @@ def trademe_page_url(criteria: dict, page: int = 1) -> str:
         params["price_min"] = int(criteria["budget_min_weekly"])
     if criteria.get("bedrooms_min") is not None:
         params["bedrooms_min"] = int(criteria["bedrooms_min"])
+    if criteria.get("bedrooms_max") is not None:
+        params["bedrooms_max"] = int(criteria["bedrooms_max"])
+    if criteria.get("bathrooms_min") is not None:
+        params["bathrooms_min"] = int(criteria["bathrooms_min"])
     region_slug = _TRADEME_REGION_SLUGS.get(_single_region_key(criteria))
     if region_slug:
         return f"https://www.trademe.co.nz/a/property/residential/rent/{region_slug}?" + urlencode(params)
@@ -91,10 +95,16 @@ def trademe_page_url(criteria: dict, page: int = 1) -> str:
 
 def realestate_page_url(criteria: dict, page: int = 1) -> str:
     params = {"page": page}
+    if criteria.get("budget_min_weekly"):
+        params["minp"] = int(criteria["budget_min_weekly"])
     if criteria.get("budget_max_weekly"):
-        params["maxpr"] = int(criteria["budget_max_weekly"])
+        params["maxp"] = int(criteria["budget_max_weekly"])
     if criteria.get("bedrooms_min") is not None:
-        params["bedrooms"] = int(criteria["bedrooms_min"])
+        params["minbe"] = int(criteria["bedrooms_min"])
+    if criteria.get("bedrooms_max") is not None:
+        params["maxbe"] = int(criteria["bedrooms_max"])
+    if criteria.get("bathrooms_min") is not None:
+        params["minba"] = int(criteria["bathrooms_min"])
     region_slug = _REALESTATE_REGION_SLUGS.get(_single_region_key(criteria))
     if region_slug:
         return f"https://www.realestate.co.nz/residential/rental/{region_slug}?" + urlencode(params)

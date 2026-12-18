@@ -121,14 +121,16 @@ def litellm_complete(provider: dict, messages: list[dict], tools: list | None = 
         params["api_key"] = provider["api_key"]
     if provider.get("api_base"):
         params["api_base"] = provider["api_base"]
+    timeout_s = int(provider.get("timeout") or 35)
+    params["timeout"] = timeout_s
     router = Router(
         model_list=[{"model_name": provider["id"], "litellm_params": params}],
         num_retries=0,
-        timeout=int(provider.get("timeout") or 40),
+        timeout=timeout_s,
         allowed_fails=1,
         cooldown_time=int(provider.get("cooldown_time") or 60),
     )
-    kwargs: dict = {"model": provider["id"], "messages": messages}
+    kwargs: dict = {"model": provider["id"], "messages": messages, "timeout": timeout_s}
     if tools:
         kwargs["tools"] = tools
         kwargs["tool_choice"] = "auto"

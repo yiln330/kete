@@ -50,6 +50,13 @@ def origin_address(prop) -> str:
     return _with_nz(", ".join(seen))
 
 
+def commute_address_cache_key(prop, destination: str, mode: str) -> str:
+    origin_id = origin_address(prop).lower()
+    dest_id = _with_nz(destination).lower()
+    mode_id = (mode or "transit").lower()
+    return hashlib.sha256(f"{origin_id}|{dest_id}|{mode_id}".encode("utf-8")).hexdigest()
+
+
 def commute_cache_key(prop, destination: str, mode: str) -> str:
     lat = getattr(prop, "lat", None)
     lng = getattr(prop, "lng", None)

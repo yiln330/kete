@@ -406,7 +406,7 @@ button.danger {
   border: 1px solid #fecaca;
 }
 button.danger:hover:not(:disabled) { background: var(--danger-soft); }
-button:disabled { opacity: 0.65; cursor: wait; }
+button:disabled { opacity: 0.55; cursor: default; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes shimmer {
@@ -665,6 +665,16 @@ button:disabled { opacity: 0.65; cursor: wait; }
 .listed-date { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--subtle); }
 .result-aside { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .result-aside-btns { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+.stop-btn {
+  color: #b91c1c;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+.stop-btn:hover {
+  background: #fee2e2;
+  border-color: #f87171;
+  color: #991b1b;
+}
 .dismiss-btn {
   background: #fff;
   color: var(--subtle);

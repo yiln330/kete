@@ -374,9 +374,45 @@ function deleteThread(id) {
 function runButtonContent(searchId, idleLabel) {
   if (!state.busy) return [idleLabel || t("searchNow")];
   if (state.runningSearchId === searchId) {
+    if (state.runningMode === "refilter") return [idleLabel || t("searchNow")];
     return [h("span", { class: "spinner", "aria-hidden": "true" }), t("running")];
   }
   return [t("otherSearchRunningBtn")];
+}
+
+function refilterButtonContent(searchId) {
+  if (state.busy && state.runningSearchId === searchId && state.runningMode === "refilter") {
+    return [h("span", { class: "spinner", "aria-hidden": "true" }), state.lang === "zh-Hant" ? "重篩中…" : "Filtering…"];
+  }
+  return [t("refilter")];
+}
+
+function stopButton(searchId) {
+  if (!state.busy || state.runningSearchId !== searchId) return null;
+  return h(
+    "button",
+    {
+      type: "button",
+      class: "ghost stop-btn",
+      onclick: () => stopSearch(),
+    },
+    "Stop"
+  );
+}
+
+async function stopSearch() {
+  document.querySelectorAll(".stop-btn").forEach((btn) => {
+    btn.disabled = true;
+    btn.textContent = "Stopping…";
+  });
+  document.querySelectorAll(".progress-label").forEach((el) => {
+    el.textContent = "Stopping…";
+  });
+  try {
+    await api("/api/searches/cancel", { method: "POST" });
+  } catch (err) {
+    toast(err.message);
+  }
 }
 
 function progressBox(searchId) {
@@ -430,7 +466,9 @@ function renderSidebarCriteria() {
     notes ? h("div", { class: "criteria-note" }, notes) : null,
     progressBox(search.id),
     h("div", { class: "sidebar-criteria-actions" }, [
-      h("button", { type: "button", onclick: () => runSearch(search.id), disabled: state.busy }, runButtonContent(search.id, t("searchNow"))),
+      h("button", { type: "button", onclick: () => runSearch(search.id, "run"), disabled: state.busy }, runButtonContent(search.id, t("searchNow"))),
+      h("button", { type: "button", class: "ghost", title: t("refilterTip"), onclick: () => runSearch(search.id, "refilter"), disabled: state.busy }, refilterButtonContent(search.id)),
+      stopButton(search.id),
       h("a", { class: "button ghost", href: "#/results" }, search.new_count ? `${t("viewResults")} (${search.new_count})` : t("viewResults")),
     ]),
   ]);
@@ -572,6 +610,12 @@ function chipsFor(criteria, opts) {
 
 function runLine(summary) {
   if (!summary) return "";
+  if (summary.mode === "refilter") {
+    const count = summary.matches_found != null ? summary.matches_found : 0;
+    return state.lang === "zh-Hant"
+      ? `本機重篩完成 · ${count} 筆符合`
+      : `Re-filtered saved listings · ${count} matches`;
+  }
   const bits = ["trademe", "realestate"].map((key) => {
     const note = summary[key];
     if (!note) return "";
@@ -678,7 +722,9 @@ function renderResults() {
         search.last_run ? h("p", { class: "meta" }, `${t("last")}: ${when(search.last_run_at)} · ${runLine(search.last_run.summary)}`) : null,
       ]),
       h("div", { class: "row" }, [
-        h("button", { onclick: () => runSearch(search.id), disabled: state.busy }, runButtonContent(search.id, t("runNow"))),
+        h("button", { onclick: () => runSearch(search.id, "run"), disabled: state.busy }, runButtonContent(search.id, t("runNow"))),
+        h("button", { class: "ghost", title: t("refilterTip"), onclick: () => runSearch(search.id, "refilter"), disabled: state.busy }, refilterButtonContent(search.id)),
+        stopButton(search.id),
         h("button", { class: "ghost", onclick: () => openSearchDialog(search) }, t("edit")),
         h("a", { class: "button ghost", href: exportHref(search.id) }, t("export")),
       ]),
@@ -868,16 +914,18 @@ function resultCard(row) {
             ])
           : null,
         h("div", { class: "row", style: "margin-top:8px" }, [
-          row.commute_minutes != null
+          row.commute_maps_url
             ? h(
                 "a",
                 {
                   class: "chip source-link",
-                  href: row.commute_maps_url || "#",
+                  href: row.commute_maps_url,
                   target: "_blank",
                   rel: "noreferrer",
                 },
-                `${row.commute_mode === "drive" ? "🚗" : row.commute_mode === "walk" ? "🚶" : "🚌"} ${row.commute_minutes} ${t("commuteMin")} → ${row.commute_destination || ""} ↗`
+                row.commute_minutes != null
+                  ? `${row.commute_mode === "drive" ? "🚗" : row.commute_mode === "walk" ? "🚶" : "🚌"} ${row.commute_minutes} ${t("commuteMin")} → ${row.commute_destination || ""} ↗`
+                  : `🗺️ ${t("commuteLink")} → ${row.commute_destination || ""} ↗`
               )
             : null,
           ...sources,
@@ -1369,7 +1417,16 @@ async function syncLiveResults(searchId) {
   });
   if (state.filters.maxRent) params.set("max_rent", state.filters.maxRent);
   const incoming = await api(`/api/searches/${searchId}/results?${params}`);
-  if (!Array.isArray(incoming) || !incoming.length) return;
+  if (!Array.isArray(incoming)) return;
+
+  const incomingIds = new Set(incoming.map((r) => r.id));
+  const hadRemoved = state.results.some((r) => !incomingIds.has(r.id));
+  if (hadRemoved) {
+    state.results = incoming;
+    renderResults();
+    return;
+  }
+  if (!incoming.length) return;
 
   const existingIds = new Set(state.results.map((r) => r.id));
   const brandNew = incoming.filter((r) => !existingIds.has(r.id));
@@ -1399,10 +1456,11 @@ async function syncLiveResults(searchId) {
   }
 }
 
-async function runSearch(id) {
+async function runSearch(id, mode = "run") {
   state.busy = true;
   state.runningSearchId = id;
-  state.runProgress = { running: true, percent: 8, stage: "starting", detail: t("running"), search_id: id, matches_found: 0 };
+  state.runningMode = mode;
+  state.runProgress = { running: true, percent: 8, stage: "starting", detail: mode === "refilter" ? t("refilter") : t("running"), search_id: id, matches_found: 0 };
   let autoOpened = false;
   let lastLiveFetch = 0;
   render();
@@ -1433,10 +1491,13 @@ async function runSearch(id) {
     }
   }, 900);
   try {
-    const result = await api(`/api/searches/${id}/run`, { method: "POST" });
+    const endpoint = mode === "refilter" ? `/api/searches/${id}/refilter` : `/api/searches/${id}/run`;
+    const result = await api(endpoint, { method: "POST" });
     const commuteInfo = result.summary && result.summary.commute;
     if (commuteInfo && commuteInfo.status === "missing_key") {
       toast(commuteInfo.detail || "Please download AT GTFS or add a Google Maps API key in Settings first.");
+    } else if (result.summary && result.summary.cancelled) {
+      toast("Search stopped.");
     } else {
       toast(runLine(result.summary));
     }
@@ -1445,10 +1506,15 @@ async function runSearch(id) {
       location.hash = "#/results";
       await refresh();
     } else if (state.searchId === id && state.view === "results") {
-      await syncLiveResults(id);
-      const searches = await api("/api/searches");
-      state.searches = searches;
-      renderSidebarThreads();
+      if (mode === "refilter") {
+        state.page = 1;
+        await refresh();
+      } else {
+        await syncLiveResults(id);
+        const searches = await api("/api/searches");
+        state.searches = searches;
+        renderSidebarThreads();
+      }
     } else {
       await refresh();
     }
@@ -1458,13 +1524,17 @@ async function runSearch(id) {
     clearInterval(poll);
     state.busy = false;
     state.runningSearchId = null;
+    state.runningMode = null;
     state.runProgress = { running: false, percent: 0, stage: "", detail: "", matches_found: 0 };
     if (state.view === "results") {
       const box = document.querySelector(".progress-box");
       if (box) box.remove();
-      const runBtn = document.querySelector("main .spread button");
+      document.querySelectorAll(".stop-btn").forEach((el) => el.remove());
+      document.querySelectorAll("main .spread .row button").forEach((btn) => {
+        btn.disabled = false;
+      });
+      const runBtn = document.querySelector("main .spread .row button");
       if (runBtn) {
-        runBtn.disabled = false;
         runBtn.textContent = t("runNow");
       }
     } else {
@@ -1637,7 +1707,7 @@ async function saveSettings(event) {
     trademe_consumer_secret: data.get("trademe_consumer_secret") || "",
     fixture_mode: "never",
     scrape_delay_seconds: Number(data.get("scrape_delay_seconds")),
-    scrape_max_pages: Number(data.get("scrape_max_pages")),
+    scrape_max_pages: String(data.get("scrape_max_pages") || "").trim() === "" ? 0 : Number(data.get("scrape_max_pages")),
     enrich_on_run: data.get("enrich_on_run") === "on",
     llm_cooldown_seconds: Number(data.get("llm_cooldown_seconds")),
     crime_csv_path: data.get("crime_csv_path"),
@@ -1757,6 +1827,7 @@ async function attachRunningSearch() {
             renderSidebarThreads();
             const box = document.querySelector(".progress-box");
             if (box) box.remove();
+            document.querySelectorAll(".stop-btn").forEach((el) => el.remove());
             const runBtn = document.querySelector("main .spread button");
             if (runBtn) {
               runBtn.disabled = false;

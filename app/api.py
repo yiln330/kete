@@ -10,7 +10,12 @@ from sqlalchemy.orm import Session
 
 from app.criteria import FAVORITE_STATUSES, clamp_hour, clamp_interval, clean_criteria, compute_next_run, suggest_name
 from app.db import get_db
-from app.enrichment.commute import commute_cache_key, maps_directions_url
+from app.enrichment.commute import (
+    commute_address_cache_key,
+    commute_cache_key,
+    compute_commute_at_gtfs,
+    maps_directions_url,
+)
 from app.enrichment.crime import resolve_scoped_crime_areas, score_suburb_in_scope
 from app.filters import stage2_visible
 from app.models import ChatMessage, CommuteCache, Favorite, Listing, Property, SavedSearch, SearchMatch, SearchRun
@@ -18,9 +23,17 @@ from app.services.chat import delete_messages_for_search, handle_chat, recent_me
 from app.services.export_xlsx import FAVORITE_COLUMNS, RESULT_COLUMNS, build_workbook
 from app.services.llm_service import load_cooldowns, month_spend, sync_budget
 from app.services.mailer import MailError, send_email
-from app.services.pipeline import BusyError, run_progress, run_saved_search
+from app.services.pipeline import (
+    BusyError,
+    prune_stale_matches,
+    refilter_saved_search,
+    request_cancel,
+    run_progress,
+    run_saved_search,
+)
 from app.services.serialize import favorite_dict, loads, match_dict, property_dict, search_dict
 from app.services.settings_store import get_settings, merge_settings, public_settings, save_settings
+from app.services.transit_update import geocode_cache_path, gtfs_db_path
 
 router = APIRouter(prefix="/api")
 
@@ -214,6 +227,11 @@ def search_run_status():
     return run_progress()
 
 
+@router.post("/searches/cancel")
+def cancel_search_run():
+    return {"ok": True, "stopping": request_cancel()}
+
+
 @router.post("/searches")
 def create_search(body: SearchBody, db: Session = Depends(get_db)):
     criteria = clean_criteria(body.criteria)
@@ -251,6 +269,7 @@ def update_search(search_id: int, body: SearchBody, db: Session = Depends(get_db
         row.name = body.name.strip()[:200]
     if body.criteria:
         row.criteria = json.dumps(clean_criteria(body.criteria, base=loads(row.criteria, {})))
+        prune_stale_matches(db, row)
     try:
         if body.preferred_hour is not None or "preferred_hour" in body.model_fields_set:
             row.preferred_hour = clamp_hour(body.preferred_hour)
@@ -297,6 +316,19 @@ def run_search(search_id: int, db: Session = Depends(get_db)):
     _search_or_404(db, search_id)
     try:
         summary = run_saved_search(db, search_id)
+    except BusyError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    db.commit()
+    return {"ok": True, "summary": summary, "search": _decorate(db, _search_or_404(db, search_id))}
+
+
+@router.post("/searches/{search_id}/refilter")
+def refilter_search(search_id: int, db: Session = Depends(get_db)):
+    _search_or_404(db, search_id)
+    try:
+        summary = refilter_saved_search(db, search_id)
     except BusyError as exc:
         raise HTTPException(409, str(exc)) from exc
     except LookupError as exc:
@@ -367,6 +399,29 @@ def _flag(value) -> bool:
     return str(value).lower() in {"1", "true", "yes", "on"}
 
 
+def _resolve_commute_minutes(db, prop, dest: str, commute_mode: str) -> tuple[int | None, bool]:
+    key = commute_cache_key(prop, dest, commute_mode)
+    cached = db.get(CommuteCache, key)
+    if cached is None:
+        cached = db.get(CommuteCache, commute_address_cache_key(prop, dest, commute_mode))
+    if cached is not None:
+        return cached.minutes, False
+    if (
+        commute_mode in {"transit", "walk"}
+        and getattr(prop, "lat", None) is not None
+        and getattr(prop, "lng", None) is not None
+        and gtfs_db_path().exists()
+    ):
+        try:
+            res = compute_commute_at_gtfs(prop, dest, commute_mode, gtfs_db_path(), geocode_cache_path())
+            if res.status in {"ok", "no_route"}:
+                db.merge(CommuteCache(cache_key=key, minutes=res.minutes, status=res.status, detail=res.detail))
+                return res.minutes, True
+        except Exception:
+            pass
+    return None, False
+
+
 def query_results(db, search_id, sort, only_new, include_rejected, max_rent, q) -> list[dict]:
     search = db.get(SavedSearch, search_id)
     criteria = clean_criteria(loads(search.criteria, {})) if search is not None else {}
@@ -378,6 +433,7 @@ def query_results(db, search_id, sort, only_new, include_rejected, max_rent, q) 
     matches = db.query(SearchMatch).filter(SearchMatch.saved_search_id == search_id, SearchMatch.matched.is_(True)).all()
     needle = (q or "").strip().lower()
     rows = []
+    cache_dirty = False
     for match in matches:
         if not stage2_visible(match.stage2_status, include_rejected=include_rejected):
             continue
@@ -388,8 +444,10 @@ def query_results(db, search_id, sort, only_new, include_rejected, max_rent, q) 
         row = match_dict(match, property_dict(prop, listings), favorites.get(prop.id))
         row.update(score_suburb_in_scope(prop.suburb or "", crime_areas, crime_scope, db=db, prop=prop))
         if dest:
-            cached = db.get(CommuteCache, commute_cache_key(prop, dest, commute_mode))
-            row["commute_minutes"] = cached.minutes if cached is not None else None
+            mins, wrote = _resolve_commute_minutes(db, prop, dest, commute_mode)
+            if wrote:
+                cache_dirty = True
+            row["commute_minutes"] = mins
             row["commute_mode"] = commute_mode
             row["commute_destination"] = dest
             row["commute_maps_url"] = maps_directions_url(prop, dest, commute_mode)
@@ -428,6 +486,11 @@ def query_results(db, search_id, sort, only_new, include_rejected, max_rent, q) 
         rows.sort(key=lambda item: (item.get("first_matched_at") or "", item.get("id") or 0), reverse=True)
     else:
         rows.sort(key=lambda item: (item.get("first_matched_at") or "", item.get("id") or 0))
+    if cache_dirty:
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
     return rows
 
 
@@ -494,8 +557,13 @@ def _enrich_favorite(db: Session, fav_dict: dict, search_id: int | None = None) 
         fav_dict["delisted"] = False
 
     if dest and target_obj:
-        cached = db.get(CommuteCache, commute_cache_key(target_obj, dest, commute_mode))
-        fav_dict["commute_minutes"] = cached.minutes if cached is not None else None
+        mins, wrote = _resolve_commute_minutes(db, target_obj, dest, commute_mode)
+        if wrote:
+            try:
+                db.commit()
+            except Exception:
+                db.rollback()
+        fav_dict["commute_minutes"] = mins
         fav_dict["commute_mode"] = commute_mode
         fav_dict["commute_destination"] = dest
         fav_dict["commute_maps_url"] = maps_directions_url(target_obj, dest, commute_mode)

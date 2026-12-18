@@ -38,7 +38,7 @@ TOOLS = [
                     "excluded_areas": {
                         "type": "array",
                         "items": {"type": "string"},
-                        "description": "Optional list of NZ suburbs/areas to strictly exclude locally at Stage 1 without using AI tokens (e.g. ['City Centre', 'Auckland CBD'] when the user wants outside CBD, or ['Otara'] when excluding a suburb).",
+                        "description": "ONLY set this if the user EXPLICITLY asks to exclude specific suburbs or areas (e.g. 'outside CBD', 'not Otara'). Leave empty [] otherwise — NEVER infer exclusions from 'safe area' or 'quiet'.",
                     },
                     "bedrooms_min": {"type": "integer"},
                     "bedrooms_max": {"type": "integer"},
@@ -277,6 +277,9 @@ def _update_search(db, args: dict) -> dict:
     patch = {key: args[key] for key in criteria_keys if key in args}
     if patch:
         row.criteria = json.dumps(clean_criteria(patch, base=current))
+        from app.services.pipeline import prune_stale_matches
+
+        prune_stale_matches(db, row)
     if args.get("name"):
         row.name = str(args["name"])[:200]
     if "interval_minutes" in args and args["interval_minutes"] is not None:
@@ -765,7 +768,7 @@ def _llm_chat(db, settings, text, searches, active, *, new_thread: bool = False)
         "If THIS chat thread has no search profile yet (empty list below), call create_saved_search once the user states what they want. "
         "Put ONLY standard website-filterable facts into structured fields: budget, real NZ city/suburb names in areas, bedrooms, bathrooms, strict private parking_min, property_types, flood_risk_preference, and commute_destination/commute_mode/commute_max_minutes. "
         "CRITICAL: `areas` must ONLY contain real NZ place names (like 'Auckland' or 'Ponsonby') — NEVER qualifiers like 'Auckland (Outside CBD)'. "
-        "Put excluded suburbs or areas (such as 'outside Auckland CBD / City Centre' -> ['City Centre', 'Auckland CBD']) into `excluded_areas` so Stage 1 excludes them locally at zero token cost. "
+        "ONLY populate `excluded_areas` when the user EXPLICITLY asks to exclude specific areas (e.g. 'outside CBD' or 'not Otara'); NEVER infer or invent `excluded_areas`, `bedrooms_min`, or `bathrooms_min` from general phrases like 'safe area'. "
         "If the user says street parking is acceptable alongside private parking, do NOT set parking_min (set it to null) because websites often list street-only homes as 0 parking. "
         "Put ONLY extra/subjective rules that are NOT already covered by structured fields (e.g. flexible parking, pets, furnishing, quiet streets, good natural light) into `subjective_notes`. "
         "NEVER repeat structured fields (like weekly budget, commute minutes, bedrooms, or parking_min) inside `subjective_notes`. "

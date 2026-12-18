@@ -14,7 +14,22 @@ Other councils are not wired up. Add another Enricher rather than branching
 this one for Wellington or Christchurch formats.
 """
 
+import threading
+
 from app.enrichment.base import Enricher, EnrichmentResult
+
+_http_lock = threading.Lock()
+_shared_http_client = None
+
+
+def _get_http_client(timeout: float):
+    global _shared_http_client
+    with _http_lock:
+        if _shared_http_client is None:
+            import httpx
+
+            _shared_http_client = httpx.Client(timeout=timeout)
+        return _shared_http_client
 
 PLAIN_URL = (
     "https://services1.arcgis.com/n4yPwebTjJCmXB6W/arcgis/rest/services/Flood_Plains/FeatureServer/0/query"
@@ -90,7 +105,7 @@ class AucklandFloodEnricher(Enricher):
         if not in_auckland(float(lat), float(lng), text):
             level, detail = classify_flood(None, None, None, outside=True)
             return EnrichmentResult(self.name, level, detail, "not_applicable")
-        counts = {}
+        counts: dict[str, int | None] = {"plain": None, "prone": None, "sensitive": None}
         failed = False
         for key, url in (("plain", PLAIN_URL), ("prone", PRONE_URL), ("sensitive", SENSITIVE_URL)):
             try:
@@ -98,6 +113,14 @@ class AucklandFloodEnricher(Enricher):
             except Exception:
                 counts[key] = None
                 failed = True
+            # Short-circuit: Flood_Plains -> high, Flood_Prone -> medium, no need to query lower tiers.
+            if key == "plain" and (counts["plain"] or 0) > 0:
+                counts["prone"] = 0
+                counts["sensitive"] = 0
+                break
+            if key == "prone" and (counts["prone"] or 0) > 0:
+                counts["sensitive"] = 0
+                break
         level, detail = classify_flood(counts["plain"], counts["prone"], counts["sensitive"], failed=failed)
         status = "ok" if level != "unknown" else "error"
         return EnrichmentResult(self.name, level, detail, status)
@@ -114,9 +137,8 @@ class AucklandFloodEnricher(Enricher):
         if self.client is not None:
             payload = self.client(url, params)
         else:
-            import httpx
-
-            response = httpx.get(url, params=params, timeout=self.timeout)
+            http = _get_http_client(self.timeout)
+            response = http.get(url, params=params, timeout=self.timeout)
             response.raise_for_status()
             payload = response.json()
         return int((payload or {}).get("count") or 0)

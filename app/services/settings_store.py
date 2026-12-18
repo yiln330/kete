@@ -129,7 +129,7 @@ def seed_settings(db) -> None:
         pages_row = db.get(Setting, "scrape_max_pages")
         if pages_row is not None:
             try:
-                if int(json.loads(pages_row.value)) <= 1:
+                if int(json.loads(pages_row.value)) == 1:
                     pages_row.value = json.dumps(20)
             except (ValueError, TypeError, json.JSONDecodeError):
                 pages_row.value = json.dumps(20)
@@ -215,9 +215,13 @@ def merge_settings(current: dict, patch: dict) -> dict:
     except (TypeError, ValueError):
         merged["scrape_delay_seconds"] = 3
     try:
-        merged["scrape_max_pages"] = min(max(int(merged.get("scrape_max_pages") or 1), 1), 100)
+        raw_pages = merged.get("scrape_max_pages")
+        if raw_pages in (None, ""):
+            merged["scrape_max_pages"] = 0
+        else:
+            merged["scrape_max_pages"] = min(max(int(raw_pages), 0), 1000)
     except (TypeError, ValueError):
-        merged["scrape_max_pages"] = 1
+        merged["scrape_max_pages"] = 20
     try:
         merged["monthly_budget_usd"] = max(0.0, float(merged.get("monthly_budget_usd") or 0))
     except (TypeError, ValueError):

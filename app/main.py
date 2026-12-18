@@ -11,7 +11,6 @@ from fastapi.staticfiles import StaticFiles
 from app.api import router
 from app.db import Base, SessionLocal, engine
 from app.paths import STATIC
-from app.services.scheduler import start_scheduler, stop_scheduler
 from app.services.settings_store import seed_settings
 
 log = logging.getLogger("kete")
@@ -43,9 +42,7 @@ def init_db() -> None:
 async def lifespan(_app: FastAPI):
     logging.basicConfig(level=logging.INFO)
     init_db()
-    start_scheduler()
     yield
-    stop_scheduler()
 
 
 app = FastAPI(title="Kete", lifespan=lifespan)

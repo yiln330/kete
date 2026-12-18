@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import queue
 import re
 import threading
 from datetime import datetime
@@ -10,7 +11,13 @@ from datetime import datetime
 from app.criteria import clean_criteria, compute_next_run
 from app.dedup import collect_discrepancies, should_merge
 from app.drafts import ListingDraft
-from app.enrichment.commute import CommuteResult, commute_cache_key, compute_commute, compute_commute_at_gtfs
+from app.enrichment.commute import (
+    CommuteResult,
+    commute_address_cache_key,
+    commute_cache_key,
+    compute_commute,
+    compute_commute_at_gtfs,
+)
 from app.enrichment.crime import (
     PoliceCrimeEnricher,
     disambiguate_area_units,
@@ -38,7 +45,58 @@ from app.sources.collect import (
 log = logging.getLogger("kete.pipeline")
 _run_lock = threading.Lock()
 _progress_lock = threading.Lock()
+_cancel_event = threading.Event()
 _progress = {"running": False, "percent": 0, "stage": "", "detail": "", "search_id": None, "matches_found": 0}
+
+_flood_queue: queue.Queue[int] = queue.Queue()
+_flood_queued_lock = threading.Lock()
+_flood_queued: set[int] = set()
+_flood_worker_started = False
+
+
+def _flood_worker() -> None:
+    from app.db import SessionLocal
+
+    enricher = AucklandFloodEnricher()
+    while True:
+        prop_id = _flood_queue.get()
+        try:
+            with SessionLocal() as db:
+                prop = db.get(Property, prop_id)
+                if (
+                    prop is not None
+                    and (not prop.flood_risk or prop.flood_risk == "unknown")
+                    and prop.lat is not None
+                    and prop.lng is not None
+                ):
+                    try:
+                        flood = enricher.enrich(prop)
+                        prop.flood_risk = flood.level
+                        prop.flood_detail = flood.detail
+                        db.commit()
+                    except Exception as exc:
+                        db.rollback()
+                        log.debug("Background flood check failed for property %s: %s", prop_id, exc)
+        except Exception as exc:
+            log.debug("Background flood worker error for property %s: %s", prop_id, exc)
+        finally:
+            with _flood_queued_lock:
+                _flood_queued.discard(prop_id)
+            _flood_queue.task_done()
+
+
+def _enqueue_flood_backfill(prop_ids: list[int] | set[int]) -> None:
+    global _flood_worker_started
+    if not prop_ids:
+        return
+    with _flood_queued_lock:
+        if not _flood_worker_started:
+            threading.Thread(target=_flood_worker, name="kete-flood-bg", daemon=True).start()
+            _flood_worker_started = True
+        for pid in prop_ids:
+            if pid not in _flood_queued:
+                _flood_queued.add(pid)
+                _flood_queue.put(pid)
 
 
 def _set_progress(
@@ -70,6 +128,15 @@ def run_progress() -> dict:
         return dict(_progress)
 
 
+def request_cancel() -> bool:
+    with _progress_lock:
+        if not _progress["running"]:
+            return False
+        _cancel_event.set()
+        _progress["detail"] = "Stopping…"
+        return True
+
+
 class BusyError(RuntimeError):
     pass
 
@@ -77,6 +144,7 @@ class BusyError(RuntimeError):
 def run_saved_search(db, search_id: int, *, fetch=None, sleeper=None, api_get=None, judge=None, commute_lookup=None) -> dict:
     if not _run_lock.acquire(blocking=False):
         raise BusyError("Another search is already running.")
+    _cancel_event.clear()
     _set_progress(True, 5, "starting", "Starting search…", search_id=search_id)
     try:
         return _run(
@@ -89,6 +157,102 @@ def run_saved_search(db, search_id: int, *, fetch=None, sleeper=None, api_get=No
             commute_lookup=commute_lookup,
         )
     finally:
+        _cancel_event.clear()
+        _set_progress(False, 100, "idle", "")
+        _run_lock.release()
+
+
+def prune_stale_matches(db, search: SavedSearch) -> int:
+    """Immediately drop previously matched rows that violate updated criteria."""
+    criteria = clean_criteria(loads(search.criteria, {}))
+    dest = (criteria.get("commute_destination") or "").strip()
+    max_mins = criteria.get("commute_max_minutes")
+    commute_mode = criteria.get("commute_mode") or "transit"
+    matches = (
+        db.query(SearchMatch)
+        .filter(SearchMatch.saved_search_id == search.id, SearchMatch.matched.is_(True))
+        .all()
+    )
+    pruned = 0
+    for match in matches:
+        prop = db.get(Property, match.property_id)
+        if prop is None or prop.delisted or not passes_hard_filters(_view(prop), criteria):
+            match.matched = False
+            pruned += 1
+            continue
+        if dest and max_mins:
+            cached = db.get(CommuteCache, commute_cache_key(prop, dest, commute_mode))
+            if cached is None:
+                cached = db.get(CommuteCache, commute_address_cache_key(prop, dest, commute_mode))
+            if cached is not None and cached.status in {"ok", "no_route"}:
+                if cached.minutes is None or cached.minutes > max_mins:
+                    match.matched = False
+                    pruned += 1
+    if pruned:
+        db.flush()
+    return pruned
+
+
+def refilter_saved_search(db, search_id: int, *, judge=None, commute_lookup=None) -> dict:
+    """Re-evaluate all already-scraped local properties against updated criteria (no web scraping)."""
+    if not _run_lock.acquire(blocking=False):
+        raise BusyError("Another search is already running.")
+    _cancel_event.clear()
+    _set_progress(True, 10, "refilter", "Re-filtering saved listings…", search_id=search_id, matches_found=0)
+    try:
+        search = db.get(SavedSearch, search_id)
+        if search is None:
+            raise LookupError("saved search not found")
+        settings = get_settings(db)
+        criteria = clean_criteria(loads(search.criteria, {}))
+        started = datetime.utcnow()
+        run = SearchRun(saved_search_id=search.id, started_at=started, status="ok", summary="{}")
+        db.add(run)
+        db.flush()
+
+        pruned = prune_stale_matches(db, search)
+        db.commit()
+
+        _set_progress(
+            True,
+            35,
+            "refilter",
+            "Checking saved listings against updated criteria…",
+            search_id=search_id,
+            matches_found=_count_visible_matches(db, search.id),
+        )
+        bg_flood_ids: list[int] = []
+        emailed, commute_note = _apply_matches(
+            db,
+            search,
+            criteria,
+            settings,
+            judge,
+            started,
+            commute_lookup=commute_lookup,
+            only_property_ids=None,
+            bg_flood_out=bg_flood_ids,
+        )
+        cancelled = _cancel_event.is_set()
+        found = _count_visible_matches(db, search.id)
+        summary = {
+            "mode": "refilter",
+            "commute": commute_note,
+            "pruned": pruned,
+            "matches_found": found,
+            "new_matches": len(emailed),
+            "cancelled": cancelled,
+        }
+        run.finished_at = datetime.utcnow()
+        run.summary = json.dumps(summary)
+        run.status = "cancelled" if cancelled else "ok"
+        search.last_run_at = started
+        db.commit()
+        if bg_flood_ids:
+            _enqueue_flood_backfill(bg_flood_ids)
+        return summary
+    finally:
+        _cancel_event.clear()
         _set_progress(False, 100, "idle", "")
         _run_lock.release()
 
@@ -103,6 +267,9 @@ def _run(db, search_id: int, *, fetch, sleeper, api_get, judge, commute_lookup) 
     run = SearchRun(saved_search_id=search.id, started_at=started, status="ok", summary="{}")
     db.add(run)
     db.flush()
+
+    if prune_stale_matches(db, search):
+        db.commit()
 
     dest = (criteria.get("commute_destination") or "").strip()
     max_mins = criteria.get("commute_max_minutes")
@@ -140,8 +307,11 @@ def _run(db, search_id: int, *, fetch, sleeper, api_get, judge, commute_lookup) 
             return summary
 
     mode = settings.get("fixture_mode") or "never"
-    max_pages = max(1, int(settings.get("scrape_max_pages") or 1))
-    if mode == "never" and max_pages > 1 and fetch is None and api_get is None:
+    raw_pages = settings.get("scrape_max_pages")
+    raw_pages_int = 20 if raw_pages is None else int(raw_pages)
+    unlimited = raw_pages_int <= 0
+    max_pages = 500 if unlimited else max(1, raw_pages_int)
+    if mode == "never" and (unlimited or max_pages > 1) and fetch is None and api_get is None:
         return _run_streaming(
             db,
             search,
@@ -150,6 +320,7 @@ def _run(db, search_id: int, *, fetch, sleeper, api_get, judge, commute_lookup) 
             settings,
             started,
             max_pages,
+            unlimited=unlimited,
             sleeper=sleeper,
             judge=judge,
             commute_lookup=commute_lookup,
@@ -234,11 +405,19 @@ def _run_streaming(
     started: datetime,
     max_pages: int,
     *,
+    unlimited: bool = False,
     sleeper,
     judge,
     commute_lookup,
 ) -> dict:
     """Fetch page-by-page across sources, committing filtered/AI-checked batches incrementally."""
+    def page_tag(page_num: int) -> str:
+        return f"Page {page_num}" if unlimited else f"Page {page_num}/{max_pages}"
+
+    def page_pct(page_num: int) -> int:
+        if unlimited:
+            return min(90, 8 + int((1.0 - 1.0 / (1.0 + page_num / 12.0)) * 82))
+        return min(88, 8 + int(((page_num - 1) / max_pages) * 80))
     tm_seen: set[str] = set()
     re_seen: set[str] = set()
     tm_done = False
@@ -256,8 +435,9 @@ def _run_streaming(
         nonlocal commute_note
         if not batch_ids:
             return
-        pct = min(92, 10 + int((page_num / max_pages) * 80))
-        _set_progress(True, pct, "filtering", f"Page {page_num}/{max_pages} · Filtering & AI review…")
+        pct = page_pct(page_num)
+        _set_progress(True, pct, "filtering", f"{page_tag(page_num)} · Checking commute & AI review…")
+        bg_flood_ids: list[int] = []
         batch_new, c_note = _apply_matches(
             db,
             search,
@@ -267,6 +447,7 @@ def _run_streaming(
             started,
             commute_lookup=commute_lookup,
             only_property_ids=batch_ids,
+            bg_flood_out=bg_flood_ids,
         )
         all_new_rows.extend(batch_new)
         if c_note is not None:
@@ -276,23 +457,25 @@ def _run_streaming(
                 commute_note["checked"] = int(commute_note.get("checked") or 0) + int(c_note.get("checked") or 0)
                 commute_note["filtered_out"] = int(commute_note.get("filtered_out") or 0) + int(c_note.get("filtered_out") or 0)
         db.commit()
+        if bg_flood_ids:
+            _enqueue_flood_backfill(bg_flood_ids)
         found = _count_visible_matches(db, search.id)
         _set_progress(
             True,
             pct,
             "streaming",
-            f"Page {page_num}/{max_pages} · {found} matches found…",
+            f"{page_tag(page_num)} · {found} matches found…",
             matches_found=found,
         )
 
     for page in range(1, max_pages + 1):
-        if tm_done and re_done:
+        if (tm_done and re_done) or _cancel_event.is_set():
             break
-        pct = min(88, 8 + int(((page - 1) / max_pages) * 80))
+        pct = page_pct(page)
         page_drafts = []
 
-        if not tm_done:
-            _set_progress(True, pct, "trademe", f"Page {page}/{max_pages} · Fetching Trade Me…")
+        if not tm_done and not _cancel_event.is_set():
+            _set_progress(True, pct, "trademe", f"{page_tag(page)} · Fetching Trade Me…")
             batch, note = fetch_trademe_page(criteria, settings, page, sleeper=sleeper)
             if note.get("transport") == "error":
                 if tm_note["count"] == 0:
@@ -310,8 +493,8 @@ def _run_streaming(
                     tm_done = True
                     tm_complete = len(tm_seen) > 0
 
-        if not re_done:
-            _set_progress(True, pct + 2, "realestate", f"Page {page}/{max_pages} · Fetching realestate.co.nz…")
+        if not re_done and not _cancel_event.is_set():
+            _set_progress(True, pct + 2, "realestate", f"{page_tag(page)} · Fetching realestate.co.nz…")
             batch, note = fetch_realestate_page(criteria, settings, page, sleeper=sleeper)
             if note.get("transport") == "error":
                 if re_note["count"] == 0:
@@ -339,9 +522,12 @@ def _run_streaming(
         for prop_id in page_touched:
             _refresh_property(db, prop_id, started)
             if settings.get("enrich_on_run", True):
-                _enrich(db, prop_id, settings)
+                _enrich_crime(db, prop_id, settings)
 
         pending_filter_ids.update(page_touched)
+
+        if _cancel_event.is_set():
+            break
 
         # Page 1 flushes immediately so users see their first batch right away;
         # subsequent pages batch up to 25 properties before running AI review.
@@ -349,16 +535,21 @@ def _run_streaming(
             flush_batch(pending_filter_ids, page)
             pending_filter_ids = set()
 
-    if pending_filter_ids:
+    cancelled = _cancel_event.is_set()
+    if pending_filter_ids and not cancelled:
         flush_batch(pending_filter_ids, max_pages)
 
     # Mark previously matched properties as possibly delisted ONLY when every source
-    # they belong to completed naturally to the last page without error.
-    completed_sources = {
-        src
-        for src, ok in (("trademe", tm_complete), ("realestate", re_complete))
-        if ok
-    }
+    # they belong to completed naturally to the last page without error (never when cancelled).
+    completed_sources = (
+        {
+            src
+            for src, ok in (("trademe", tm_complete), ("realestate", re_complete))
+            if ok
+        }
+        if not cancelled
+        else set()
+    )
     delisted_count = 0
     if completed_sources:
         prev_matches = (
@@ -382,14 +573,15 @@ def _run_streaming(
                 delisted_count += 1
 
     # Also evaluate any existing active DB properties not touched in this run
-    existing_ids = {
-        pid
-        for (pid,) in db.query(Property.id).filter(Property.delisted.is_(False)).all()
-    } - touched
-    if existing_ids:
-        flush_batch(existing_ids, max_pages)
+    if not cancelled:
+        existing_ids = {
+            pid
+            for (pid,) in db.query(Property.id).filter(Property.delisted.is_(False)).all()
+        } - touched
+        if existing_ids:
+            flush_batch(existing_ids, max_pages)
 
-    _set_progress(True, 96, "finishing", "Finalizing results…")
+    _set_progress(True, 96, "finishing", "Stopping…" if cancelled else "Finalizing results…")
     for item in all_new_rows:
         item["match"].notified = True
 
@@ -401,6 +593,7 @@ def _run_streaming(
         "commute": commute_note,
         "properties_touched": len(touched),
         "new_matches": len(all_new_rows),
+        "cancelled": cancelled,
         "email_sent": False,
         "email_error": "",
     }
@@ -546,18 +739,10 @@ def _refresh_property(db, prop_id: int, now: datetime) -> None:
     db.flush()
 
 
-def _enrich(db, prop_id: int, settings: dict) -> None:
+def _enrich_crime(db, prop_id: int, settings: dict) -> None:
     prop = db.get(Property, prop_id)
     if prop is None:
         return
-    if not prop.flood_risk or prop.flood_risk == "unknown":
-        try:
-            flood = AucklandFloodEnricher().enrich(prop)
-            prop.flood_risk = flood.level
-            prop.flood_detail = flood.detail
-        except Exception as exc:
-            prop.flood_risk = "unknown"
-            prop.flood_detail = f"Flood module error: {exc}"
     try:
         crime_path = resolve_crime_csv(settings)
         crime = PoliceCrimeEnricher(str(crime_path or ""), read_meta(crime_path)).enrich(prop)
@@ -567,6 +752,26 @@ def _enrich(db, prop_id: int, settings: dict) -> None:
         prop.crime_level = "unknown"
         prop.crime_detail = f"Crime module error: {exc}"
     db.flush()
+
+
+def _enrich_flood(db, prop: Property) -> None:
+    if not prop.flood_risk or prop.flood_risk == "unknown":
+        try:
+            flood = AucklandFloodEnricher().enrich(prop)
+            prop.flood_risk = flood.level
+            prop.flood_detail = flood.detail
+        except Exception as exc:
+            prop.flood_risk = "unknown"
+            prop.flood_detail = f"Flood module error: {exc}"
+        db.flush()
+
+
+def _enrich(db, prop_id: int, settings: dict) -> None:
+    prop = db.get(Property, prop_id)
+    if prop is None:
+        return
+    _enrich_flood(db, prop)
+    _enrich_crime(db, prop_id, settings)
 
 
 def _property_hash(listings: list[Listing]) -> str:
@@ -609,10 +814,10 @@ def _default_judge(db, settings):
                 "role": "system",
                 "content": (
                     "You are Stage 2 AI reviewer for a New Zealand rental search. "
-                    "Hard filters (budget, broad area, rooms, commute time) already ran. "
-                    "Now check ALL extra/special rules in Preferences — including area exclusions (e.g. 'outside Auckland CBD / City Centre' means REJECT properties in City Centre / Auckland Central / CBD streets like Queen St, Nelson St, Vincent St, Hobson St, Union St, Albert St), "
-                    "flexible parking requirements, lifestyle/subjective wishes, pets, or furnishing. "
-                    "Be strict on explicit exclusions (like 'outside CBD'), and reasonable when a detail is simply unmentioned. "
+                    "Hard filters (budget, area, excluded areas, rooms, parking, commute time) already ran. "
+                    "ONLY check rules explicitly stated in Preferences below — such as flexible parking wishes, lifestyle/subjective notes, pets, furnishing, or any area exclusion explicitly written in Preferences. "
+                    "NEVER invent or assume exclusions (do NOT reject CBD/City Centre or any suburb unless Preferences explicitly asks to exclude it). "
+                    "Be reasonable when a detail is simply unmentioned. "
                     "Reply with JSON only: "
                     '{"pass": true or false, "reason": "one short sentence in the same language as Preferences"}.'
                 ),
@@ -664,10 +869,10 @@ def _batch_judge(db, settings, subjective: str, items: list[tuple[int, str]]) ->
             "role": "system",
             "content": (
                 "You are Stage 2 AI reviewer for a New Zealand rental search. "
-                "Hard filters (budget, broad area, rooms, commute time) already ran. "
-                "Check ALL extra/special rules in Preferences — including area exclusions (e.g. 'outside Auckland CBD / City Centre' means REJECT properties in City Centre / Auckland Central / CBD streets like Queen St, Nelson St, Vincent St, Hobson St, Union St, Albert St, Wakefield St, Vogel Lane, Waterloo Quadrant, Anzac Ave, Cook St, Liverpool St, Victoria St), "
-                "flexible parking requirements, lifestyle/subjective wishes, pets, or furnishing. "
-                "Be strict on explicit exclusions (like 'outside CBD'), and reasonable when a detail is simply unmentioned. "
+                "Hard filters (budget, area, excluded areas, rooms, parking, commute time) already ran. "
+                "ONLY check rules explicitly stated in Preferences below — such as flexible parking wishes, lifestyle/subjective notes, pets, furnishing, or any area exclusion explicitly written in Preferences. "
+                "NEVER invent or assume exclusions (do NOT reject CBD/City Centre or any suburb unless Preferences explicitly asks to exclude it). "
+                "Be reasonable when a detail is simply unmentioned. "
                 "Reply with a valid JSON array only."
             ),
         },
@@ -680,7 +885,7 @@ def _batch_judge(db, settings, subjective: str, items: list[tuple[int, str]]) ->
 
 
 def _stage2_hash(subjective: str, content_hash: str) -> str:
-    return hashlib.sha256(f"{subjective.strip()}|{content_hash}".encode()).hexdigest()
+    return hashlib.sha256(f"v2|{subjective.strip()}|{content_hash}".encode()).hexdigest()
 
 
 def _stage2(db, settings, subjective: str, content_hash: str, brief: str, judge) -> tuple[str, str, str]:
@@ -750,19 +955,23 @@ def _apply_matches(
     *,
     commute_lookup=None,
     only_property_ids: set[int] | None = None,
+    bg_flood_out: list[int] | None = None,
 ) -> tuple[list[dict], dict | None]:
     if only_property_ids is not None:
         if not only_property_ids:
             return [], None
         properties = db.query(Property).filter(Property.id.in_(only_property_ids)).all()
     else:
-        properties = db.query(Property).all()
+        properties = db.query(Property).filter(Property.delisted.is_(False)).all()
     emailed = []
     subjective = criteria.get("subjective_notes") or ""
     dest = (criteria.get("commute_destination") or "").strip()
     max_mins = criteria.get("commute_max_minutes")
     commute_mode = criteria.get("commute_mode") or "transit"
     need_commute = bool(dest and max_mins)
+    flood_pref = criteria.get("flood_risk_preference") or "any"
+    need_sync_flood = bool(flood_pref != "any" and settings.get("enrich_on_run", True))
+    pre_criteria = {**criteria, "flood_risk_preference": "any"} if need_sync_flood else criteria
     gmaps_key = (settings.get("google_maps_api_key") or "").strip()
     has_at_gtfs = commute_mode in {"transit", "walk"} and gtfs_db_path().exists()
     can_commute = bool(commute_lookup is not None or gmaps_key or has_at_gtfs)
@@ -789,7 +998,7 @@ def _apply_matches(
     for prop in properties:
         listings = db.query(Listing).filter(Listing.property_id == prop.id).all()
         view = _view(prop)
-        ok = passes_hard_filters(view, criteria)
+        ok = passes_hard_filters(view, pre_criteria)
         if ok and need_commute:
             if not can_commute:
                 ok = False
@@ -813,6 +1022,9 @@ def _apply_matches(
                 elif res.minutes is None or res.minutes > max_mins:
                     ok = False
                     commute_note["filtered_out"] += 1
+        if ok and need_sync_flood:
+            _enrich_flood(db, prop)
+            ok = passes_hard_filters(_view(prop), criteria)
         match = (
             db.query(SearchMatch)
             .filter(SearchMatch.saved_search_id == search.id, SearchMatch.property_id == prop.id)
@@ -885,6 +1097,8 @@ def _apply_matches(
             else:
                 batch_size = 25
                 for start in range(0, len(pending_stage2), batch_size):
+                    if _cancel_event.is_set():
+                        break
                     chunk = pending_stage2[start : start + batch_size]
                     _set_progress(True, 88, "stage2", f"AI reviewing listings ({min(start + batch_size, len(pending_stage2))}/{len(pending_stage2)})…")
                     try:
@@ -928,6 +1142,14 @@ def _apply_matches(
     if visible_props:
         scoped_areas, _scope_label, _meta = resolve_scoped_crime_areas(settings, criteria)
         disambiguate_area_units(db, visible_props, scoped_areas, settings)
+        if bg_flood_out is not None and not need_sync_flood and settings.get("enrich_on_run", True):
+            for prop in visible_props:
+                if (
+                    (not prop.flood_risk or prop.flood_risk == "unknown")
+                    and prop.lat is not None
+                    and prop.lng is not None
+                ):
+                    bg_flood_out.append(prop.id)
 
     for prop, listings, match in matched_records:
         if stage2_visible(match.stage2_status) and not match.notified:

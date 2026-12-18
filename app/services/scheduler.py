@@ -12,17 +12,8 @@ _scheduler = None
 
 
 def start_scheduler() -> None:
-    global _scheduler
-    if os.environ.get("KETE_DISABLE_SCHEDULER") == "1":
-        return
-    if _scheduler is not None:
-        return
-    from apscheduler.schedulers.background import BackgroundScheduler
-
-    scheduler = BackgroundScheduler(timezone="UTC")
-    scheduler.add_job(tick, "interval", seconds=30, id="kete-tick", replace_existing=True, max_instances=1)
-    scheduler.start()
-    _scheduler = scheduler
+    """Auto-scheduling is disabled; searches run only when manually triggered."""
+    return
 
 
 def stop_scheduler() -> None:
@@ -46,8 +37,10 @@ def tick() -> None:
         ids = [row.id for row in due]
         for search_id in ids:
             try:
-                run_saved_search(db, search_id)
+                summary = run_saved_search(db, search_id)
                 db.commit()
+                if isinstance(summary, dict) and summary.get("cancelled"):
+                    return
             except BusyError:
                 db.rollback()
                 return
