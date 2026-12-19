@@ -798,7 +798,12 @@ def _brief(prop: Property, listings: list[Listing], commute_detail: str = "") ->
         f"Type: {prop.property_type}",
     ]
     if commute_detail:
-        lines.append(f"Commute: {commute_detail}")
+        m = re.search(r"(\d+)\s*min\b.*?\(incl\.\s*~?(\d+)\s*min\s*walk\)", commute_detail, re.I)
+        if m:
+            lines.append(f"Total transit commute: {m.group(1)} min")
+            lines.append(f"Walking portion only: ~{m.group(2)} min")
+        else:
+            lines.append(f"Commute: {commute_detail}")
     for row in listings:
         lines.append(f"[{row.source} / {row.acquisition}] {row.title}")
         if row.description:

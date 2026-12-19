@@ -34,7 +34,7 @@ DEFAULT_CHAIN = [
         "id": "groq",
         "label": "Groq free tier",
         "provider": "groq",
-        "model": "groq/llama-3.3-70b-versatile",
+        "model": "groq/openai/gpt-oss-120b",
         "api_key": "",
         "api_base": "",
         "enabled": True,
@@ -112,10 +112,14 @@ def get_settings(db) -> dict:
             data[row.key] = json.loads(row.value)
         except json.JSONDecodeError:
             data[row.key] = row.value
-    # Auto-upgrade retired OpenRouter free model so fallback works out of the box
+    # Auto-upgrade retired free models so fallback works out of the box
     for item in data.get("llm_chain") or []:
-        if isinstance(item, dict) and item.get("model") == "openrouter/google/gemma-2-9b-it:free":
+        if not isinstance(item, dict):
+            continue
+        if item.get("model") == "openrouter/google/gemma-2-9b-it:free":
             item["model"] = "openrouter/openrouter/free"
+        elif item.get("model") == "groq/llama-3.3-70b-versatile":
+            item["model"] = "groq/openai/gpt-oss-120b"
     return data
 
 
