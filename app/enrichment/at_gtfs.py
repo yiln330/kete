@@ -238,27 +238,27 @@ class TransitGraph:
         found.sort(key=lambda item: item[1])
         return found
 
-    def reverse_times_to(self, dest_lat: float, dest_lng: float, max_seconds: int = 5400) -> dict[str, int]:
-        """Compute minimum transit+walk time (seconds) from every reachable stop to destination."""
+    def reverse_times_to(self, dest_lat: float, dest_lng: float, max_seconds: int = 5400) -> dict[str, tuple[int, int]]:
+        """Compute minimum (total_sec, walk_sec) from every reachable stop to destination."""
         dest_stops = self.nearby_stops(dest_lat, dest_lng, MAX_DEST_WALK_M)
         if not dest_stops:
             return {}
 
-        # State: (cost_sec, stop_id, current_route_or_empty)
+        # State: (cost_sec, walk_sec, stop_id, current_route_or_empty)
         best_stop_route: dict[tuple[str, str], int] = {}
-        best_stop: dict[str, int] = {}
-        pq: list[tuple[int, str, str]] = []
+        best_stop: dict[str, tuple[int, int]] = {}
+        pq: list[tuple[int, int, str, str]] = []
 
         for sid, dist_m in dest_stops:
             w = walk_seconds(dist_m)
             if w <= max_seconds:
                 best_stop_route[(sid, "")] = w
-                if sid not in best_stop or w < best_stop[sid]:
-                    best_stop[sid] = w
-                heapq.heappush(pq, (w, sid, ""))
+                if sid not in best_stop or w < best_stop[sid][0]:
+                    best_stop[sid] = (w, w)
+                heapq.heappush(pq, (w, w, sid, ""))
 
         while pq:
-            cost, cur, cur_route = heapq.heappop(pq)
+            cost, w_total, cur, cur_route = heapq.heappop(pq)
             if cost > max_seconds:
                 break
             if cost > best_stop_route.get((cur, cur_route), 10**9):
@@ -268,11 +268,12 @@ class TransitGraph:
             if cur_route != "":
                 for other, wsec in self.walk_neighbors.get(cur, ()):
                     nc = cost + wsec
+                    nw = w_total + wsec
                     if nc <= max_seconds and nc < best_stop_route.get((other, ""), 10**9):
                         best_stop_route[(other, "")] = nc
-                        if nc < best_stop.get(other, 10**9):
-                            best_stop[other] = nc
-                        heapq.heappush(pq, (nc, other, ""))
+                        if other not in best_stop or nc < best_stop[other][0]:
+                            best_stop[other] = (nc, nw)
+                        heapq.heappush(pq, (nc, nw, other, ""))
 
             # Reverse transit edges: prev_stop -> cur on route
             for prev_stop, route, dur in self.rev_edges.get(cur, ()):
@@ -285,9 +286,9 @@ class TransitGraph:
                 nc = cost + dur + penalty
                 if nc <= max_seconds and nc < best_stop_route.get((prev_stop, route), 10**9):
                     best_stop_route[(prev_stop, route)] = nc
-                    if nc < best_stop.get(prev_stop, 10**9):
-                        best_stop[prev_stop] = nc
-                    heapq.heappush(pq, (nc, prev_stop, route))
+                    if prev_stop not in best_stop or nc < best_stop[prev_stop][0]:
+                        best_stop[prev_stop] = (nc, w_total)
+                    heapq.heappush(pq, (nc, w_total, prev_stop, route))
 
         return best_stop
 
@@ -388,14 +389,14 @@ def geocode_nz(address: str, cache_path: Path | None = None, *, get=None) -> tup
     return (coords[0], coords[1]) if coords else None
 
 
-def estimate_auckland_transit_minutes(
+def estimate_auckland_transit_breakdown(
     db_path: Path,
     origin_lat: float,
     origin_lng: float,
     dest_lat: float,
     dest_lng: float,
-) -> int | None:
-    """Estimate total transit minutes (walk + wait + ride/transfer + walk) using AT GTFS."""
+) -> tuple[int, int] | None:
+    """Estimate (total_minutes, walk_minutes) using AT GTFS timetable."""
     if not (is_in_auckland(origin_lat, origin_lng) and is_in_auckland(dest_lat, dest_lng)):
         return None
     graph = load_graph(db_path)
@@ -405,6 +406,7 @@ def estimate_auckland_transit_minutes(
     # Direct walking option if close enough
     direct_walk_sec = walk_seconds(haversine_m(origin_lat, origin_lng, dest_lat, dest_lng))
     best_sec: int | None = direct_walk_sec if direct_walk_sec <= 3600 else None
+    best_walk_sec: int | None = direct_walk_sec if direct_walk_sec <= 3600 else None
 
     dest_key = (str(db_path), round(dest_lat, 4), round(dest_lng, 4))
     with _graph_lock:
@@ -418,13 +420,30 @@ def estimate_auckland_transit_minutes(
 
     origin_stops = graph.nearby_stops(origin_lat, origin_lng, MAX_ORIGIN_WALK_M)
     for sid, dist_m in origin_stops:
-        t_from_stop = stop_times.get(sid)
-        if t_from_stop is None:
+        entry = stop_times.get(sid)
+        if entry is None:
             continue
-        total = walk_seconds(dist_m) + t_from_stop
+        t_from_stop, w_from_stop = entry
+        o_walk = walk_seconds(dist_m)
+        total = o_walk + t_from_stop
         if best_sec is None or total < best_sec:
             best_sec = total
+            best_walk_sec = o_walk + w_from_stop
 
     if best_sec is None:
         return None
-    return max(1, math.ceil(best_sec / 60.0))
+    total_mins = max(1, math.ceil(best_sec / 60.0))
+    walk_mins = max(0, math.ceil((best_walk_sec or 0) / 60.0))
+    return total_mins, min(walk_mins, total_mins)
+
+
+def estimate_auckland_transit_minutes(
+    db_path: Path,
+    origin_lat: float,
+    origin_lng: float,
+    dest_lat: float,
+    dest_lng: float,
+) -> int | None:
+    """Estimate total transit minutes (walk + wait + ride/transfer + walk) using AT GTFS."""
+    res = estimate_auckland_transit_breakdown(db_path, origin_lat, origin_lng, dest_lat, dest_lng)
+    return res[0] if res is not None else None

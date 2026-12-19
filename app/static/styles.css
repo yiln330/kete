@@ -40,12 +40,17 @@ a:hover { text-decoration: underline; }
 
 /* App shell (Mintlify-inspired sidebar + crisp topbar) */
 .app-layout {
+  --sidebar-w: 248px;
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   min-height: 100vh;
 }
 .app-layout.has-right-rail {
-  grid-template-columns: 248px minmax(0, 1fr) 280px;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) 280px;
+}
+body.sidebar-resizing {
+  user-select: none;
+  cursor: col-resize;
 }
 
 .sidebar {
@@ -59,6 +64,20 @@ a:hover { text-decoration: underline; }
   top: 0;
   height: 100vh;
   overflow-y: auto;
+}
+.sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 20;
+  transition: background 0.15s ease;
+}
+.sidebar-resizer:hover,
+.sidebar-resizer.dragging {
+  background: rgba(13, 147, 115, 0.35);
 }
 .brand {
   display: flex;

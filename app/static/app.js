@@ -18,7 +18,19 @@ const state = {
   settingsDirty: false,
   openId: null,
   activeCardId: null,
-  filters: { sort: localStorage.getItem("kete-sort") || "fetched", onlyNew: false, includeRejected: false, maxRent: "", q: "" },
+  filters: {
+    sort: (() => {
+      const s = localStorage.getItem("kete-sort") || "fetched";
+      return s === "newest" ? "fetched" : s;
+    })(),
+    sort2: (() => {
+      const s = localStorage.getItem("kete-sort2") || "";
+      return s === "newest" ? "" : s;
+    })(),
+    onlyNew: false,
+    includeRejected: false,
+    q: "",
+  },
   page: 1,
   pageSize: 25,
   compare: new Set(JSON.parse(localStorage.getItem("kete-compare") || "[]")),
@@ -200,11 +212,11 @@ async function loadResults() {
   }
   const params = new URLSearchParams({
     sort: state.filters.sort,
+    sort2: state.filters.sort2 || "",
     only_new: String(state.filters.onlyNew),
     include_rejected: String(state.filters.includeRejected),
     q: state.filters.q || "",
   });
-  if (state.filters.maxRent) params.set("max_rent", state.filters.maxRent);
   state.results = await api(`/api/searches/${current.id}/results?${params}`);
 }
 
@@ -247,20 +259,69 @@ function render() {
   else if (state.view === "compare") renderCompare();
 }
 
+function threadTooltip(item) {
+  const c = item.criteria || {};
+  const lines = [item.name || ""];
+  const parts = [];
+  if (c.areas && c.areas.length) parts.push(`Area: ${c.areas.join(", ")}`);
+  if (c.excluded_areas && c.excluded_areas.length) parts.push(`Exclude: ${c.excluded_areas.join(", ")}`);
+  if (c.budget_min_weekly && c.budget_max_weekly) {
+    parts.push(`Rent: $${c.budget_min_weekly}–$${c.budget_max_weekly}/week`);
+  } else if (c.budget_max_weekly) {
+    parts.push(`Rent: ≤ $${c.budget_max_weekly}/week`);
+  } else if (c.budget_min_weekly) {
+    parts.push(`Rent: ≥ $${c.budget_min_weekly}/week`);
+  }
+  const rooms = [];
+  if (c.bedrooms_min != null) rooms.push(`${c.bedrooms_min}+ bed`);
+  if (c.bedrooms_max != null) rooms.push(`≤${c.bedrooms_max} bed`);
+  if (c.bathrooms_min != null) rooms.push(`${c.bathrooms_min}+ bath`);
+  if (c.parking_min != null && c.parking_min > 0) rooms.push(`${c.parking_min}+ park`);
+  if (rooms.length) parts.push(rooms.join(" · "));
+  if (c.commute_destination && c.commute_max_minutes) {
+    parts.push(`Commute: ≤ ${c.commute_max_minutes} min (${c.commute_mode || "transit"}) → ${c.commute_destination}`);
+  }
+  if (c.flood_risk_preference && c.flood_risk_preference !== "any") {
+    parts.push(`Flood: ${c.flood_risk_preference}`);
+  }
+  if (c.subjective_notes && c.subjective_notes.trim()) {
+    parts.push(`Notes: ${c.subjective_notes.trim()}`);
+  }
+  return [...lines, ...parts].filter(Boolean).join("\n");
+}
+
+function threadDisplayName(item) {
+  const base = (item.name || "").trim();
+  const c = item.criteria || {};
+  if (base.includes("$")) return base;
+  const bmin = c.budget_min_weekly;
+  const bmax = c.budget_max_weekly;
+  let money = "";
+  if (bmin && bmax) money = `$${bmin}-${bmax}`;
+  else if (bmax) money = `≤$${bmax}`;
+  else if (bmin) money = `≥$${bmin}`;
+  return money ? (base ? `${money} · ${base}` : money) : base;
+}
+
 function renderSidebarThreads() {
   const box = $("#sidebar-threads");
   if (!box) return;
   const active = activeSearch();
-  const list = state.searches.map((item) =>
-    h(
+  const list = state.searches.map((item) => {
+    const tip = threadTooltip(item);
+    const label = threadDisplayName(item);
+    return h(
       "div",
       {
         class: `thread-item${active && active.id === item.id ? " active" : ""}`,
+        title: tip,
         onclick: () => selectThread(item.id),
       },
       [
-        h("span", { class: "thread-name", title: item.name }, item.name),
-        item.new_count ? h("span", { class: "nav-badge show" }, String(item.new_count)) : null,
+        h("span", { class: "thread-name", title: tip }, label),
+        (item.total_count || item.new_count)
+          ? h("span", { class: "nav-badge show" }, String(item.total_count ?? item.new_count))
+          : null,
         h(
           "button",
           {
@@ -275,8 +336,8 @@ function renderSidebarThreads() {
           "×"
         ),
       ]
-    )
-  );
+    );
+  });
   mount(box, [
     h("div", { class: "sidebar-threads-head" }, [
       h("span", { class: "sidebar-criteria-title" }, t("threadsTitle")),
@@ -469,7 +530,17 @@ function renderSidebarCriteria() {
       h("button", { type: "button", onclick: () => runSearch(search.id, "run"), disabled: state.busy }, runButtonContent(search.id, t("searchNow"))),
       h("button", { type: "button", class: "ghost", title: t("refilterTip"), onclick: () => runSearch(search.id, "refilter"), disabled: state.busy }, refilterButtonContent(search.id)),
       stopButton(search.id),
-      h("a", { class: "button ghost", href: "#/results" }, search.new_count ? `${t("viewResults")} (${search.new_count})` : t("viewResults")),
+      h(
+        "a",
+        { class: "button ghost", href: "#/results" },
+        (() => {
+          const total = search.total_count != null ? search.total_count : (search.new_count || 0);
+          const unseen = search.new_count || 0;
+          if (!total) return t("viewResults");
+          if (unseen > 0) return `${t("viewResults")} (${total} · ${unseen} new)`;
+          return `${t("viewResults")} (${total})`;
+        })()
+      ),
     ]),
   ]);
 }
@@ -691,15 +762,25 @@ function renderResults() {
   const filters = h("div", { class: "toolbar" }, [
     h("label", { class: "field" }, [t("sort"), h("select", { onchange: (event) => setFilter("sort", event.target.value) }, [
       option("fetched", t("sortFetched"), state.filters.sort),
-      option("newest", t("sortNewest"), state.filters.sort),
       option("listed", t("sortListed"), state.filters.sort),
       option("rent_asc", t("sortRentAsc"), state.filters.sort),
       option("rent_desc", t("sortRentDesc"), state.filters.sort),
       option("beds", t("sortBeds"), state.filters.sort),
       option("suburb", t("sortSuburb"), state.filters.sort),
       option("safety", t("sortSafety"), state.filters.sort),
+      option("commute", t("sortCommute"), state.filters.sort),
     ])]),
-    h("label", { class: "field" }, [t("filterRent"), h("input", { type: "number", value: state.filters.maxRent, onchange: (event) => setFilter("maxRent", event.target.value) })]),
+    h("label", { class: "field" }, [t("sort2"), h("select", { onchange: (event) => setFilter("sort2", event.target.value) }, [
+      option("", t("sortNone"), state.filters.sort2),
+      option("commute", t("sortCommute"), state.filters.sort2),
+      option("safety", t("sortSafety"), state.filters.sort2),
+      option("rent_asc", t("sortRentAsc"), state.filters.sort2),
+      option("rent_desc", t("sortRentDesc"), state.filters.sort2),
+      option("listed", t("sortListed"), state.filters.sort2),
+      option("beds", t("sortBeds"), state.filters.sort2),
+      option("suburb", t("sortSuburb"), state.filters.sort2),
+      option("fetched", t("sortFetched"), state.filters.sort2),
+    ])]),
     h("label", { class: "field" }, [t("filterText"), h("input", { value: state.filters.q, onchange: (event) => setFilter("q", event.target.value) })]),
     h("label", { class: "field" }, [h("span", {}, t("onlyNew")), h("input", { type: "checkbox", checked: state.filters.onlyNew ? "checked" : null, onchange: (event) => setFilter("onlyNew", event.target.checked) })]),
     h("label", { class: "field" }, [h("span", {}, t("includeRejected")), h("input", { type: "checkbox", checked: state.filters.includeRejected ? "checked" : null, onchange: (event) => setFilter("includeRejected", event.target.checked) })]),
@@ -746,11 +827,11 @@ function option(value, label, current) {
 function exportHref(searchId) {
   const params = new URLSearchParams({
     sort: state.filters.sort,
+    sort2: state.filters.sort2 || "",
     only_new: String(state.filters.onlyNew),
     include_rejected: String(state.filters.includeRejected),
     q: state.filters.q || "",
   });
-  if (state.filters.maxRent) params.set("max_rent", state.filters.maxRent);
   return `/api/searches/${searchId}/export.xlsx?${params}`;
 }
 
@@ -922,6 +1003,7 @@ function resultCard(row) {
                   href: row.commute_maps_url,
                   target: "_blank",
                   rel: "noreferrer",
+                  title: row.commute_detail || "",
                 },
                 row.commute_minutes != null
                   ? `${row.commute_mode === "drive" ? "🚗" : row.commute_mode === "walk" ? "🚶" : "🚌"} ${row.commute_minutes} ${t("commuteMin")} → ${row.commute_destination || ""} ↗`
@@ -1012,7 +1094,7 @@ function renderFavorites() {
     const commutePill = fav.commute_maps_url
       ? h(
           "a",
-          { class: "chip source-link", href: fav.commute_maps_url, target: "_blank", rel: "noreferrer" },
+          { class: "chip source-link", href: fav.commute_maps_url, target: "_blank", rel: "noreferrer", title: fav.commute_detail || "" },
           fav.commute_minutes != null
             ? `${fav.commute_mode === "drive" ? "🚗" : fav.commute_mode === "walk" ? "🚶" : "🚌"} ${fav.commute_minutes} ${t("commuteMin")} → ${fav.commute_destination || ""} ↗`
             : `🗺️ ${t("commuteLink")} → ${fav.commute_destination || ""} ↗`
@@ -1400,6 +1482,7 @@ function secretField(label, name, isSet, masked) {
 async function setFilter(key, value) {
   state.filters[key] = value;
   if (key === "sort") localStorage.setItem("kete-sort", value);
+  if (key === "sort2") localStorage.setItem("kete-sort2", value);
   state.page = 1;
   if (activeSearch()) {
     await loadResults();
@@ -1411,11 +1494,11 @@ async function syncLiveResults(searchId) {
   if (state.view !== "results" || state.searchId !== searchId) return;
   const params = new URLSearchParams({
     sort: state.filters.sort,
+    sort2: state.filters.sort2 || "",
     only_new: String(state.filters.onlyNew),
     include_rejected: String(state.filters.includeRejected),
     q: state.filters.q || "",
   });
-  if (state.filters.maxRent) params.set("max_rent", state.filters.maxRent);
   const incoming = await api(`/api/searches/${searchId}/results?${params}`);
   if (!Array.isArray(incoming)) return;
 
@@ -1846,5 +1929,45 @@ async function attachRunningSearch() {
   }
 }
 
+function initSidebarResize() {
+  const layout = document.querySelector(".app-layout");
+  const handle = document.getElementById("sidebar-resizer");
+  if (!layout || !handle) return;
+  const MIN_W = 180;
+  const MAX_W = 480;
+  const DEFAULT_W = 248;
+  const applyWidth = (w) => {
+    const clamped = Math.max(MIN_W, Math.min(MAX_W, Math.round(w)));
+    layout.style.setProperty("--sidebar-w", `${clamped}px`);
+    return clamped;
+  };
+  const saved = Number(localStorage.getItem("kete-sidebar-width"));
+  if (saved >= MIN_W && saved <= MAX_W) {
+    applyWidth(saved);
+  }
+  handle.addEventListener("dblclick", () => {
+    applyWidth(DEFAULT_W);
+    localStorage.removeItem("kete-sidebar-width");
+  });
+  handle.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+    handle.classList.add("dragging");
+    document.body.classList.add("sidebar-resizing");
+    const onMove = (ev) => {
+      const w = applyWidth(ev.clientX);
+      localStorage.setItem("kete-sidebar-width", String(w));
+    };
+    const onUp = () => {
+      handle.classList.remove("dragging");
+      document.body.classList.remove("sidebar-resizing");
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  });
+}
+
+initSidebarResize();
 parseRoute();
 refresh().then(() => attachRunningSearch());

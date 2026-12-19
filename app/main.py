@@ -25,6 +25,18 @@ def _ensure_columns() -> None:
             conn.execute(text("ALTER TABLE properties ADD COLUMN delisted BOOLEAN NOT NULL DEFAULT 0"))
 
 
+def _migrate_legacy_chat_names(db) -> None:
+    from app.criteria import clean_criteria, is_auto_name, suggest_name
+    from app.models import SavedSearch
+    from app.services.serialize import loads
+
+    for row in db.query(SavedSearch).all():
+        criteria = clean_criteria(loads(row.criteria, {}))
+        desired = suggest_name(criteria)
+        if row.name != desired and is_auto_name(row.name, criteria):
+            row.name = desired
+
+
 def init_db() -> None:
     from app import models  # noqa: F401
 
@@ -33,6 +45,7 @@ def init_db() -> None:
     db = SessionLocal()
     try:
         seed_settings(db)
+        _migrate_legacy_chat_names(db)
         db.commit()
     finally:
         db.close()

@@ -273,11 +273,15 @@ def disambiguate_area_units(db, props: list, areas: list[AreaCount], settings: d
     except Exception:
         return
 
+    seen_keys: set[str] = set()
     for pid, _prop, cands, ckey in pending:
+        if ckey in seen_keys:
+            continue
         chosen = by_id.get(pid, "")
         valid = next((c.name for c in cands if c.name.lower() == chosen.lower()), "")
-        if valid and db.get(AreaUnitCache, ckey) is None:
-            db.add(AreaUnitCache(cache_key=ckey, area_name=valid))
+        if valid:
+            seen_keys.add(ckey)
+            db.merge(AreaUnitCache(cache_key=ckey, area_name=valid))
     db.flush()
 
 

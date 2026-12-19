@@ -8,7 +8,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.criteria import FAVORITE_STATUSES, clamp_hour, clamp_interval, clean_criteria, compute_next_run, suggest_name
+from app.criteria import FAVORITE_STATUSES, clamp_hour, clamp_interval, clean_criteria, compute_next_run, is_auto_name, suggest_name
 from app.db import get_db
 from app.enrichment.commute import (
     commute_address_cache_key,
@@ -79,25 +79,25 @@ def _search_or_404(db: Session, search_id: int) -> SavedSearch:
 
 
 def _decorate(db: Session, row: SavedSearch) -> dict:
-    new_count = (
+    base_q = (
         db.query(SearchMatch)
         .join(Property, Property.id == SearchMatch.property_id)
         .filter(
             SearchMatch.saved_search_id == row.id,
             SearchMatch.matched.is_(True),
-            SearchMatch.seen.is_(False),
             SearchMatch.stage2_status.notin_(("fail", "error")),
             Property.delisted.is_(False),
         )
-        .count()
     )
+    total_count = base_q.count()
+    new_count = base_q.filter(SearchMatch.seen.is_(False)).count()
     last = (
         db.query(SearchRun)
         .filter(SearchRun.saved_search_id == row.id)
         .order_by(SearchRun.id.desc())
         .first()
     )
-    return search_dict(row, new_count=new_count, last_run=last)
+    return search_dict(row, new_count=new_count, last_run=last, total_count=total_count)
 
 
 @router.get("/health")
@@ -265,11 +265,18 @@ def get_search(search_id: int, db: Session = Depends(get_db)):
 @router.put("/searches/{search_id}")
 def update_search(search_id: int, body: SearchBody, db: Session = Depends(get_db)):
     row = _search_or_404(db, search_id)
-    if body.name:
-        row.name = body.name.strip()[:200]
+    old_criteria = clean_criteria(loads(row.criteria, {}))
+    submitted_name = (body.name or "").strip()[:200]
     if body.criteria:
-        row.criteria = json.dumps(clean_criteria(body.criteria, base=loads(row.criteria, {})))
+        new_criteria = clean_criteria(body.criteria, base=old_criteria)
+        row.criteria = json.dumps(new_criteria)
         prune_stale_matches(db, row)
+        if not submitted_name or is_auto_name(submitted_name, old_criteria):
+            row.name = suggest_name(new_criteria)
+        else:
+            row.name = submitted_name
+    elif submitted_name:
+        row.name = submitted_name
     try:
         if body.preferred_hour is not None or "preferred_hour" in body.model_fields_set:
             row.preferred_hour = clamp_hour(body.preferred_hour)
@@ -341,6 +348,7 @@ def refilter_search(search_id: int, db: Session = Depends(get_db)):
 def results(
     search_id: int,
     sort: str = "fetched",
+    sort2: str = "",
     only_new: str = "false",
     include_rejected: str = "false",
     max_rent: float | None = None,
@@ -356,6 +364,7 @@ def results(
         _flag(include_rejected),
         max_rent,
         q,
+        sort2=sort2,
     )
 
 
@@ -399,13 +408,19 @@ def _flag(value) -> bool:
     return str(value).lower() in {"1", "true", "yes", "on"}
 
 
-def _resolve_commute_minutes(db, prop, dest: str, commute_mode: str) -> tuple[int | None, bool]:
+def _resolve_commute_minutes(db, prop, dest: str, commute_mode: str) -> tuple[int | None, str, bool]:
     key = commute_cache_key(prop, dest, commute_mode)
     cached = db.get(CommuteCache, key)
     if cached is None:
         cached = db.get(CommuteCache, commute_address_cache_key(prop, dest, commute_mode))
-    if cached is not None:
-        return cached.minutes, False
+    needs_walk_backfill = (
+        cached is not None
+        and cached.status == "ok"
+        and "AT GTFS" in (cached.detail or "")
+        and "walk" not in (cached.detail or "").lower()
+    )
+    if cached is not None and not needs_walk_backfill:
+        return cached.minutes, cached.detail or "", False
     if (
         commute_mode in {"transit", "walk"}
         and getattr(prop, "lat", None) is not None
@@ -416,13 +431,15 @@ def _resolve_commute_minutes(db, prop, dest: str, commute_mode: str) -> tuple[in
             res = compute_commute_at_gtfs(prop, dest, commute_mode, gtfs_db_path(), geocode_cache_path())
             if res.status in {"ok", "no_route"}:
                 db.merge(CommuteCache(cache_key=key, minutes=res.minutes, status=res.status, detail=res.detail))
-                return res.minutes, True
+                return res.minutes, res.detail or "", True
         except Exception:
             pass
-    return None, False
+    if cached is not None:
+        return cached.minutes, cached.detail or "", False
+    return None, "", False
 
 
-def query_results(db, search_id, sort, only_new, include_rejected, max_rent, q) -> list[dict]:
+def query_results(db, search_id, sort, only_new, include_rejected, max_rent, q, *, sort2: str = "") -> list[dict]:
     search = db.get(SavedSearch, search_id)
     criteria = clean_criteria(loads(search.criteria, {})) if search is not None else {}
     dest = (criteria.get("commute_destination") or "").strip()
@@ -444,10 +461,11 @@ def query_results(db, search_id, sort, only_new, include_rejected, max_rent, q) 
         row = match_dict(match, property_dict(prop, listings), favorites.get(prop.id))
         row.update(score_suburb_in_scope(prop.suburb or "", crime_areas, crime_scope, db=db, prop=prop))
         if dest:
-            mins, wrote = _resolve_commute_minutes(db, prop, dest, commute_mode)
+            mins, c_detail, wrote = _resolve_commute_minutes(db, prop, dest, commute_mode)
             if wrote:
                 cache_dirty = True
             row["commute_minutes"] = mins
+            row["commute_detail"] = c_detail
             row["commute_mode"] = commute_mode
             row["commute_destination"] = dest
             row["commute_maps_url"] = maps_directions_url(prop, dest, commute_mode)
@@ -467,25 +485,30 @@ def query_results(db, search_id, sort, only_new, include_rejected, max_rent, q) 
             if needle not in blob:
                 continue
         rows.append(row)
-    def rent_key(item):
-        return item["rent_weekly"] if item["rent_weekly"] is not None else 10**9
+    def _apply_sort(items: list[dict], mode: str) -> None:
+        if mode == "rent_asc":
+            items.sort(key=lambda item: item["rent_weekly"] if item["rent_weekly"] is not None else 10**9)
+        elif mode == "rent_desc":
+            items.sort(key=lambda item: item["rent_weekly"] or -1, reverse=True)
+        elif mode == "beds":
+            items.sort(key=lambda item: item["bedrooms"] or 0, reverse=True)
+        elif mode == "suburb":
+            items.sort(key=lambda item: (item.get("suburb") or "", item.get("address") or ""))
+        elif mode == "safety":
+            items.sort(key=lambda item: (item.get("crime_score") is not None, item.get("crime_score") or 0), reverse=True)
+        elif mode == "commute":
+            items.sort(key=lambda item: (item.get("commute_minutes") is None, item.get("commute_minutes") if item.get("commute_minutes") is not None else 10**9))
+        elif mode == "listed":
+            items.sort(key=lambda item: (item.get("listed_at") is not None, item.get("listed_at") or item.get("first_matched_at") or ""), reverse=True)
+        elif mode == "newest":
+            items.sort(key=lambda item: (item.get("first_matched_at") or "", item.get("id") or 0), reverse=True)
+        else:
+            items.sort(key=lambda item: (item.get("first_matched_at") or "", item.get("id") or 0))
 
-    if sort == "rent_asc":
-        rows.sort(key=rent_key)
-    elif sort == "rent_desc":
-        rows.sort(key=lambda item: item["rent_weekly"] or -1, reverse=True)
-    elif sort == "beds":
-        rows.sort(key=lambda item: item["bedrooms"] or 0, reverse=True)
-    elif sort == "suburb":
-        rows.sort(key=lambda item: (item.get("suburb") or "", item.get("address") or ""))
-    elif sort == "safety":
-        rows.sort(key=lambda item: (item.get("crime_score") is not None, item.get("crime_score") or 0), reverse=True)
-    elif sort == "listed":
-        rows.sort(key=lambda item: (item.get("listed_at") is not None, item.get("listed_at") or item.get("first_matched_at") or ""), reverse=True)
-    elif sort == "newest":
-        rows.sort(key=lambda item: (item.get("first_matched_at") or "", item.get("id") or 0), reverse=True)
-    else:
-        rows.sort(key=lambda item: (item.get("first_matched_at") or "", item.get("id") or 0))
+    # Timsort is stable: apply secondary sort first, then primary sort so sort2 breaks ties.
+    if sort2 and sort2 != sort:
+        _apply_sort(rows, sort2)
+    _apply_sort(rows, sort)
     if cache_dirty:
         try:
             db.commit()
@@ -557,13 +580,14 @@ def _enrich_favorite(db: Session, fav_dict: dict, search_id: int | None = None) 
         fav_dict["delisted"] = False
 
     if dest and target_obj:
-        mins, wrote = _resolve_commute_minutes(db, target_obj, dest, commute_mode)
+        mins, c_detail, wrote = _resolve_commute_minutes(db, target_obj, dest, commute_mode)
         if wrote:
             try:
                 db.commit()
             except Exception:
                 db.rollback()
         fav_dict["commute_minutes"] = mins
+        fav_dict["commute_detail"] = c_detail
         fav_dict["commute_mode"] = commute_mode
         fav_dict["commute_destination"] = dest
         fav_dict["commute_maps_url"] = maps_directions_url(target_obj, dest, commute_mode)
@@ -619,7 +643,17 @@ def unstar(favorite_id: int, db: Session = Depends(get_db)):
     row = db.get(Favorite, favorite_id)
     if row is None:
         raise HTTPException(404, "Favourite not found")
+    prop_id = row.property_id
     db.delete(row)
+    db.flush()
+    if prop_id is not None:
+        prop = db.get(Property, prop_id)
+        if prop is not None and prop.delisted:
+            still_fav = db.query(Favorite.id).filter(Favorite.property_id == prop_id).first() is not None
+            if not still_fav:
+                db.query(SearchMatch).filter(SearchMatch.property_id == prop_id).delete()
+                db.query(Listing).filter(Listing.property_id == prop_id).delete()
+                db.delete(prop)
     db.commit()
     return {"ok": True}
 

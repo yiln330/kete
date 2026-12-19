@@ -10,6 +10,7 @@ from app.criteria import (
     clamp_interval,
     clean_criteria,
     compute_next_run,
+    is_auto_name,
     suggest_name,
 )
 from app.llm_router import AllProvidersFailed
@@ -232,9 +233,49 @@ def execute_tool(db, name: str, args: dict) -> dict:
     return {"ok": False, "error": f"unknown tool {name}"}
 
 
+_VAGUE_DESTINATIONS = {
+    "auckland",
+    "wellington",
+    "christchurch",
+    "hamilton",
+    "tauranga",
+    "dunedin",
+    "queenstown",
+    "nelson",
+    "napier",
+    "new zealand",
+    "nz",
+    "奧克蘭",
+    "威靈頓",
+    "基督城",
+    "漢密爾頓",
+    "紐西蘭",
+    "オークランド",
+    "ウェリントン",
+    "ニュージーランド",
+}
+
+
+def _validate_commute_args(args: dict, current: dict | None = None) -> None:
+    if "commute_destination" not in args and "commute_max_minutes" not in args:
+        return
+    base = current or {}
+    dest = str(args.get("commute_destination", base.get("commute_destination", "")) or "").strip()
+    mins = args.get("commute_max_minutes", base.get("commute_max_minutes"))
+    if not dest and not mins:
+        return
+    norm = re.sub(r",?\s*(new zealand|nz)$", "", dest, flags=re.I).strip().lower()
+    if not norm or norm in _VAGUE_DESTINATIONS:
+        raise ValueError(
+            "commute_destination is missing or too vague (cannot use a whole city like 'Auckland'). "
+            "Ask the user for their specific workplace/street address or landmark AND whether they commute by public transit, driving, or walking."
+        )
+
+
 def _create_search(db, args: dict) -> dict:
+    _validate_commute_args(args)
     criteria = clean_criteria(args)
-    name = str(args.get("name") or "").strip() or suggest_name(criteria)
+    name = suggest_name(criteria)
     now = datetime.utcnow()
     interval = clamp_interval(args.get("interval_minutes") or 1440)
     hour = clamp_hour(args.get("preferred_hour")) if "preferred_hour" in args else None
@@ -258,6 +299,7 @@ def _update_search(db, args: dict) -> dict:
     if row is None:
         raise LookupError("saved search not found")
     current = loads(row.criteria, {})
+    _validate_commute_args(args, current)
     criteria_keys = {
         "budget_min_weekly",
         "budget_max_weekly",
@@ -276,10 +318,13 @@ def _update_search(db, args: dict) -> dict:
     }
     patch = {key: args[key] for key in criteria_keys if key in args}
     if patch:
-        row.criteria = json.dumps(clean_criteria(patch, base=current))
+        new_criteria = clean_criteria(patch, base=current)
+        row.criteria = json.dumps(new_criteria)
         from app.services.pipeline import prune_stale_matches
 
         prune_stale_matches(db, row)
+        if not args.get("name"):
+            row.name = suggest_name(new_criteria)
     if args.get("name"):
         row.name = str(args["name"])[:200]
     if "interval_minutes" in args and args["interval_minutes"] is not None:
@@ -757,12 +802,19 @@ def _search_briefs(db) -> list[dict]:
 
 def _llm_chat(db, settings, text, searches, active, *, new_thread: bool = False):
     catalog = [
-        {"id": item["id"], "name": item["name"], "paused": item["paused"], "criteria": item["criteria"]}
+        {
+            "id": item["id"],
+            "name": item["name"],
+            "paused": item["paused"],
+            "has_been_run": bool(item.get("last_run_at")),
+            "criteria": item["criteria"],
+        }
         for item in searches
     ]
     system = (
         "You are Kete, a friendly personal rental advisor helping the user find and compare New Zealand rentals on their own computer. "
-        "ALWAYS reply in the exact same language the user wrote in (e.g. English, Japanese, Traditional Chinese, Korean, etc.). "
+        "ALWAYS reply strictly in the single language of the user's LATEST message (e.g. pure Traditional Chinese, English, Japanese, or Korean) — NEVER mix languages from earlier messages in the thread. "
+        "Keep replies concise and natural (2-3 short sentences). "
         "Discuss their needs naturally, ask clarifying questions when helpful, and maintain ONE rental search rule-set for THIS chat thread. "
         "If THIS chat thread already has a search profile below, ALWAYS use update_saved_search to refine or change it in place. "
         "If THIS chat thread has no search profile yet (empty list below), call create_saved_search once the user states what they want. "
@@ -772,10 +824,16 @@ def _llm_chat(db, settings, text, searches, active, *, new_thread: bool = False)
         "If the user says street parking is acceptable alongside private parking, do NOT set parking_min (set it to null) because websites often list street-only homes as 0 parking. "
         "Put ONLY extra/subjective rules that are NOT already covered by structured fields (e.g. flexible parking, pets, furnishing, quiet streets, good natural light) into `subjective_notes`. "
         "NEVER repeat structured fields (like weekly budget, commute minutes, bedrooms, or parking_min) inside `subjective_notes`. "
+        "COMMUTE CLARIFICATION: If the user mentions commute time without giving a specific destination address/landmark (e.g. a street address, suburb, or campus) OR without saying how they commute (public transit, driving, or walking), ALWAYS ask them for the exact destination and transport mode instead of guessing a vague city name like 'Auckland'. "
+        "WALKING vs TRANSIT: If this thread already has a `transit` commute (or the user mentions both public transit and a walking limit like 'max 10 min walk' / '步行10分鐘內'), DO NOT overwrite `commute_mode` to `walk` or replace `commute_max_minutes` — keep `commute_mode='transit'` and the total transit cap, add the walking-portion limit (e.g. 'Walking portion max 10 min') into `subjective_notes` (Stage 2 AI sees each listing's estimated walking minutes), and briefly ask in your reply to confirm whether they meant max walking as part of transit (set now) or walking the entire trip without transit. Only set `commute_mode='walk'` directly when the user clearly wants to walk all the way. "
         "When calling `update_saved_search` to change any structured field (e.g. raising budget from $500 to $600), ALWAYS also pass an updated `subjective_notes` with any stale/contradictory text removed so Stage 2 AI never rejects listings using an outdated rule. "
         "Money is weekly NZD. Do not invent listings; call list_results or list_favorites to answer questions about them. "
         "IMPORTANT: Creating or updating criteria does NOT automatically start scraping. NEVER tell the user that you are currently searching or fetching listings for them. "
-        "Instead, after creating or updating criteria, ALWAYS remind them clearly that they can click 'Search now' on the right panel to fetch live listings, and click 'View results' on the right to see the matches. "
+        "ONLY mention the right-panel buttons when you actually called create_saved_search or update_saved_search in this turn (never mention them during general Q&A). "
+        "Check `has_been_run` in the search profile below: if `has_been_run` is false (never searched yet), ONLY mention 'Search now' — NEVER tell them to click 'Re-filter saved' before they have ever run a search! "
+        "Only when `has_been_run` is true AND you called update_saved_search, mention they can click 'Re-filter saved' (or 'Search now') on the right. "
+        "When you call create_saved_search: briefly confirm the saved criteria, mention 'Search now' once, and optionally add ONE short sentence asking if they have preferences for key unspecified fields (e.g. bedrooms, parking, or flood risk). "
+        "When you call update_saved_search: briefly confirm what changed without repeatedly asking about bedrooms/flood risk unless there is a genuine ambiguity (like missing commute destination/mode or walking vs transit). "
         f"This chat thread's search profile: {json.dumps(catalog, ensure_ascii=False)}"
     )
     if new_thread:

@@ -28,7 +28,7 @@ from app.enrichment.crime import (
 from app.enrichment.flood import AucklandFloodEnricher
 from app.filters import passes_hard_filters, stage2_visible
 from app.llm_router import AllProvidersFailed
-from app.models import CommuteCache, Listing, Property, SavedSearch, SearchMatch, SearchRun, Stage2Cache
+from app.models import CommuteCache, Favorite, Listing, Property, SavedSearch, SearchMatch, SearchRun, Stage2Cache
 from app.normalize import parse_address
 from app.services.llm_service import complete_messages, stage2_allowed
 from app.services.mailer import new_matches_email, send_email
@@ -569,8 +569,16 @@ def _run_streaming(
                 if src
             }
             if prop_sources and prop_sources.issubset(completed_sources):
-                prop.delisted = True
+                is_fav = db.query(Favorite.id).filter(Favorite.property_id == prop.id).first() is not None
+                if is_fav:
+                    prop.delisted = True
+                else:
+                    db.query(SearchMatch).filter(SearchMatch.property_id == prop.id).delete()
+                    db.query(Listing).filter(Listing.property_id == prop.id).delete()
+                    db.delete(prop)
                 delisted_count += 1
+        if delisted_count:
+            db.flush()
 
     # Also evaluate any existing active DB properties not touched in this run
     if not cancelled:
@@ -779,7 +787,7 @@ def _property_hash(listings: list[Listing]) -> str:
     return hashlib.sha256(joined.encode()).hexdigest()
 
 
-def _brief(prop: Property, listings: list[Listing]) -> str:
+def _brief(prop: Property, listings: list[Listing], commute_detail: str = "") -> str:
     lines = [
         f"Address: {prop.address_display}",
         f"Suburb: {prop.suburb or 'unknown'} | City: {prop.city or 'unknown'} | Region: {prop.region or 'unknown'}",
@@ -789,6 +797,8 @@ def _brief(prop: Property, listings: list[Listing]) -> str:
         f"Parking (listed off-street): {prop.parking}",
         f"Type: {prop.property_type}",
     ]
+    if commute_detail:
+        lines.append(f"Commute: {commute_detail}")
     for row in listings:
         lines.append(f"[{row.source} / {row.acquisition}] {row.title}")
         if row.description:
@@ -925,6 +935,22 @@ def _commute_check(
     key = commute_cache_key(prop, destination, mode)
     cached = db.get(CommuteCache, key)
     if cached is not None and cached.status in {"ok", "no_route"}:
+        # Seamlessly backfill walking-time breakdown for legacy AT GTFS cache entries (offline, <2ms)
+        if (
+            use_at_gtfs
+            and commute_lookup is None
+            and not api_key
+            and cached.status == "ok"
+            and "AT GTFS" in (cached.detail or "")
+            and "walk" not in (cached.detail or "").lower()
+            and prop.lat is not None
+            and prop.lng is not None
+        ):
+            refreshed = compute_commute_at_gtfs(prop, destination, mode, gtfs_db_path(), geocode_cache_path())
+            if refreshed.status == "ok" and refreshed.detail:
+                cached.minutes = refreshed.minutes
+                cached.detail = refreshed.detail
+                db.flush()
         return CommuteResult(cached.minutes, cached.status, cached.detail)
     if commute_lookup is not None:
         res = commute_lookup(prop, destination, mode)
@@ -995,6 +1021,7 @@ def _apply_matches(
 
     pending_stage2: list[tuple[Property, list[Listing], SearchMatch, str]] = []
     matched_records: list[tuple[Property, list[Listing], SearchMatch]] = []
+    commute_details: dict[int, str] = {}
     for prop in properties:
         listings = db.query(Listing).filter(Listing.property_id == prop.id).all()
         view = _view(prop)
@@ -1022,6 +1049,8 @@ def _apply_matches(
                 elif res.minutes is None or res.minutes > max_mins:
                     ok = False
                     commute_note["filtered_out"] += 1
+                elif res.detail:
+                    commute_details[prop.id] = res.detail
         if ok and need_sync_flood:
             _enrich_flood(db, prop)
             ok = passes_hard_filters(_view(prop), criteria)
@@ -1076,7 +1105,14 @@ def _apply_matches(
     if pending_stage2:
         if judge is not None:
             for prop, listings, match, content_hash in pending_stage2:
-                status, reason, model = _stage2(db, settings, subjective, content_hash, _brief(prop, listings), judge)
+                status, reason, model = _stage2(
+                    db,
+                    settings,
+                    subjective,
+                    content_hash,
+                    _brief(prop, listings, commute_details.get(prop.id, "")),
+                    judge,
+                )
                 match.stage2_status = status
                 match.stage2_reason = reason
                 match.stage2_model = model
@@ -1106,7 +1142,7 @@ def _apply_matches(
                             db,
                             settings,
                             subjective,
-                            [(prop.id, _brief(prop, listings)) for prop, listings, _m, _ch in chunk],
+                            [(prop.id, _brief(prop, listings, commute_details.get(prop.id, ""))) for prop, listings, _m, _ch in chunk],
                         )
                     except AllProvidersFailed:
                         for _p, _l, match, content_hash in chunk:
@@ -1128,10 +1164,16 @@ def _apply_matches(
                             match.stage2_reason = reason
                             match.stage2_model = model
                             match.content_hash = cache_key
-                            if db.get(Stage2Cache, cache_key) is None:
-                                db.add(Stage2Cache(cache_key=cache_key, passed=bool(passed), reason=reason, model=model or ""))
+                            db.merge(Stage2Cache(cache_key=cache_key, passed=bool(passed), reason=reason, model=model or ""))
                         else:
-                            status, reason, m2 = _stage2(db, settings, subjective, content_hash, _brief(prop, listings), None)
+                            status, reason, m2 = _stage2(
+                                db,
+                                settings,
+                                subjective,
+                                content_hash,
+                                _brief(prop, listings, commute_details.get(prop.id, "")),
+                                None,
+                            )
                             match.stage2_status = status
                             match.stage2_reason = reason
                             match.stage2_model = m2

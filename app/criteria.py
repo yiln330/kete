@@ -99,12 +99,44 @@ def clean_criteria(raw: dict | None, base: dict | None = None) -> dict:
 
 
 def suggest_name(criteria: dict) -> str:
+    parts: list[str] = []
+    areas = ", ".join(criteria.get("areas") or []) or "NZ"
+    parts.append(areas)
+    bmin = criteria.get("budget_min_weekly")
+    bmax = criteria.get("budget_max_weekly")
+    if bmin and bmax:
+        parts.append(f"${bmin:g}-${bmax:g}")
+    elif bmax:
+        parts.append(f"≤${bmax:g}")
+    elif bmin:
+        parts.append(f"≥${bmin:g}")
+    dest = (criteria.get("commute_destination") or "").strip()
+    mins = criteria.get("commute_max_minutes")
+    if dest and mins:
+        short_dest = dest.split(",")[0].strip()
+        parts.append(f"≤{mins}m → {short_dest}")
+    beds = criteria.get("bedrooms_min")
+    if beds is not None:
+        parts.append(f"{beds}+bd")
+    park = criteria.get("parking_min")
+    if park is not None and park > 0:
+        parts.append(f"{park}+pk")
+    return " · ".join(parts)[:200]
+
+
+def is_auto_name(name: str | None, criteria: dict) -> bool:
+    clean = (name or "").strip()
+    if not clean:
+        return True
+    if clean == suggest_name(criteria):
+        return True
+    # Also recognise legacy auto-generated names ("Auckland · Any beds · ≤ $500/wk")
     areas = ", ".join(criteria.get("areas") or []) or "Anywhere in NZ"
     beds = criteria.get("bedrooms_min")
     bed_bit = f"{beds} bed" if beds is not None else "Any beds"
     budget = criteria.get("budget_max_weekly")
     money = f"≤ ${budget:g}/wk" if budget else "Any budget"
-    return f"{areas} · {bed_bit} · {money}"[:200]
+    return clean == f"{areas} · {bed_bit} · {money}"[:200]
 
 
 def clamp_interval(minutes) -> int:

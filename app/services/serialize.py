@@ -121,7 +121,12 @@ def property_dict(row: Property, listings: list[Listing] | None = None) -> dict:
     }
 
 
-def search_dict(row: SavedSearch, new_count: int = 0, last_run: SearchRun | None = None) -> dict:
+def search_dict(
+    row: SavedSearch,
+    new_count: int = 0,
+    last_run: SearchRun | None = None,
+    total_count: int = 0,
+) -> dict:
     return {
         "id": row.id,
         "name": row.name,
@@ -134,6 +139,7 @@ def search_dict(row: SavedSearch, new_count: int = 0, last_run: SearchRun | None
         "next_run_at": _iso(row.next_run_at),
         "created_at": _iso(row.created_at),
         "new_count": new_count,
+        "total_count": total_count,
         "last_run": None
         if last_run is None
         else {

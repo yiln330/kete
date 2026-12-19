@@ -158,7 +158,7 @@ def compute_commute_at_gtfs(
     from pathlib import Path
 
     from app.enrichment.at_gtfs import (
-        estimate_auckland_transit_minutes,
+        estimate_auckland_transit_breakdown,
         geocode_nz,
         haversine_m,
         is_in_auckland,
@@ -198,7 +198,8 @@ def compute_commute_at_gtfs(
         mins = max(1, math.ceil(walk_seconds(haversine_m(float(o_lat), float(o_lng), d_lat, d_lng)) / 60.0))
         return CommuteResult(mins, "ok", f"{mins} min walk (estimated)")
 
-    mins = estimate_auckland_transit_minutes(path, float(o_lat), float(o_lng), d_lat, d_lng)
-    if mins is None:
+    breakdown = estimate_auckland_transit_breakdown(path, float(o_lat), float(o_lng), d_lat, d_lng)
+    if breakdown is None:
         return CommuteResult(None, "no_route", "No Auckland transit route found within walking range.")
-    return CommuteResult(mins, "ok", f"{mins} min via AT GTFS timetable")
+    mins, walk_mins = breakdown
+    return CommuteResult(mins, "ok", f"{mins} min via AT GTFS timetable (incl. ~{walk_mins} min walk)")
