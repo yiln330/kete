@@ -15,6 +15,7 @@ EMPTY_CRITERIA = {
     "parking_min": None,
     "property_types": [],
     "flood_risk_preference": "any",
+    "safety_min_score": None,
     "subjective_notes": "",
     "commute_destination": "",
     "commute_mode": "transit",
@@ -85,6 +86,9 @@ def clean_criteria(raw: dict | None, base: dict | None = None) -> dict:
     if "flood_risk_preference" in raw:
         pref = raw.get("flood_risk_preference") or "any"
         out["flood_risk_preference"] = pref if pref in FLOOD_PREFS else "any"
+    if "safety_min_score" in raw:
+        smin = _integ(raw.get("safety_min_score"))
+        out["safety_min_score"] = smin if (smin is not None and 1 <= smin <= 5) else None
     if "subjective_notes" in raw:
         out["subjective_notes"] = str(raw.get("subjective_notes") or "").strip()
     if "commute_destination" in raw:

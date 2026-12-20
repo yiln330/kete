@@ -209,3 +209,35 @@ def test_secondary_sort_breaks_ties(client):
     # Primary sort: beds (2-bed first), secondary sort: rent_asc ($480 before $550)
     rows = client.get(f"/api/searches/{sid}/results?sort=beds&sort2=rent_asc").json()
     assert [r["address"] for r in rows] == ["2 B St", "1 A St", "3 C St"]
+
+
+def test_safety_min_score_filters_and_prunes(client):
+    from app.db import SessionLocal
+    from app.models import SearchMatch
+
+    search = client.post(
+        "/api/searches",
+        json={"name": "Safety test", "criteria": {"areas": ["Auckland"], "budget_max_weekly": 700, "safety_min_score": 4}},
+    ).json()
+    sid = search["id"]
+    assert search["criteria"]["safety_min_score"] == 4
+
+    with SessionLocal() as db:
+        # City Centre is 1/5 in Auckland; Forrest Hill is 5/5 in Auckland
+        p_low = Property(address_display="10 Queen Street", suburb="city centre", city="Auckland", rent_weekly=500)
+        p_high = Property(address_display="10 Raines Avenue", suburb="forrest hill", city="Auckland", rent_weekly=500)
+        db.add_all([p_low, p_high])
+        db.flush()
+        for p in (p_low, p_high):
+            db.add(SearchMatch(saved_search_id=sid, property_id=p.id, matched=True, stage2_status="not_needed"))
+        db.commit()
+
+        s = db.get(SavedSearch, sid)
+        pruned = pipeline.prune_stale_matches(db, s)
+        db.commit()
+        assert pruned == 1
+
+    rows = client.get(f"/api/searches/{sid}/results").json()
+    addrs = [r["address"] for r in rows]
+    assert "10 Raines Avenue" in addrs
+    assert "10 Queen Street" not in addrs

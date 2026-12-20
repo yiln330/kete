@@ -24,6 +24,7 @@ from app.enrichment.crime import (
     read_meta,
     resolve_crime_csv,
     resolve_scoped_crime_areas,
+    score_suburb_in_scope,
 )
 from app.enrichment.flood import AucklandFloodEnricher
 from app.filters import passes_hard_filters, stage2_visible
@@ -168,6 +169,11 @@ def prune_stale_matches(db, search: SavedSearch) -> int:
     dest = (criteria.get("commute_destination") or "").strip()
     max_mins = criteria.get("commute_max_minutes")
     commute_mode = criteria.get("commute_mode") or "transit"
+    safety_min = criteria.get("safety_min_score")
+    crime_areas = []
+    crime_scope = ""
+    if safety_min is not None:
+        crime_areas, crime_scope, _ = resolve_scoped_crime_areas(get_settings(db), criteria)
     matches = (
         db.query(SearchMatch)
         .filter(SearchMatch.saved_search_id == search.id, SearchMatch.matched.is_(True))
@@ -180,6 +186,12 @@ def prune_stale_matches(db, search: SavedSearch) -> int:
             match.matched = False
             pruned += 1
             continue
+        if safety_min is not None and crime_areas:
+            c_score = score_suburb_in_scope(prop.suburb or "", crime_areas, crime_scope, db=db, prop=prop).get("crime_score")
+            if c_score is not None and c_score < safety_min:
+                match.matched = False
+                pruned += 1
+                continue
         if dest and max_mins:
             cached = db.get(CommuteCache, commute_cache_key(prop, dest, commute_mode))
             if cached is None:
@@ -1001,6 +1013,10 @@ def _apply_matches(
     commute_mode = criteria.get("commute_mode") or "transit"
     need_commute = bool(dest and max_mins)
     flood_pref = criteria.get("flood_risk_preference") or "any"
+    safety_min = criteria.get("safety_min_score")
+    crime_areas, crime_scope = ([], "")
+    if safety_min is not None:
+        crime_areas, crime_scope, _ = resolve_scoped_crime_areas(settings, criteria)
     need_sync_flood = bool(flood_pref != "any" and settings.get("enrich_on_run", True))
     pre_criteria = {**criteria, "flood_risk_preference": "any"} if need_sync_flood else criteria
     gmaps_key = (settings.get("google_maps_api_key") or "").strip()
@@ -1031,6 +1047,10 @@ def _apply_matches(
         listings = db.query(Listing).filter(Listing.property_id == prop.id).all()
         view = _view(prop)
         ok = passes_hard_filters(view, pre_criteria)
+        if ok and safety_min is not None and crime_areas:
+            c_score = score_suburb_in_scope(prop.suburb or "", crime_areas, crime_scope, db=db, prop=prop).get("crime_score")
+            if c_score is not None and c_score < safety_min:
+                ok = False
         if ok and need_commute:
             if not can_commute:
                 ok = False

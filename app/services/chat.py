@@ -53,6 +53,12 @@ TOOLS = [
                         "type": "string",
                         "enum": ["any", "avoid_high", "avoid_medium_and_high"],
                     },
+                    "safety_min_score": {
+                        "type": ["integer", "null"],
+                        "minimum": 1,
+                        "maximum": 5,
+                        "description": "Minimum official NZ Police Safety Score (1 to 5, where 5 is safest). Only set if the user specifies a score threshold (e.g. 3 or 4).",
+                    },
                     "subjective_notes": {
                         "type": "string",
                         "description": "ALL extra/nuanced/exclusion rules that rental websites do not natively filter (e.g. 'Outside Auckland CBD / City Centre', 'Private or street parking OK', 'quiet', 'good natural light', 'pet friendly').",
@@ -87,6 +93,7 @@ TOOLS = [
                     "parking_min": {"type": "integer"},
                     "property_types": {"type": "array", "items": {"type": "string"}},
                     "flood_risk_preference": {"type": "string"},
+                    "safety_min_score": {"type": ["integer", "null"], "minimum": 1, "maximum": 5},
                     "subjective_notes": {"type": "string"},
                     "commute_destination": {"type": "string"},
                     "commute_mode": {"type": "string", "enum": ["transit", "drive", "walk"]},
@@ -311,6 +318,7 @@ def _update_search(db, args: dict) -> dict:
         "parking_min",
         "property_types",
         "flood_risk_preference",
+        "safety_min_score",
         "subjective_notes",
         "commute_destination",
         "commute_mode",
@@ -821,6 +829,7 @@ def _llm_chat(db, settings, text, searches, active, *, new_thread: bool = False)
         "Put ONLY standard website-filterable facts into structured fields: budget, real NZ city/suburb names in areas, bedrooms, bathrooms, strict private parking_min, property_types, flood_risk_preference, and commute_destination/commute_mode/commute_max_minutes. "
         "CRITICAL: `areas` must ONLY contain real NZ place names (like 'Auckland' or 'Ponsonby') — NEVER qualifiers like 'Auckland (Outside CBD)'. "
         "ONLY populate `excluded_areas` when the user EXPLICITLY asks to exclude specific areas (e.g. 'outside CBD' or 'not Otara'); NEVER infer or invent `excluded_areas`, `bedrooms_min`, or `bathrooms_min` from general phrases like 'safe area'. "
+        "SAFETY SCORE: Kete has an official 1–5 NZ Police Safety Score (5 = safest). If the user asks for a 'safe area' / '治安好的地方' without giving a score number, do NOT put 'safe area' into `subjective_notes` and do NOT exclude any areas — leave `safety_min_score` unset (null) for now and ask in your reply whether they want to set a minimum Safety Score (e.g. 3/5 or 4/5+) or view all listings and sort by Safety Score themselves. If they specify a number (e.g. '4分以上' / '4/5+'), set `safety_min_score` to that integer (1–5). "
         "If the user says street parking is acceptable alongside private parking, do NOT set parking_min (set it to null) because websites often list street-only homes as 0 parking. "
         "Put ONLY extra/subjective rules that are NOT already covered by structured fields (e.g. flexible parking, pets, furnishing, quiet streets, good natural light) into `subjective_notes`. "
         "NEVER repeat structured fields (like weekly budget, commute minutes, bedrooms, or parking_min) inside `subjective_notes`. "

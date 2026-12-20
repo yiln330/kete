@@ -284,6 +284,9 @@ function threadTooltip(item) {
   if (c.flood_risk_preference && c.flood_risk_preference !== "any") {
     parts.push(`Flood: ${c.flood_risk_preference}`);
   }
+  if (c.safety_min_score != null) {
+    parts.push(`Safety: ≥ ${c.safety_min_score}/5`);
+  }
   if (c.subjective_notes && c.subjective_notes.trim()) {
     parts.push(`Notes: ${c.subjective_notes.trim()}`);
   }
@@ -670,6 +673,9 @@ function chipsFor(criteria, opts) {
   (criteria.property_types || []).forEach((item) => chips.push(h("span", { class: "chip" }, item)));
   if (criteria.flood_risk_preference && criteria.flood_risk_preference !== "any") {
     chips.push(h("span", { class: "chip" }, criteria.flood_risk_preference));
+  }
+  if (criteria.safety_min_score != null) {
+    chips.push(h("span", { class: "chip" }, `🛡️ ${t("safetyScore")} ≥ ${criteria.safety_min_score}/5`));
   }
   if (criteria.commute_destination && criteria.commute_max_minutes) {
     const icon = criteria.commute_mode === "drive" ? "🚗" : criteria.commute_mode === "walk" ? "🚶" : "🚌";
@@ -1697,11 +1703,20 @@ function openSearchDialog(search) {
       field(t("parkingMin"), "parking_min", criteria.parking_min ?? "", "number"),
     ]),
     h("label", { class: "field" }, [t("propertyType"), h("input", { name: "property_types", value: (criteria.property_types || []).join(", ") })]),
-    h("label", { class: "field" }, [t("floodPref"), h("select", { name: "flood_risk_preference" }, [
-      option("any", t("floodAny"), criteria.flood_risk_preference || "any"),
-      option("avoid_high", t("floodHigh"), criteria.flood_risk_preference || "any"),
-      option("avoid_medium_and_high", t("floodMed"), criteria.flood_risk_preference || "any"),
-    ])]),
+    h("div", { class: "grid" }, [
+      h("label", { class: "field" }, [t("floodPref"), h("select", { name: "flood_risk_preference" }, [
+        option("any", t("floodAny"), criteria.flood_risk_preference || "any"),
+        option("avoid_high", t("floodHigh"), criteria.flood_risk_preference || "any"),
+        option("avoid_medium_and_high", t("floodMed"), criteria.flood_risk_preference || "any"),
+      ])]),
+      h("label", { class: "field" }, [t("safetyMinPref"), h("select", { name: "safety_min_score" }, [
+        option("", t("safetyAny"), criteria.safety_min_score != null ? String(criteria.safety_min_score) : ""),
+        option("2", "≥ 2/5", criteria.safety_min_score != null ? String(criteria.safety_min_score) : ""),
+        option("3", "≥ 3/5", criteria.safety_min_score != null ? String(criteria.safety_min_score) : ""),
+        option("4", "≥ 4/5", criteria.safety_min_score != null ? String(criteria.safety_min_score) : ""),
+        option("5", "5/5", criteria.safety_min_score != null ? String(criteria.safety_min_score) : ""),
+      ])]),
+    ]),
     h("label", { class: "field" }, [t("commuteDestination"), h("input", { name: "commute_destination", placeholder: t("commuteDestinationHint"), value: criteria.commute_destination || "" })]),
     h("div", { class: "grid" }, [
       h("label", { class: "field" }, [t("commuteMode"), h("select", { name: "commute_mode" }, [
@@ -1745,6 +1760,7 @@ async function saveSearchForm(event, id) {
       parking_min: num("parking_min"),
       property_types: split("property_types"),
       flood_risk_preference: data.get("flood_risk_preference"),
+      safety_min_score: num("safety_min_score"),
       commute_destination: data.get("commute_destination") || "",
       commute_mode: data.get("commute_mode") || "transit",
       commute_max_minutes: num("commute_max_minutes"),

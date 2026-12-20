@@ -21,6 +21,7 @@ All data (SQLite database, API keys, transit timetable, and crime data) stays lo
 
 ## Unreleased Changes (v1.3.3)
 
+- **Official 1–5 Safety Score Hard Filter (`safety_min_score`)**: When you ask Chat AI for a "safe area" without a number, Kete no longer guesses or excludes areas arbitrarily — it saves your search and asks whether you want a minimum official NZ Police Safety Score (e.g. `≥ 3/5` or `≥ 4/5`) or to browse all listings and sort by safety yourself. Setting a minimum score filters locally in Stage 1 (0 AI tokens, matching card badges 100%) and is also editable in the Search dialog.
 - **Hard-Delete Unstarred Delisted Listings**: When a full search finishes to the last page naturally (never when stopped or errored), unstarred delisted properties are permanently deleted from the local SQLite database (`properties`, `listings`, `search_matches`), while starred favourites are kept and flagged `Possibly delisted` (and auto-cleaned if unstarred later).
 - **Walking-Time Breakdown for AI & Tooltips**: AT GTFS transit calculations now track total walking minutes alongside total commute time (`incl. ~X min walk`, zero extra download or API cost), displayed on commute pill hover tooltips and passed to Stage-2 AI so users can filter by walking limits (e.g., "max 10 min walk").
 - **Multi-Level Sorting (`Sort` + `Then by`) & Commute Sort**: Replaced `Max rent on this page` with a secondary sort (`Then by`), added **Commute time (shortest first)** sorting, removed redundant `Newest`, and persisted both sort preferences in `localStorage`.
