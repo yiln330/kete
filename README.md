@@ -19,7 +19,7 @@ All data (SQLite database, API keys, transit timetable, and crime data) stays lo
 - macOS: `~/Library/Application Support/Kete`
 - Windows: `%LOCALAPPDATA%\Kete` (automatically cleaned up on uninstall)
 
-## Unreleased Changes (v1.3.3)
+## What's New in v1.3.3
 
 - **Official 1–5 Safety Score Hard Filter (`safety_min_score`)**: When you ask Chat AI for a "safe area" without a number, Kete no longer guesses or excludes areas arbitrarily — it saves your search and asks whether you want a minimum official NZ Police Safety Score (e.g. `≥ 3/5` or `≥ 4/5`) or to browse all listings and sort by safety yourself. Setting a minimum score filters locally in Stage 1 (0 AI tokens, matching card badges 100%) and is also editable in the Search dialog.
 - **Hard-Delete Unstarred Delisted Listings**: When a full search finishes to the last page naturally (never when stopped or errored), unstarred delisted properties are permanently deleted from the local SQLite database (`properties`, `listings`, `search_matches`), while starred favourites are kept and flagged `Possibly delisted` (and auto-cleaned if unstarred later).
@@ -81,8 +81,8 @@ uvicorn app.main:app --host 127.0.0.1 --port 4317
 Calls go through a [LiteLLM](https://github.com/BerriAI/litellm) `Router` in the order configured in Settings. The default fallback chain is:
 
 1. Gemini free tier
-2. OpenRouter free models
-3. Groq free tier
+2. Groq free tier (`groq/openai/gpt-oss-120b`)
+3. OpenRouter free models (`openrouter/openrouter/free`)
 4. Your paid key (OpenAI, Anthropic, Gemini, xAI, etc.)
 5. Local Ollama
 
